@@ -20,11 +20,13 @@
   <a href="#citation">Citation</a>
 </p>
 
-**Post-SQLFix** is a Python library for repairing LLM-generated SQL. It leaves executable queries unchanged and uses a [model-checked repair loop](proofs/README.md#explicit-state-checks) to block unauthorized edits and recurring errors.
+**Post-SQLFix** is a Python library that repairs LLM-generated SQL and leaves executable queries unchanged. Its [model-checked repair loop](proofs/README.md#explicit-state-checks) rejects unauthorized edits and prevents resolved errors from recurring.
 
 On [BIRD dev · SQLite](#benchmark), Post-SQLFix left **72% fewer errors** than an LLM with compiler feedback alone (72 vs. 255). The [validator](#error-detection) caught **643 of 647** compiler errors with **zero false positives**.
 
 ## Installation
+
+From the repository root, install the library and run the offline SQLite demo.
 
 ```sh
 python -m pip install .
@@ -33,7 +35,7 @@ python -m postsqlfix demo
 
 ## Usage
 
-Fix a misspelled column in a read-only SQLite database.
+The [SQLite example](examples/quickstart.py) creates `invoices.sqlite` with a column named `totalAmount`. The query uses `total_amount` by mistake.
 
 ```python
 from postsqlfix import repair_sqlite
@@ -59,7 +61,7 @@ schema = FormalSchema.from_connection(connection, dialect="mysql")
 report = validate(sql, schema)
 ```
 
-[SQLite](examples/quickstart.py) · [MySQL](docs/mysql.md) · [PostgreSQL (experimental)](docs/integration.md#live-schemas) · [Offline schemas](docs/integration.md#offline-schemas) · [Custom executors](docs/integration.md#provide-an-executor)
+[MySQL](docs/mysql.md) · [PostgreSQL (experimental)](docs/integration.md#live-schemas) · [Offline schemas](docs/integration.md#offline-schemas) · [Custom executors](docs/integration.md#provide-an-executor)
 
 ## How it works
 
@@ -75,7 +77,7 @@ The analyzer checks the query $\Phi$ against schema $\Sigma$ and dialect $\Delta
 V = \mathrm{Analyze}(\Phi,\Sigma,\Delta), \qquad \Omega_{\mathrm{cand}} = \bigcup_{v \in V} \mathcal M(v)
 ```
 
-The planner proposes direct fixes or asks an [LLM](docs/integration.md#model-proposals) to combine edits. The monitor checks that each step reduces the violation count and respects the edit permissions. In the example, correcting `total_amount` cannot change `id=1` to `id=2`.
+The planner proposes a fix directly or asks an [LLM](docs/integration.md#model-proposals) to choose and combine edits. Each step must reduce the violation count and stay within its edit permissions. In the invoice example, the monitor rejects any fix that changes `WHERE id=1`.
 
 If the retry budget runs out, Post-SQLFix returns the original SQL. The default is five attempts per state.
 
@@ -93,7 +95,7 @@ If the retry budget runs out, Post-SQLFix returns the original SQL. The default 
 
 Both methods use [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) on the same predictions. The [compiler feedback baseline](https://arxiv.org/abs/2304.05128) gets five attempts per query. Post-SQLFix gets five per state and a second pass on failures.
 
-**EX** measures execution accuracy over 1,534 questions per pipeline. One Gen-SQL timeout counts as an EX miss and is excluded from error counts.
+**Execution accuracy (EX)** is the share of queries whose results match the reference. Each pipeline covers 1,534 questions. One Gen-SQL timeout counts as an EX miss and is excluded from error counts.
 
 ### Repair across dialects
 
@@ -112,7 +114,7 @@ A fix counts when the SQL executes, including empty results. EX covers all quest
 
 ### Error detection
 
-**Recall** measures how often `validate()` flags SQL the database rejects. **False positive rate** measures how often it flags SQL the database accepts. [Standard mode](docs/integration.md#reporting-modes) excludes warnings.
+We run `validate()` in [standard mode](docs/integration.md#reporting-modes) and count only errors. **Recall** measures how often it flags SQL the database rejects. **False positive rate** measures how often it flags SQL the database accepts.
 
 | Dataset | Dialect | Database check | Recall ↑ | False positive rate ↓ |
 | --- | --- | --- | ---: | ---: |
