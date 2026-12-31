@@ -1,25 +1,46 @@
 # Integration guide
 
-## Provide a schema
+## Live schemas
 
-`FormalSchema` uses table names as keys. Supply a set of columns per table and use `(table, column)` pairs as type keys. Each foreign key has the form `((source_table, source_column), (target_table, target_column))`. Retain key grouping in the optional schema metadata for composite constraints. Do not describe a composite key as several individually unique columns.
-
-Use a schema from the same database version, catalog and session settings as the executor. When key metadata is unavailable, leave the optional metadata unknown. Declaring a key can change which edits are allowed.
-
-## MySQL catalog
-
-For MySQL 8, read the catalog once using a connection to the target database. Reuse it for queries against the same schema and session settings.
+Load a schema once and reuse it for validation. The connection stays open and belongs to the caller. Rebuild the snapshot after changing the schema, visible tables, permissions or session settings.
 
 ```python
-from postsqlfix import MySQLCatalog, validate
+from postsqlfix import FormalSchema, validate
 
-catalog = MySQLCatalog.from_connection(connection)
-result = validate(sql, schema, dialect="mysql", mysql_catalog=catalog)
+schema = FormalSchema.from_connection(connection, dialect="mysql")
+report = validate(sql, schema)
 ```
 
-The snapshot supplies `@@SESSION.sql_mode`, unique indexes and generated columns. This lets the validator check `ONLY_FULL_GROUP_BY` while accounting for functional dependencies. Only `validate()` uses the snapshot. Reading it grants no new repair permissions.
+Pass `tables=["invoices", "customers"]` to restrict the snapshot to a subset of visible tables. Foreign keys to tables outside that subset are omitted. `validate` uses the captured dialect without contacting the database.
 
-The Mini-Dev catalog benchmark uses `MySQLCatalog.from_connection(connection, include_functions=True)`. This requires a complete view of stored functions in the current database and loadable functions on the server. It reads `information_schema.routines` and `performance_schema.user_defined_functions`. A known nonnative call such as `strftime('%Y', d)` is an error if the catalog rules it out. Leave this option off when the account has partial visibility. The validator then reports a warning.
+| Dialect | What the loader reads |
+| --- | --- |
+| `mysql` | Columns, primary and foreign keys, unique indexes, generated columns and visible function metadata for the selected database. The dialect configuration reads `@@SESSION.sql_mode`. |
+| `sqlite` | Tables and views in `main`, including generated columns, declared keys and the connection's double-quoted string setting. |
+| `postgresql` | Visible tables and views in the current search path, column types and validated, non-deferrable primary and foreign keys. |
+
+MySQL uses `ONLY_FULL_GROUP_BY` from the session when available. An empty mode string explicitly disables it. If the mode is unknown, the dialect profile supplies the default. Extra unique indexes inform grouping checks without granting new JOIN edits.
+
+The loader checks for global routine visibility and access to the loadable function list. With incomplete access, calls such as `strftime('%Y', d)` remain warnings. With complete metadata, a known nonnative function missing from both lists is an error.
+
+## Offline schemas
+
+Existing `FormalSchema` inputs still work. Pass the dialect explicitly for a schema without a bound configuration. The default is SQLite.
+
+```python
+schema = FormalSchema(
+    tables={"invoices"},
+    columns={"invoices": {"id", "totalAmount"}},
+    primary_keys={"invoices": {"id"}},
+    foreign_keys=[],
+    types={("invoices", "totalAmount"): "decimal"},
+)
+report = validate(sql, schema, dialect="mysql")
+```
+
+Each foreign key has the form `((source_table, source_column), (target_table, target_column))`. Keep composite constraints grouped. Leave unavailable metadata as `None`. In particular, `functions=frozenset()` means a complete, empty inventory.
+
+To specify a known MySQL session offline, pass `dialect_config=load_dialect_config("mysql").with_sql_mode("ONLY_FULL_GROUP_BY")` when building the schema. Import `load_dialect_config` from `postsqlfix`. Existing callers can still pass `mysql_catalog=` to `validate`.
 
 ## Provide an executor
 
