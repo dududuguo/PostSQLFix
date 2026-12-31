@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import List, Optional
 
 from postsqlfix.core.alias_normalizer import AliasNormalizer
@@ -16,14 +17,27 @@ from postsqlfix.validation.layers.gamma import SchemaValidator
 class HierarchicalValidator:
     """层次化验证器 - 协调四层验证流程"""
 
-    def __init__(self, schema: FormalSchema, dialect: Optional[str] = None, *, dialect_config=None):
+    def __init__(
+        self,
+        schema: FormalSchema,
+        dialect: Optional[str] = None,
+        *,
+        dialect_config=None,
+        execution_only=False,
+    ):
+        # Repair needs every edit site, including those in dormant definitions.
+        self.execution_only = execution_only
         self.dialect = sqlglot_dialect(dialect)
+        if self.dialect == "sqlite" and isinstance(schema, FormalSchema):
+            dialect_config = dialect_config or schema.dialect_config
+            if dialect_config is not None and dialect_config is not schema.dialect_config:
+                schema = replace(schema, dialect_config=dialect_config)
         if self.dialect == "mysql" and isinstance(schema, FormalSchema):
             from postsqlfix.analysis.mysql_catalog import validation_schema
 
             schema = validation_schema(schema)
         self.schema = schema
-        self.syntax_validator = SyntaxValidator(self.dialect)
+        self.syntax_validator = SyntaxValidator(self.dialect, schema=schema)
         self.structure_validator = StructureValidator()
         from postsqlfix.diagnostics.type_checker import TypeMismatchChecker
 
@@ -36,11 +50,16 @@ class HierarchicalValidator:
                 self.dialect_config = load_dialect_config(dialect)
             except (FileNotFoundError, ValueError):
                 self.dialect_config = None
-        self.schema_validator = SchemaValidator(self.dialect, schema, config=self.dialect_config)
+        self.schema_validator = SchemaValidator(
+            self.dialect, schema, config=self.dialect_config, execution_only=execution_only
+        )
         self.dialect_checker = None
         if dialect:
             if dialect.lower() == "sqlite":
-                self.dialect_checker = SQLiteChecker(config=self.dialect_config)
+                self.dialect_checker = SQLiteChecker(
+                    config=self.dialect_config,
+                    signatures=getattr(schema, "dialect_metadata", {}).get("signatures", {}),
+                )
             elif dialect.lower() == "mysql":
                 self.dialect_checker = MySQLChecker(config=self.dialect_config)
             elif dialect.lower() in ["postgresql", "postgres"]:
@@ -54,8 +73,10 @@ class HierarchicalValidator:
         验证顺序: α → 解析 → 规范化 → β → γ → 方言验证
         """
         result = ValidationResult()
-        if self.dialect_config and self.dialect not in ("mysql", "postgres") and not (
-            self.dialect == "sqlite" and self.schema.sqlite_dqs
+        if (
+            self.dialect_config
+            and self.dialect not in ("mysql", "postgres")
+            and not (self.dialect == "sqlite" and self.schema.sqlite_dqs)
         ):
             sql = self.dialect_config.normalize_identifier_quotes(sql)
             sql = self._escape_reserved_keywords(sql)
@@ -67,7 +88,7 @@ class HierarchicalValidator:
             for error in syntax_errors:
                 result.add_error(error)
             return result  # 语法错误则终止
-        parser = SQLParser(self.dialect)
+        parser = SQLParser(self.dialect, schema=self.schema)
         cqs, parse_error = parser.parse(sql)
         if parse_error == DEPTH_LIMIT:
             return self.depth_limit()
@@ -140,7 +161,9 @@ class HierarchicalValidator:
         """直接验证CQS对象( 跳过解析 )"""
         result = ValidationResult()
         cqs = AliasNormalizer.normalize(cqs)
-        structure_validator = StructureValidator(self.schema, sql_string, self.dialect)
+        structure_validator = StructureValidator(
+            self.schema, sql_string, self.dialect, execution_only=self.execution_only
+        )
         structure_errors = structure_validator.validate(cqs)
         for error in structure_errors:
             result.add_error(error)
@@ -154,7 +177,9 @@ class HierarchicalValidator:
             if self.dialect == "postgres":
                 from postsqlfix.validation.postgres import operand_errors
 
-                for error in operand_errors(tree, self.schema, self.dialect_config.structural_rules):
+                for error in operand_errors(
+                    tree, self.schema, self.dialect_config.structural_rules
+                ):
                     result.add_error(error)
             for error in self.dialect_checker.structural_issues(tree, sql_string, **options):
                 result.add_error(error)

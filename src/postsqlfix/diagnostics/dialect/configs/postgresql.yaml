@@ -6,6 +6,55 @@ sqlglot_dialect: "postgres"
 division_risk_policy: warn_unless_literal_zero
 identifier_quote: '"'  # 标识符引用符号
 
+native_rules:
+  values_prefix: column
+  require_catalog: [json_length, json_extract, json_unquote, json_objectagg, json_arrayagg]
+  alias_sites: [group, order, distinct]
+  distinct_order_prefix: true
+  requires_over: [row_number, ntile, lag, lead, first_value, last_value, nth_value]
+  ordered_rank: [rank, dense_rank, cume_dist, percent_rank]
+  window_clauses: [expressions, order]
+  no_window: [abs, length, lower, upper, round, concat, substr, replace, power]
+  forbidden_aggregate_clauses: [where, joins]
+  families:
+    numeric: [integer, smallint, bigint, int, int2, int4, int8, real, numeric, decimal, double precision]
+    text: [text, character, character varying, varchar, char]
+  common_type: [coalesce, least, greatest, nullif]
+  arguments:
+    lower: [text]
+    upper: [text]
+    md5: [text]
+    abs: [numeric]
+    left: [text, numeric]
+    repeat: [text, numeric]
+    replace: [text, text, text]
+    string_agg: [text, text]
+    power: [numeric, numeric]
+    round: [numeric, numeric]
+    length: [text, text]
+    concat_ws: [text]
+    substr: [text, numeric, numeric]
+    date_trunc: [text]
+  arities:
+    abs: [1, 1]
+    lower: [1, 1]
+    upper: [1, 1]
+    length: [1, 2]
+    round: [1, 2]
+    lag: [1, 3]
+    lead: [1, 3]
+    row_number: [0, 0]
+    substr: [2, 3]
+    power: [2, 2]
+    sum: [1, 1]
+    md5: [1, 1]
+    left: [2, 2]
+    repeat: [2, 2]
+    replace: [3, 3]
+    date_trunc: [2, 3]
+    json_array_length: [1, 1]
+    string_agg: [2, 2]
+
 structural_rules:
   unsupported_operands:
     AVG: [text, character, character varying]

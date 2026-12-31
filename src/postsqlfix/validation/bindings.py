@@ -251,6 +251,12 @@ def exported_names(source, schema, sources):
 
 def _lookup(source, schema, cache):
     if isinstance(source, exp.Table):
+        if schema.sqlite_names:
+            from postsqlfix.validation.sqlite_sources import builtin_columns
+
+            exports = builtin_columns(source, schema, star=True)
+            if exports:
+                return list(exports)
         return sorted(schema.columns.get(schema.table_key(source.name), ()))
     if source in cache:
         return cache[source]
@@ -260,6 +266,10 @@ def _lookup(source, schema, cache):
 def _exports(source, schema, sources, cache):
     if source.outer_columns:
         return source.outer_columns
+    if schema.sqlite_names and isinstance(source.expression, exp.Values):
+        from postsqlfix.validation.sqlite_sources import values_columns
+
+        return values_columns(source.expression, schema)
     if isinstance(source.expression, exp.SetOperation) and source.union_scopes:
         return _lookup(source.union_scopes[0], schema, cache)
     if not isinstance(source.expression, exp.Select):

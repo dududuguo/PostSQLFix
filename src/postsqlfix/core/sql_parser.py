@@ -5,6 +5,8 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import sqlglot
 from sqlglot import exp, parse_one
 
+from postsqlfix.diagnostics.dialect.loader import reader
+
 from .cqs import CQS
 
 DEPTH_LIMIT = "SQL analysis exceeded the supported nesting depth"
@@ -33,7 +35,7 @@ def parse_mysql_query(sql):
 
         parsed = parse_variance_sql(sql)
     else:
-        parsed = sqlglot.parse(sql, read="mysql")
+        parsed = sqlglot.parse(sql, read=reader("mysql", None))
     statements = [s for s in parsed if s is not None and not isinstance(s, exp.Semicolon)]
     if len(statements) != 1 or not isinstance(statements[0], exp.Query):
         raise ValueError("Expected a single MySQL query")
@@ -56,8 +58,9 @@ def _scope_nodes(root, kind):
 class SQLParser:
     """SQL解析器"""
 
-    def __init__(self, dialect: str = "mysql"):
+    def __init__(self, dialect: str = "mysql", *, schema=None):
         self.dialect = sqlglot_dialect(dialect)
+        self.schema = schema
 
     def parse(self, sql: str) -> Tuple[Optional[CQS], Optional[str]]:
         """Parse the statement once, then derive each child CQS from its AST."""
@@ -66,7 +69,7 @@ class SQLParser:
             tree = (
                 parse_mysql_query(sql)
                 if self.dialect == "mysql"
-                else parse_one(sql, dialect=self.dialect)
+                else parse_one(sql, dialect=reader(self.dialect, self.schema))
             )
             if self.dialect == "postgres":
                 fold_postgres_names(tree)

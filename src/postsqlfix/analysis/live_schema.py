@@ -133,7 +133,18 @@ def _postgres(cur, config):
     """)
     pk = [(t, c) for kind, t, c, *_ in keys if kind == "p"]
     fk = [(t, c, u, ref, key) for kind, t, c, u, ref, key in keys if kind == "f"]
-    return dict(_relations(columns, pk, fk), dialect_config=config)
+    # A visible overload in another namespace can change the built-in signature.
+    functions = _rows(cur, """
+        SELECT DISTINCT p.proname, n.nspname = 'pg_catalog'
+        FROM pg_catalog.pg_proc p
+        JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        WHERE pg_catalog.pg_function_is_visible(p.oid)
+    """)
+    names = {name for name, _ in functions}
+    metadata = {"overloads": sorted({name for name, builtin in functions if not builtin})}
+    if names:
+        metadata["absent_functions"] = sorted(set(config.native_rules.get("require_catalog", ())) - names)
+    return dict(_relations(columns, pk, fk), dialect_config=config, dialect_metadata=metadata)
 
 
 def read_schema(connection, dialect, tables=None):
@@ -146,6 +157,12 @@ def read_schema(connection, dialect, tables=None):
     else:
         with closing(connection.cursor()) as cursor:
             data = _mysql(cursor, config) if name == "mysql" else _postgres(cursor, config)
+        if name == "mysql":
+            version = getattr(connection, "server_version", None)
+            if isinstance(version, tuple) and len(version) >= 3 and all(
+                isinstance(n, int) for n in version[:3]
+            ):
+                data["dialect_metadata"] = {"server_version": version[:3]}
     normalize = str
     if name == "sqlite":
         normalize = sqlite_name
@@ -160,6 +177,9 @@ def read_schema(connection, dialect, tables=None):
         if requested != {normalize(t) for t in selected}:
             raise ValueError("Requested tables are missing or not visible")
     data["tables"] = sorted(selected)
+    if name == "sqlite":
+        meta = data["dialect_metadata"]
+        meta["rowid_tables"] = sorted(selected.intersection(meta["rowid_tables"]))
     for key in ("columns", "types", "primary_keys"):
         data[key] = {t: values for t, values in data[key].items() if t in selected}
     for key in ("foreign_keys", "single_column_fks"):

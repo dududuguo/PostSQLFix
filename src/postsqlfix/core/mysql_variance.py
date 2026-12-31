@@ -8,6 +8,8 @@ from sqlglot import exp
 from sqlglot.dialects.mysql import MySQL
 from sqlglot.tokens import TokenType
 
+from postsqlfix.diagnostics.dialect.native_parser import MySQLParser
+
 
 class MySQLSampleVariance(exp.Variance):
     _sql_names = ["VAR_SAMP"]
@@ -21,7 +23,7 @@ class MySQLSampleAlias(exp.Variance):
     _sql_names = ["VARIANCE_SAMP"]
 
 
-class MySQLQueryParser(MySQL.Parser):
+class MySQLQueryParser(MySQLParser):
     # Preserve the distinction when the default parser collapses the names.
     FUNCTIONS = {
         **MySQL.Parser.FUNCTIONS,

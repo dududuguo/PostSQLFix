@@ -11,11 +11,12 @@ from dataclasses import dataclass
 from sqlglot import exp
 from sqlglot.dialects.mysql import MySQL
 
+from postsqlfix.diagnostics.dialect.native_parser import MySQLParser
 from postsqlfix.diagnostics.error_model import ValidationError
 from postsqlfix.validation.bindings import block_path
 
 
-class _ProjectionParser(MySQL.Parser):
+class _ProjectionParser(MySQLParser):
     """Retain source text for unaliased expressions without reprinting the AST.
 
     In MySQL, two expressions with the same AST can have different output
@@ -98,10 +99,25 @@ def combine(left, right, using=(), *, natural=False, right_join=False):
     return Slots(joined.labels, left.width + right.width - len(keys)), ()
 
 
+def declared_fields(table):
+    if not isinstance(table.this, exp.JSONTable):
+        return None
+    spec = table.this.args.get("schema")
+    if spec is None:
+        return None
+    return tuple(
+        c.name for c in spec.find_all(exp.JSONColumnDef) if isinstance(c.this, exp.Identifier)
+    )
+
+
 def _inputs(scope, sources, schema, outputs):
     inputs = {}
     for alias, src in sources[scope].items():
         if isinstance(src, exp.Table):
+            declared = declared_fields(src)
+            if declared is not None:
+                inputs[alias] = Slots.known(declared)
+                continue
             table = schema.table_key(src.name)
             cols = schema.columns.get(table)
             ordered = getattr(schema, "column_order", {}).get(table)

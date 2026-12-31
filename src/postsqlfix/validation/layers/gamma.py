@@ -12,13 +12,15 @@ from postsqlfix.analysis.similarity import SimilarityMatcher
 from postsqlfix.core.cqs import CQS, FormalSchema, sqlite_name
 from postsqlfix.core.mysql_reference import column_key
 from postsqlfix.core.sql_parser import fold_postgres_names
+from postsqlfix.diagnostics.dialect.loader import reader
 from postsqlfix.diagnostics.error_model import ErrorLevel, ValidationError
+from postsqlfix.validation import sqlite_sources
 from postsqlfix.validation.bindings import (
     binding_key,
     block_path,
     common_join_sources,
-    expression_path,
     exported_names,
+    expression_path,
     invalid_join_reference,
     output_alias_visible,
     preceding_alias,
@@ -26,18 +28,21 @@ from postsqlfix.validation.bindings import (
     unused_cte_scopes,
     visible_entries,
 )
+from postsqlfix.validation.mysql_exports import declared_fields
 
 
 class SchemaValidator:
     """Layer γ: 上下文敏感验证 - 对应原_validate_column, _validate_join等"""
 
-    def __init__(self, dialect, schema: FormalSchema, *, config=None):
+    def __init__(self, dialect, schema: FormalSchema, *, config=None, execution_only=False):
+        self.execution_only = execution_only
         self.schema = (
             replace(schema, sqlite_names=True)
             if dialect == "sqlite" and isinstance(schema, FormalSchema)
             else schema
         )
         self.structural_rules = {}
+        self.alias_sites = None
         self.sql_mode = None
         self.dialect = dialect
         self.identifier_quote = '"'  # Default to double quotes
@@ -48,11 +53,17 @@ class SchemaValidator:
                 dialect_config = config or load_dialect_config(dialect)
                 self.identifier_quote = dialect_config.identifier_quote
                 self.structural_rules = dialect_config.structural_rules
+                self.alias_sites = dialect_config.native_rules.get("alias_sites")
                 self.sql_mode = dialect_config.sql_mode
             except Exception:
                 pass  # Use default if loading fails
 
     def _has_column_dialect_aware(self, table: str, column: str) -> bool:
+        if self.dialect == "sqlite" and sqlite_name(column) in sqlite_sources.rules(
+            self.schema
+        ).get("rowid_names", ()):
+            if self.schema.table_key(table) in self.schema.dialect_metadata.get("rowid_tables", ()):
+                return True
         if self.dialect == "mysql":
             return any(
                 c.casefold() == column.casefold()
@@ -89,20 +100,41 @@ class SchemaValidator:
             mysql=self.dialect == "mysql",
         ):
             matches = []
+            implicit = []
             for alias, source in entries.items():
                 if isinstance(source, exp.Table):
-                    if self._has_column_dialect_aware(source.name, name):
+                    if self.dialect == "sqlite":
+                        key = sqlite_name(name)
+                        if self.schema.has_column(
+                            source.name, name
+                        ) or key in sqlite_sources.builtin_columns(source, self.schema):
+                            matches.append(alias)
+                        elif key in sqlite_sources.rules(self.schema).get(
+                            "rowid_names", ()
+                        ) and sqlite_sources.implicit_rowid(source, self.schema):
+                            implicit.append(alias)
+                    elif (
+                        self.dialect == "mysql" and (fields := declared_fields(source)) is not None
+                    ):
+                        if name.casefold() in map(str.casefold, fields):
+                            matches.append(alias)
+                    elif self._has_column_dialect_aware(source.name, name):
                         matches.append(alias)
                 elif any(
                     c.casefold() == name.casefold()
                     for c in exported_names(source, self.schema, sources)
                 ):
                     matches.append(alias)
+            if not matches and implicit:
+                return implicit
             if matches:
                 if (
                     len(matches) > 1
                     and block in sources.merged
-                    and sources.merged[block][name.casefold()] == 1
+                    and sources.merged[block][
+                        name if self.dialect == "postgres" else name.casefold()
+                    ]
+                    == 1
                 ):
                     return matches[:1]
                 return matches
@@ -110,6 +142,13 @@ class SchemaValidator:
                 exposed = preceding_alias(block, column)
                 if exposed is not None:
                     return [name] if exposed else []
+            if self.dialect == "sqlite" and column is not None and block is not scope:
+                from postsqlfix.validation.sqlite_blocks import alias_visible
+
+                if self._is_column_alias_in_scope(block, name) and alias_visible(
+                    block, column, sqlite_sources.rules(self.schema)
+                ):
+                    return [name]
         return []
 
     def validate(self, cqs: CQS, sql_string: Optional[str] = None) -> List[ValidationError]:
@@ -126,18 +165,11 @@ class SchemaValidator:
 
                 ast = parse_interfaces(sql_string)
             else:
-                ast = sqlglot.parse_one(sql_string, read=self.dialect)
+                ast = sqlglot.parse_one(sql_string, read=reader(self.dialect, self.schema))
                 if self.dialect == "postgres":
                     fold_postgres_names(ast)
                 elif self.dialect == "sqlite":
-                    # Resolve aliases and CTE references consistently before scope traversal.
-                    # Keep column spelling and token offsets for DQS diagnostics.
-                    for item in ast.find_all(exp.Table, exp.TableAlias, exp.Column):
-                        token = (
-                            item.args.get("table") if isinstance(item, exp.Column) else item.this
-                        )
-                        if isinstance(token, exp.Identifier):
-                            token.set("this", sqlite_name(token.name))
+                    sqlite_sources.prepare(ast, self.schema)
         except sqlglot.errors.ParseError as e:
             return [
                 ValidationError(
@@ -220,13 +252,19 @@ class SchemaValidator:
                 ):
                     interfaces.append(
                         ValidationError(
-                            "gamma", "MYSQL_NO_TABLES", "SELECT",
+                            "gamma",
+                            "MYSQL_NO_TABLES",
+                            "SELECT",
                             "SELECT * requires a row source with columns.",
                             context={"diagnostic_only": True},
                         )
                     )
                 for source in entries.values():
-                    if isinstance(source, exp.Table) and not self._mysql_dual(source):
+                    if (
+                        isinstance(source, exp.Table)
+                        and not self._mysql_dual(source)
+                        and declared_fields(source) is None
+                    ):
                         dest.add(source.name)
             table_errors = self._check_table_names(tables)
             inactive_errors = self._check_table_names(inactive - tables)
@@ -244,8 +282,33 @@ class SchemaValidator:
                         issue.level = ErrorLevel.WARNING
                         issue.context["unused_cte"] = True
             return checks
+        if self.dialect == "sqlite":
+            errors.extend(
+                sqlite_sources.resolve_outputs(
+                    sources_by_scope, self.schema, execution_only=self.execution_only
+                )
+            )
+        if self.dialect == "postgres":
+            from postsqlfix.validation.outputs import resolve_outputs
+
+            errors.extend(resolve_outputs(sources_by_scope, self.schema, self.dialect))
+        scoped_tables = self.dialect in ("sqlite", "postgres") and (
+            isinstance(ast, exp.SetOperation) or ast.find(exp.CTE) is not None
+        )
+        if scoped_tables:
+            # SQLGlot resolves CTEs to scopes even when their body is a set
+            # operation. Only physical references need a schema lookup.
+            physical = {
+                node.name
+                for entries in sources_by_scope.values()
+                for node in entries.values()
+                if isinstance(node, exp.Table) and isinstance(node.this, exp.Identifier)
+            }
+            missing = self._check_table_names(physical)
+            if missing:
+                return missing
         if isinstance(ast, exp.Union):
-            return self._validate_columns(sources_by_scope, sql_string)
+            return errors + self._validate_columns(sources_by_scope, sql_string)
         alias_map = cqs.get_alias_map()
         from_clause = ast.args.get("from") or ast.args.get("from_")
         sources = [join.this for join in ast.args.get("joins", ())]
@@ -254,7 +317,7 @@ class SchemaValidator:
         derived = {
             s.alias for s in sources if isinstance(s, (exp.Subquery, exp.Lateral)) and s.alias
         }
-        table_errors = self._validate_tables(cqs, derived)
+        table_errors = [] if scoped_tables else self._validate_tables(cqs, derived)
         if table_errors:
             return table_errors
         errors.extend(self._validate_columns(sources_by_scope, sql_string))
@@ -296,6 +359,10 @@ class SchemaValidator:
         return self._check_table_names(cqs.tables - derived - set(cqs.ctes))
 
     def _check_table_names(self, tables):
+        if self.dialect == "sqlite":
+            tables = {
+                t for t in tables if not sqlite_sources.is_native(sqlite_name(t), self.schema)
+            }
         errors = []
         catalog = None
         validation_context = [f"Validating {len(tables)} table(s)"]
@@ -373,7 +440,18 @@ class SchemaValidator:
         )
 
     def _checked_columns(self, scope, sources, errors):
-        for column in [*scope.columns, *scope.stars]:
+        columns = [*scope.columns, *scope.stars]
+        if self.alias_sites is not None and isinstance(scope.expression, exp.Select):
+            # Scope.columns can omit HAVING references matching SELECT labels.
+            known = {id(c) for c in columns}
+            having = scope.expression.args.get("having")
+            if having:
+                columns.extend(
+                    c
+                    for c in having.find_all(exp.Column)
+                    if id(c) not in known and c.find_ancestor(exp.Select) is scope.expression
+                )
+        for column in columns:
             start = len(errors)
             yield column
             if self.dialect != "mysql" and len(errors) > start:
@@ -476,7 +554,26 @@ class SchemaValidator:
                     source_node = None
                     for _, entries in visible:
                         if qualifier in entries:
-                            source_node = entries[qualifier]
+                            provider = entries[qualifier]
+                            if self.dialect == "sqlite" and not column.is_star:
+                                # SQLite looks for a matching qualifier AND field
+                                # together at each visible level of a correlated read.
+                                if source_node is None:
+                                    source_node = provider
+                                if isinstance(provider, exp.Table):
+                                    found = self._has_column_dialect_aware(
+                                        provider.name, column.name
+                                    ) or sqlite_name(column.name) in sqlite_sources.builtin_columns(
+                                        provider, self.schema
+                                    )
+                                else:
+                                    found = sqlite_name(column.name) in map(
+                                        sqlite_name,
+                                        exported_names(provider, self.schema, sources_by_scope),
+                                    )
+                                if not found:
+                                    continue
+                            source_node = provider
                             break
                         available.extend(entries)
                     if known_only:
@@ -530,6 +627,32 @@ class SchemaValidator:
                     if isinstance(source_node, exp.Table):
                         real_table_name = self.schema.table_key(source_node.name)
                         column_name = column.this.name
+                        if (
+                            self.dialect == "mysql"
+                            and (fields := declared_fields(source_node)) is not None
+                        ):
+                            if column_name.casefold() not in map(str.casefold, fields):
+                                errors.append(
+                                    ValidationError(
+                                        "gamma",
+                                        "COLUMN_NOT_FOUND",
+                                        "COLUMN",
+                                        f"{qualifier} does not export {column_name}.",
+                                        target=column.sql(),
+                                        context={"diagnostic_only": True},
+                                    )
+                                )
+                            continue
+                        if self.dialect == "sqlite" and (
+                            sqlite_name(column_name)
+                            in sqlite_sources.builtin_columns(source_node, self.schema)
+                            or (
+                                sqlite_name(column_name)
+                                in sqlite_sources.rules(self.schema).get("rowid_names", ())
+                                and sqlite_sources.implicit_rowid(source_node, self.schema)
+                            )
+                        ):
+                            continue
                         column_context.append(f"Physical table: {real_table_name}")
 
                         if not self._has_column_dialect_aware(real_table_name, column_name):
@@ -783,9 +906,23 @@ class SchemaValidator:
 
                 else:
                     column_name_str = column.name
-                    if output_alias_visible(
-                        scope, column, self.dialect
-                    ) and self._is_column_alias_in_scope(scope, column_name_str):
+                    visible_alias = output_alias_visible(scope, column, self.dialect)
+                    if self.dialect == "sqlite":
+                        from postsqlfix.validation.sqlite_blocks import alias_visible
+
+                        visible_alias = alias_visible(
+                            scope, column, sqlite_sources.rules(self.schema)
+                        )
+                    if self.alias_sites is not None:
+                        parent = column.parent
+                        if isinstance(parent, exp.Ordered):
+                            parent = parent.parent
+                        visible_alias = (
+                            parent is not None
+                            and parent.parent is scope.expression
+                            and parent.arg_key in self.alias_sites
+                        )
+                    if visible_alias and self._is_column_alias_in_scope(scope, column_name_str):
                         continue
                     possible_tables = self._column_sources(
                         scope, sources_by_scope, column_name_str, column

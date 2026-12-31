@@ -5,6 +5,7 @@ from sqlglot import exp, parse_one
 
 from postsqlfix.core.cqs import CQS, FormalSchema
 from postsqlfix.core.sql_parser import fold_postgres_names
+from postsqlfix.diagnostics.dialect.loader import reader
 from postsqlfix.diagnostics.error_model import ErrorLevel, ValidationError
 
 
@@ -16,7 +17,10 @@ class StructureValidator:
         schema: Optional[FormalSchema] = None,
         original_sql: Optional[str] = None,
         dialect: Optional[str] = None,
+        *,
+        execution_only=False,
     ):
+        self.execution_only = execution_only
         self.schema = schema
         self.original_sql = original_sql
         self.dialect = dialect
@@ -25,7 +29,7 @@ class StructureValidator:
     def _ast(self):
         # Only shared by read-only rules for this SQL statement.
         if self._tree is None:
-            self._tree = parse_one(self.original_sql, read=self.dialect)
+            self._tree = parse_one(self.original_sql, read=reader(self.dialect, self.schema))
             if self.dialect == "postgres":
                 fold_postgres_names(self._tree)
         return self._tree
@@ -33,8 +37,33 @@ class StructureValidator:
     def validate(self, cqs: CQS) -> List[ValidationError]:
         """执行结构完整性验证"""
         errors = []
+        if self.dialect in ("mysql", "postgres") and self.original_sql:
+            from postsqlfix.validation.native_calls import native_issues
+
+            errors.extend(native_issues(self._ast(), self.schema, self.dialect))
         if self.dialect == "sqlite" and self.original_sql:
+            from postsqlfix.validation.sqlite_functions import check_functions
+            from postsqlfix.validation.sqlite_sources import unused_headers
+
+            self._unused = (
+                unused_headers(self._ast(), self.schema)
+                if self.execution_only and self._ast().find(exp.With)
+                else set()
+            )
+            errors.extend(check_functions(self._ast(), self.schema, self._unused))
+            for values in self._ast().find_all(exp.Values):
+                if len({len(row.expressions) for row in values.expressions}) > 1:
+                    errors.append(
+                        ValidationError(
+                            "beta",
+                            "VALUES_ARITY_MISMATCH",
+                            "VALUES",
+                            "All VALUES rows must have the same number of columns.",
+                        )
+                    )
             for count in self._ast().find_all(exp.Count):
+                if count.meta.get("call_phase") == "scalar":
+                    continue
                 args = count.this
                 if count.expressions or (
                     isinstance(args, exp.Distinct) and len(args.expressions) > 1
@@ -491,8 +520,15 @@ class StructureValidator:
         if self.dialect != "mysql":
             errors.extend(self._validate_cte_column_aliases(cqs))
         validated_ctes = {}  # Track CTEs as we validate them
+        unused = set()
+        if self.dialect == "sqlite" and clause is not None:
+            from postsqlfix.core.cqs import sqlite_name
+
+            unused = getattr(self, "_unused", set())
 
         for cte_name, cte_cqs in cqs.ctes.items():
+            if unused and sqlite_name(cte_name) in unused:
+                continue
             base_cte_sql = getattr(cte_cqs, "sql_string", None) or self.original_sql
             # MySQL name resolution runs once on the full tree, where nested WITH
             # clauses can shadow each other and sibling CTEs retain their exports.
@@ -501,12 +537,16 @@ class StructureValidator:
                 if self.dialect == "mysql"
                 else self._build_cte_validation_sql(base_cte_sql, validated_ctes)
             )
-            cte_structure_validator = StructureValidator(self.schema, cte_sql, self.dialect)
+            cte_structure_validator = StructureValidator(
+                self.schema, cte_sql, self.dialect, execution_only=self.execution_only
+            )
             cte_errors = cte_structure_validator.validate(cte_cqs)
             if self.schema and self.dialect != "mysql":
                 from postsqlfix.validation.layers.gamma import SchemaValidator
 
-                schema_validator = SchemaValidator(self.dialect, self.schema)
+                schema_validator = SchemaValidator(
+                    self.dialect, self.schema, execution_only=self.execution_only
+                )
                 temp_cqs_with_context = CQS(
                     tables=cte_cqs.tables,
                     columns=cte_cqs.columns,
@@ -736,10 +776,12 @@ class StructureValidator:
             ast = self._ast()
             for node in ast.walk():
                 if isinstance(node, (exp.Sum, exp.Count, exp.Avg, exp.Max, exp.Min)):
-                    # MySQL evaluates the grouped result before its window functions.
+                    # An aggregate can feed a later window or a scalar expression.
+                    if node.meta.get("call_phase") in ("scalar", "window"):
+                        continue
                     # Inner aggregates are still visited and checked independently.
                     if (
-                        self.dialect == "mysql"
+                        self.dialect in ("mysql", "postgres")
                         and isinstance(node.parent, exp.Window)
                         and node.parent.this is node
                     ):
@@ -767,8 +809,10 @@ class StructureValidator:
         from sqlglot import exp
 
         for child in node.walk(prune=lambda n: isinstance(n, (exp.Select, exp.Subquery))):
-            if child is not node and isinstance(
-                child, (exp.Sum, exp.Count, exp.Avg, exp.Max, exp.Min)
+            if (
+                child is not node
+                and child.meta.get("call_phase") != "scalar"
+                and isinstance(child, (exp.Sum, exp.Count, exp.Avg, exp.Max, exp.Min))
             ):
                 return True
         return False
@@ -800,15 +844,20 @@ class StructureValidator:
                         ):
                             continue
                         has_aggregate_in_order_by = any(_aggregate(n) for n in _local(order_by))
-                    elif self.dialect == "sqlite":
+                    elif self.dialect in ("sqlite", "postgres"):
 
                         def local_aggregate(expr):
-                            return any(
-                                isinstance(n, exp.AggFunc)
-                                for n in expr.walk(
-                                    prune=lambda n: isinstance(n, (exp.Query, exp.Window))
-                                )
-                            )
+                            for n in expr.walk(prune=lambda n: isinstance(n, exp.Query)):
+                                phase = n.meta.get("call_phase")
+                                if phase == "grouped":
+                                    return True
+                                if (
+                                    phase is None
+                                    and isinstance(n, exp.AggFunc)
+                                    and not n.find_ancestor(exp.Window)
+                                ):
+                                    return True
+                            return False
 
                         if any(local_aggregate(item) for item in select_node.expressions):
                             continue

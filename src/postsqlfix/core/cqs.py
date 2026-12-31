@@ -116,6 +116,7 @@ class FormalSchema:
     functions: frozenset[str] | None = None
     diagnostic_keys: dict | None = field(default=None, repr=False)
     dialect_config: Optional["DialectConfig"] = field(default=None, repr=False, compare=False)
+    dialect_metadata: dict = field(default_factory=dict, repr=False)
 
     @property
     def group_determinants(self):

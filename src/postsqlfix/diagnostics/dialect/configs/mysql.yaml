@@ -15,6 +15,28 @@ approved_learned_files: []
 native_call_spacing: [COUNT, SUM, MAX, MIN, STD, STDDEV, STDDEV_POP, STDDEV_SAMP, VARIANCE, VAR_POP, VAR_SAMP]
 native_call_arity: {IFNULL: 2}
 
+native_rules:
+  minimum_args: {least: 2, greatest: 2, concat_ws: 2}
+  set_min_version: {intersect: [8, 0, 31], except: [8, 0, 31]}
+  requires_over: [row_number, rank, dense_rank, cume_dist, percent_rank, ntile, lag, lead, first_value, last_value, nth_value]
+  arities:
+    abs: [1, 1]
+    length: [1, 1]
+    lower: [1, 1]
+    upper: [1, 1]
+    round: [1, 2]
+    lag: [1, 3]
+    lead: [1, 3]
+    row_number: [0, 0]
+    substr: [2, 3]
+    power: [2, 2]
+    sum: [1, 1]
+    md5: [1, 1]
+    left: [2, 2]
+    repeat: [2, 2]
+    replace: [3, 3]
+    json_length: [1, 2]
+
 structural_rules:
   require_select_items: true
   typed_receipts: false
@@ -68,6 +90,9 @@ structural_rules:
   reject_limit_membership: true
 
 incompatible_functions:
+  JSON_ARRAY_LENGTH:
+    alternative: "Use JSON_LENGTH for JSON arrays."
+    severity: error
   STRFTIME:
     alternative: "For supported date formats use DATE_FORMAT(value, format)."
     severity: "error"

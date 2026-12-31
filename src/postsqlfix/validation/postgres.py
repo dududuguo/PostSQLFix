@@ -31,6 +31,77 @@ def _owner(col, tables, schema):
     return owners[0] if len(owners) == 1 else None
 
 
+def family_errors(tree, schema, rules, installed):
+    """Only compare known, incompatible type families. String literals are untyped."""
+    families = {name: family for family, names in rules["families"].items() for name in names}
+
+    def kind(expr, tables):
+        if isinstance(expr, exp.Literal) and not expr.is_string:
+            return "numeric"
+        if isinstance(expr, exp.Column) and (owner := _owner(expr, tables, schema)):
+            typename = schema.get_column_type(tables[owner], expr.name) or ""
+            return families.get(typename.lower().split("(")[0].strip())
+        return None
+
+    def outputs(block):
+        tables = _sources(block, schema)
+        if not tables or len(tables) != 1 or block.args.get("joins"):
+            return []
+        alias, table = next(iter(tables.items()))
+        result = []
+        for item in block.expressions:
+            if item.is_star:
+                cols = schema.column_order.get(table)
+                if not cols or (isinstance(item, exp.Column) and item.table != alias):
+                    return []
+                result.extend(kind(exp.column(c), tables) for c in cols)
+            else:
+                result.append(kind(item.unalias(), tables))
+        return result
+
+    if isinstance(tree, exp.SetOperation) and not (tree.args.get("with") or tree.args.get("with_")):
+        left, right = outputs(tree.left), outputs(tree.right)
+        if len(left) == len(right) and any(a and b and a != b for a, b in zip(left, right)):
+            yield ValidationError(
+                "gamma",
+                "TYPE_MISMATCH",
+                "SELECT",
+                "Set operands have incompatible column types.",
+                target=tree.key,
+                context={"diagnostic_only": True},
+            )
+    tables = _sources(tree, schema)
+    if not tables:
+        return
+    for node in tree.find_all(exp.Func):
+        if node.find_ancestor(exp.Select) is not tree or isinstance(node.parent, exp.Dot):
+            continue
+        name = node.meta.get("name", "").lower()
+        if isinstance(node, exp.GroupConcat):
+            name = "string_agg"
+        if name in installed:
+            continue
+        expected = rules["arguments"].get(name)
+        common = name in rules["common_type"]
+        if not common and not expected:
+            continue
+        args = [kind(a, tables) for a in node.iter_expressions()]
+        conflict = (
+            len(set(args) - {None}) > 1
+            if common
+            else any(x and x != y for x, y in zip(args, expected))
+        )
+        if conflict:
+            yield ValidationError(
+                "gamma",
+                "TYPE_MISMATCH",
+                "EXPRESSION",
+                f"Incompatible argument types for {name}.",
+                target=node.sql(dialect="postgres"),
+                context={"diagnostic_only": True},
+            )
+
+
 def operand_errors(tree, schema, rules):
     tables = _sources(tree, schema)
     if not tables:
@@ -83,12 +154,18 @@ def _interval(expr):
 def grouping_errors(tree, schema):
     """Check simple column groups. Return None for blocks requiring the fallback."""
     tables = _sources(tree, schema)
-    if not tables or tree.find(exp.Subquery, exp.Window, exp.Filter):
+    if not tables or tree.find(exp.Subquery, exp.Filter):
         return None
     group = tree.args.get("group")
     if group and any(group.args.get(k) for k in ("cube", "rollup", "grouping_sets")):
         return None
-    if not group and not any(p.find(exp.AggFunc) for p in tree.expressions):
+
+    def grouped_call(node):
+        return isinstance(node, exp.AggFunc) and not isinstance(node.parent, exp.Window)
+
+    if not group and not any(grouped_call(n) for p in tree.expressions for n in p.walk()):
+        if tree.find(exp.Window):
+            return []
         return None
     grouped = {alias: set() for alias in tables}
     for key in group.expressions if group else ():
@@ -111,7 +188,7 @@ def grouping_errors(tree, schema):
         if any(not star.find_ancestor(exp.AggFunc) for star in projection.find_all(exp.Star)):
             return None
         for col in projection.find_all(exp.Column):
-            if col.find_ancestor(exp.AggFunc):
+            if grouped_call(col.find_ancestor(exp.AggFunc)):
                 continue
             owner = _owner(col, tables, schema)
             if not owner:

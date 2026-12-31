@@ -3,6 +3,30 @@
 dialect_name: "SQLite"
 sqlglot_dialect: "sqlite"
 division_risk_policy: warn
+native_rules:
+  values_prefix: column
+  frame_units: [ROWS, RANGE, GROUPS]
+  single_key_offset_frames: [RANGE]
+  ordinal_clauses: [group, order]
+  alias_phase_limit: {where: 0, joins: 0, group: 0, having: 1, order: 2}
+  recursive_member: {direct_sources: 1, allow_aggregates: false, allow_windows: false}
+  prune_unused_ctes: true
+  rowid_names: [rowid, oid, _rowid_]
+  catalogs: [sqlite_master, sqlite_schema, sqlite_temp_master, sqlite_temp_schema]
+  catalog_columns: [type, name, tbl_name, rootpage, sql]
+  requires_over: [row_number, rank, dense_rank, percent_rank, cume_dist, ntile, lag, lead, first_value, last_value, nth_value]
+  minimum_args: {min: 1, max: 1, coalesce: 2, concat: 1, concat_ws: 2}
+  scalar_from_arity: {min: 2, max: 2}
+  window_clauses: [expressions, order]
+  forbidden_aggregate_clauses: [where, joins, limit, offset]
+  # Visible outputs followed by hidden arguments. Live metadata takes precedence.
+  modules:
+    json_each: &json [[key, value, type, atom, id, parent, fullkey, path], [json, root]]
+    json_tree: *json
+    pragma_table_info: [[cid, name, type, notnull, dflt_value, pk], [arg, schema]]
+    pragma_table_xinfo: [[cid, name, type, notnull, dflt_value, pk, hidden], [arg, schema]]
+    pragma_foreign_key_list: [[id, seq, table, from, to, on_update, on_delete, match], [arg, schema]]
+    pragma_index_list: [[seq, name, unique, origin, partial], [arg, schema]]
 identifier_quote: '"'
 
 incompatible_functions:

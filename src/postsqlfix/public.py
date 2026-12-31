@@ -98,7 +98,9 @@ def validate(
             config = bound
         elif bound.sql_mode is not None:
             config = config.with_sql_mode(",".join(bound.sql_mode))
-    result = HierarchicalValidator(schema, dialect=name, dialect_config=config).validate_sql(sql)
+    result = HierarchicalValidator(
+        schema, dialect=name, dialect_config=config, execution_only=True
+    ).validate_sql(sql)
     if name == "mysql":
         result = check_functions(schema, result, config)
     policy = config.division_risk_policy

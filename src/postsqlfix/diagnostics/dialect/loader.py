@@ -21,6 +21,7 @@ class DialectConfig:
         self.compatible_functions: Dict[str, Dict] = config_dict.get("compatible_functions", {})
         self.native_call_spacing = frozenset(config_dict.get("native_call_spacing", ()))
         self.native_call_arity = dict(config_dict.get("native_call_arity", {}))
+        self.native_rules = dict(config_dict.get("native_rules", {}))
         if self.sqlglot_dialect == "mysql":
             conflict = self.compatible_functions.keys() & self.incompatible_functions.keys()
             if conflict:
@@ -206,6 +207,7 @@ class DialectConfigLoader:
         Args:
             config_dir: 配置文件目录, 默认为 diagnostics/dialect/configs/
         """
+        self.bundled = config_dir is None
         if config_dir is None:
             config_dir = Path(__file__).parent / "configs"
 
@@ -229,7 +231,9 @@ class DialectConfigLoader:
         key = (dialect.lower(), profile)
         if key in self._cache:
             return self._cache[key]
-        config_path = self._find_config_file(dialect)
+        config_path = self._find_config_file(
+            "postgresql" if self.bundled and dialect.lower() == "postgres" else dialect
+        )
         config_dict = self._load_config_file(config_path)
         config_dict = self._merge_learned_rules(dialect, config_dict)
         if profile is not None:
@@ -400,3 +404,22 @@ def load_dialect_config(dialect: str, *, profile=None) -> DialectConfig:
 def list_dialects() -> list:
     """便捷函数: 列出可用方言"""
     return _default_loader.list_available_dialects()
+
+
+def native_rules(schema, dialect):
+    config = getattr(schema, "dialect_config", None)
+    if getattr(config, "sqlglot_dialect", None) != dialect:
+        config = load_dialect_config(dialect)
+    return config.native_rules or load_dialect_config(dialect).native_rules
+
+
+def reader(dialect, schema):
+    if dialect in ("postgres", "mysql"):
+        from .native_parser import native_reader
+
+        return native_reader(dialect)
+    if dialect == "sqlite":
+        from .sqlite_parser import sqlite_reader
+
+        return sqlite_reader(schema)
+    return dialect

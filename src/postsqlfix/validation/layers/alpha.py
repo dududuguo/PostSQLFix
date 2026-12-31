@@ -5,6 +5,7 @@ import sqlglot
 import sqlglot.errors
 from sqlglot import exp
 
+from postsqlfix.diagnostics.dialect.loader import reader
 from postsqlfix.diagnostics.error_model import ErrorLevel, ValidationError
 
 
@@ -13,8 +14,9 @@ class SyntaxValidator:
     检测: 拼写错误、括号匹配、分号位置等
     """
 
-    def __init__(self, dialect: str):
+    def __init__(self, dialect: str, *, schema=None):
         self.dialect = dialect
+        self.schema = schema
 
     def normalize(self, sql: str) -> str:
         """Deterministic SQL normalization (α layer preprocessing).
@@ -49,7 +51,7 @@ class SyntaxValidator:
         sql_parsed_successfully = False
 
         try:
-            tree = sqlglot.parse_one(sql, read=self.dialect)
+            tree = sqlglot.parse_one(sql, read=reader(self.dialect, self.schema))
             if self.dialect == "sqlite":
                 issue = self._sqlite_syntax(tree, sql)
                 if issue:

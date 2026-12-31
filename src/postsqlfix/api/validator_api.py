@@ -28,9 +28,12 @@ def get_schema(schema_dict: Dict) -> FormalSchema:
         unique_indexes=schema_dict.get("unique_indexes"),
         generated_columns=schema_dict.get("generated_columns"),
         functions=(
-            frozenset(schema_dict["functions"]) if schema_dict.get("functions") is not None else None
+            frozenset(schema_dict["functions"])
+            if schema_dict.get("functions") is not None
+            else None
         ),
         sqlite_dqs=schema_dict.get("sqlite_dqs") is True,
+        dialect_metadata=schema_dict.get("dialect_metadata", {}),
         lower_case_table_names=int(schema_dict.get("lower_case_table_names", 0)),
         tables=set(schema_dict["tables"]),
         columns={table: set(cols) for table, cols in schema_dict["columns"].items()},

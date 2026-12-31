@@ -1,5 +1,6 @@
 """SQLite方言检测器"""
 
+from copy import copy
 from typing import Dict, Set
 
 from .base import DialectChecker
@@ -8,8 +9,19 @@ from .base import DialectChecker
 class SQLiteChecker(DialectChecker):
     """SQLite方言检测器"""
 
-    def __init__(self, dialect: str = "sqlite", *, config=None):
+    def __init__(self, dialect: str = "sqlite", *, config=None, signatures=None):
         super().__init__(dialect, config=config)
+        if signatures:
+            self.config = copy(self.config)
+            self.config.function_validation_rules = [
+                rule
+                for rule in self.config.function_validation_rules
+                if not (
+                    rule.get("issue_type") == "FUNCTION_INCOMPATIBLE"
+                    and rule.get("condition", {}).get("type") == "function_name_match"
+                    and rule.get("function_name", "").lower() in signatures
+                )
+            ]
 
     @property
     def dialect_name(self) -> str:

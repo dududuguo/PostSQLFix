@@ -170,11 +170,14 @@ class Defaults(unittest.TestCase):
         c.fetchall.side_effect = [
             [("t", "id", "integer"), ("t", "name", "text"), ("u", "n", "integer")],
             [("p", "t", "id", None, None, 10), ("f", "u", "n", "t", "id", 11)],
+            [("sum", True), ("json_length", False)],
         ]
         s = FormalSchema.from_connection(con, dialect="postgresql")
         self.assertEqual(s.dialect_config.sqlglot_dialect, "postgres")
         self.assertTrue(s.supports_fk((("u", "n"), ("t", "id"))))
         self.assertIn("TYPE_MISMATCH", codes("SELECT SUM(name) FROM t", s))
         self.assertIsNone(s.functions)
+        self.assertEqual(s.dialect_metadata["overloads"], ["json_length"])
+        self.assertNotIn("json_length", s.dialect_metadata["absent_functions"])
         con.close.assert_not_called()
         c.close.assert_called_once()
