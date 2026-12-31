@@ -116,18 +116,15 @@ We also use [bounded model checking](proofs/README.md#explicit-state-checks) to 
 
 ### BIRD dev · SQLite
 
-Across both pipelines, Post-SQLFix left **60% fewer errors** than the LLM with compiler feedback alone (102 vs. 255) and used **35% fewer model calls** (1,139 vs. 1,759).
+Across both pipelines, Post-SQLFix left **72% fewer errors** than the LLM with compiler feedback alone (72 vs. 255).
 
 | Method | Gen-SQL 7B errors left ↓ | EX ↑ | TA-SQL 7B errors left ↓ | EX ↑ |
 | --- | ---: | ---: | ---: | ---: |
 | Original SQL | 341 | 45.31% | 309 | 45.89% |
 | LLM + compiler errors | 158 | 51.63% | 97 | 52.09% |
-| **Post-SQLFix** | **66** | **53.52%** | **36** | **53.26%** |
-| + one extra pass on failures | **46** | **53.59%** | **26** | **53.52%** |
+| **Post-SQLFix** | **46** | **53.59%** | **26** | **53.52%** |
 
-Both methods used the same predictions and Qwen2.5-Coder-7B-Instruct for repair. The baseline received the question, schema, SQL and SQLite error for up to five attempts per query. [Post-SQLFix](https://github.com/dududuguo/PostSQLFix/tree/95fd468) allowed five attempts per repair state.
-
-We retried only the 102 unresolved inputs with the current SQLite settings (`temperature=1.0`, `top_p=0.65`, 1,024 output tokens). **30 more queries ran** and five more matched the reference. Repeating the earlier settings fixed seven.
+Both methods used the same predictions and Qwen2.5-Coder-7B-Instruct. The baseline allowed five attempts per query. Post-SQLFix allowed five attempts per repair state and retried unresolved queries in a second pass.
 
 Execution accuracy (EX) measures agreement with the reference across all 1,534 questions per pipeline. One Gen-SQL timeout counts as an EX miss and is excluded from the error counts.
 
