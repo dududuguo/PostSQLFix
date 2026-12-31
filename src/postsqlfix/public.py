@@ -10,7 +10,7 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 from postsqlfix.core.sql_parser import parse_mysql_query
 
-from postsqlfix.analysis.mysql_catalog import MySQLCatalog
+from postsqlfix.analysis.mysql_catalog import MySQLCatalog, check_functions
 from postsqlfix.api.validator_api import get_schema, verified_output
 from postsqlfix.core.cqs import FormalSchema
 from postsqlfix.core.sql_parser import sqlglot_dialect
@@ -66,11 +66,20 @@ def _configuration(dialect: str, profile: str | None):
     return name, load_dialect_config(name, profile=profile)
 
 
+def _schema_dialect(schema: FormalSchema, dialect: str | None) -> str:
+    bound = schema.dialect_config
+    if bound is None:
+        return "sqlite" if dialect is None else dialect
+    if dialect is not None and sqlglot_dialect(dialect.lower()) != bound.sqlglot_dialect:
+        raise ValueError("The schema was loaded for another SQL dialect")
+    return bound.sqlglot_dialect
+
+
 def validate(
     sql: str,
     schema: FormalSchema,
     *,
-    dialect: str = "sqlite",
+    dialect: str | None = None,
     profile: str | None = None,
     mode: Literal["standard", "strict"] = "standard",
     mysql_catalog: MySQLCatalog | None = None,
@@ -78,14 +87,20 @@ def validate(
     """Check SQL statically. Strict mode retains dialect-specific division-risk errors."""
     if mode not in ("strict", "standard"):
         raise ValueError("mode must be 'strict' or 'standard'")
-    name, config = _configuration(dialect, profile)
+    name, config = _configuration(_schema_dialect(schema, dialect), profile)
     if mysql_catalog is not None:
         if name != "mysql":
             raise ValueError("mysql_catalog requires the MySQL dialect")
-        schema, config = mysql_catalog.validation_view(schema, config)
+        schema = mysql_catalog.attach(schema, config)
+    bound = schema.dialect_config
+    if bound is not None:
+        if profile is None:
+            config = bound
+        elif bound.sql_mode is not None:
+            config = config.with_sql_mode(",".join(bound.sql_mode))
     result = HierarchicalValidator(schema, dialect=name, dialect_config=config).validate_sql(sql)
-    if mysql_catalog is not None:
-        result = mysql_catalog.check_functions(result, config)
+    if name == "mysql":
+        result = check_functions(schema, result, config)
     policy = config.division_risk_policy
     if mode == "strict" or policy == "error":
         return result
@@ -188,6 +203,10 @@ def _run(
         return RepairResult(raw, "unavailable", None)
 
     schema = read_schema()
+    # Import only the session mode. Schema metadata cannot install a repair profile.
+    bound = schema.dialect_config
+    if name == "mysql" and bound is not None and bound.sql_mode is not None:
+        config = config.with_sql_mode(",".join(bound.sql_mode))
     beaver = profile == "beaver"
     client = (BeaverClient if beaver else LLMClient)(
         dialect=name, model=model, seed=seed, max_tokens=1024 if name == "sqlite" else None
@@ -261,7 +280,7 @@ def repair(
     *,
     executor: QueryExecutor,
     schema: FormalSchema,
-    dialect: str,
+    dialect: str | None = None,
     profile: str | None = None,
     question: str = "",
     model: str | None = None,
@@ -277,7 +296,7 @@ def repair(
         sql,
         executor,
         lambda: schema,
-        dialect=dialect,
+        dialect=_schema_dialect(schema, dialect),
         profile=profile,
         seed=seed,
         question=question,

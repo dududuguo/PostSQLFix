@@ -1,7 +1,6 @@
 """UNIQUE keys and generated columns from information_schema of MySQL 8.0."""
 
 import re
-from copy import copy
 from dataclasses import dataclass, replace
 
 from postsqlfix.diagnostics.error_model import ErrorLevel
@@ -102,46 +101,60 @@ class MySQLCatalog:
                 functions = frozenset(names.union(row[0] for row in cur.fetchall()))
         return cls(mode, indexes, generated, functions)
 
-    def validation_view(self, schema, config):
-        # Do not mutate the profile cache or give the repair planner new keys.
-        view = copy(config)
-        modes = {item.strip().upper() for item in self.sql_mode.split(",")}
-        view.structural_rules = dict(
-            config.structural_rules, only_full_group_by="ONLY_FULL_GROUP_BY" in modes
-        )
-        if self.indexes is None or self.generated is None:
-            return schema, view
-        keys, nullable, unused = unique_keys(
-            (schema.table_key(table), *parts) for table, *parts in self.indexes
-            if schema.has_table(table)
-        )
-        generated = generated_columns(
-            ((schema.table_key(t), c, expr) for t, c, expr in self.generated), schema.columns
-        )
+    def attach(self, schema, config):
+        """Compatibility adapter for explicit snapshots created by earlier releases."""
         return replace(
-            schema, grouping_keys=keys, nullable_keys=nullable,
-            unused_indexes=unused, generated=generated,
-        ), view
+            schema,
+            dialect_config=config.with_sql_mode(self.sql_mode),
+            unique_indexes=self.indexes,
+            generated_columns=self.generated,
+            functions=self.functions,
+        )
+
+    def validation_view(self, schema, config):
+        bound = self.attach(schema, config)
+        return validation_schema(bound), bound.dialect_config
 
     def check_functions(self, report, config):
-        """Only promote known nonnative, bare calls with complete absence evidence."""
-        if self.functions is None:
-            return report
-        installed = {name.upper() for name in self.functions}
-        result = replace(report, errors=list(report.errors), warnings=[])
-        for warning in report.warnings:
-            name = warning.target
-            if (
-                warning.error_type == "MYSQL_FUNCTION_HINT"
-                and name in config.incompatible_functions
-                and name not in installed
-            ):
-                result.errors.append(replace(
-                    warning, level=ErrorLevel.ERROR, error_type="MYSQL_UNKNOWN_FUNCTION",
-                    message=f"{name} is not built in or installed in this MySQL catalog.",
-                    suggestion=config.incompatible_functions[name].get("alternative"),
-                    context={"function_site": warning.context["function_site"], "diagnostic_only": True},
-                ))
-            else:
-                result.warnings.append(warning)
-        return result
+        return check_functions(self, report, config)
+
+
+def validation_schema(schema):
+    """Derive grouping facts only for the checker, never for repair authorization."""
+    if schema.unique_indexes is None or schema.generated_columns is None:
+        return schema
+    keys, nullable, unused = unique_keys(
+        (schema.table_key(table), *parts) for table, *parts in schema.unique_indexes
+        if schema.has_table(table)
+    )
+    generated = generated_columns(
+        ((schema.table_key(t), c, expr) for t, c, expr in schema.generated_columns), schema.columns
+    )
+    return replace(
+        schema, diagnostic_keys=keys, nullable_keys=nullable,
+        unused_indexes=unused, generated=generated,
+    )
+
+
+def check_functions(schema, report, config):
+    """Only promote known nonnative, bare calls with complete absence evidence."""
+    if schema.functions is None:
+        return report
+    installed = {name.upper() for name in schema.functions}
+    result = replace(report, errors=list(report.errors), warnings=[])
+    for warning in report.warnings:
+        name = warning.target
+        if (
+            warning.error_type == "MYSQL_FUNCTION_HINT"
+            and name in config.incompatible_functions
+            and name not in installed
+        ):
+            result.errors.append(replace(
+                warning, level=ErrorLevel.ERROR, error_type="MYSQL_UNKNOWN_FUNCTION",
+                message=f"{name} is not built in or installed in this MySQL catalog.",
+                suggestion=config.incompatible_functions[name].get("alternative"),
+                context={"function_site": warning.context["function_site"], "diagnostic_only": True},
+            ))
+        else:
+            result.warnings.append(warning)
+    return result

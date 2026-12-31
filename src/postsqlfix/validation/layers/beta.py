@@ -183,7 +183,7 @@ class StructureValidator:
             source = next(iter(cqs.tables))
             keys = self.schema.primary_keys.get(self.schema.table_key(source), set())
             grouped = {c.casefold() for t, c in cqs.group_by if t in (source, None)}
-            determinants = self.schema.grouping_keys.get(self.schema.table_key(source), ())
+            determinants = self.schema.group_determinants.get(self.schema.table_key(source), ())
             if (
                 source not in cqs.ctes
                 and len(cqs.aliases) <= 1

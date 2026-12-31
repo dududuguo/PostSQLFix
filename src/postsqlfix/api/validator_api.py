@@ -24,6 +24,12 @@ BIRD_SEPARATOR = "\t----- bird -----\t"
 def get_schema(schema_dict: Dict) -> FormalSchema:
     """Build a FormalSchema instance from a schema dictionary."""
     return FormalSchema(
+        dialect_config=schema_dict.get("dialect_config"),
+        unique_indexes=schema_dict.get("unique_indexes"),
+        generated_columns=schema_dict.get("generated_columns"),
+        functions=(
+            frozenset(schema_dict["functions"]) if schema_dict.get("functions") is not None else None
+        ),
         sqlite_dqs=schema_dict.get("sqlite_dqs") is True,
         lower_case_table_names=int(schema_dict.get("lower_case_table_names", 0)),
         tables=set(schema_dict["tables"]),

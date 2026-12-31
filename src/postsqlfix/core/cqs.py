@@ -1,5 +1,8 @@
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set, Tuple
+
+if TYPE_CHECKING:
+    from postsqlfix.diagnostics.dialect.loader import DialectConfig
 
 _ASCII_FOLD = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
@@ -107,6 +110,24 @@ class FormalSchema:
     lookup_confirmations: tuple = ()
     sqlite_dqs: bool = False
     sqlite_names: bool = False
+    # Raw catalog evidence for diagnostics. Never expand the planner's grouping_keys.
+    unique_indexes: tuple | None = None
+    generated_columns: tuple | None = None
+    functions: frozenset[str] | None = None
+    diagnostic_keys: dict | None = field(default=None, repr=False)
+    dialect_config: Optional["DialectConfig"] = field(default=None, repr=False, compare=False)
+
+    @property
+    def group_determinants(self):
+        """Only grouping diagnostics can use the extra UNIQUE evidence."""
+        return self.grouping_keys if self.diagnostic_keys is None else self.diagnostic_keys
+
+    @classmethod
+    def from_connection(cls, connection, *, dialect: str, tables=None):
+        """Snapshot a live database. The caller keeps ownership of the connection."""
+        from postsqlfix.analysis.live_schema import read_schema
+
+        return read_schema(connection, dialect, tables)
 
     def supports_fk(self, edge) -> bool:
         """Require a complete FK column and a unique referenced key."""

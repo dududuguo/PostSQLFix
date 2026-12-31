@@ -3,6 +3,8 @@
 dialect_name: "MySQL"
 sqlglot_dialect: "mysql"
 identifier_quote: '`'
+# Unknown offline. A live connection supplies @@SESSION.sql_mode.
+sql_mode: null
 
 # Generated histories are evidence, not an extension of the trusted dialect.
 # Reviewed files may add advisory function entries only, never replace built-ins.

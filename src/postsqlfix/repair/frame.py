@@ -3,22 +3,33 @@
 from collections import Counter
 from functools import lru_cache
 
-from sqlglot import Dialect, exp, parse_one
+from sqlglot import Dialect, exp, parse
 from sqlglot.errors import SqlglotError
 from sqlglot.optimizer.scope import traverse_scope
 
 from postsqlfix.analysis.mysql_lookup import lookup_plans
 from postsqlfix.core.mysql_reference import column_key
-from postsqlfix.core.sql_parser import SQLParser, parse_mysql_query
+from postsqlfix.core.sql_parser import SQLParser, fold_postgres_names, parse_mysql_query
+from postsqlfix.repair.structural_frame import at_path as _at_path
+from postsqlfix.repair.structural_frame import cells, compare_edits, first_denied
 from postsqlfix.validation.mysql_rules import apply_mysql_edits
 
 
 @lru_cache(maxsize=128)
 def _query(sql, dialect):
-    tree = parse_mysql_query(sql) if dialect == "mysql" else parse_one(sql, read=dialect)
-    if not isinstance(tree, exp.Query):
-        raise ValueError("Expected a query")
-    return tree
+    if dialect == "mysql":
+        return parse_mysql_query(sql)
+    statements = [
+        item
+        for item in parse(sql, read=dialect)
+        if item is not None and not isinstance(item, exp.Semicolon)
+    ]
+    if len(statements) != 1 or not isinstance(statements[0], exp.Query):
+        raise ValueError("Expected a single query")
+    tree = statements[0]
+    if tree.find(exp.Into, exp.DML, exp.DDL):
+        raise ValueError("Expected a read-only query")
+    return fold_postgres_names(tree) if dialect == "postgres" else tree
 
 
 def _group_pairs(before, after, grants, targets):
@@ -267,20 +278,6 @@ def _slot_change(before, after, errors):
         return False
     refs[i].set("table", other[2][i].args["table"].copy())
     return _binding_match(proposed, after, {})
-
-
-def _at_path(tree, path):
-    """Follow a diagnostic's structural address. Missing sites have no permission."""
-    node = tree
-    for key, index in path:
-        if not isinstance(node, exp.Expression):
-            return None
-        node = node.args.get(key)
-        if index is not None:
-            if not isinstance(node, list) or not 0 <= index < len(node):
-                return None
-            node = node[index]
-    return node
 
 
 def _interface_change(before, after, errors):
@@ -638,9 +635,9 @@ def _mysql_changes(before, after, errors, *, terminal=False, schema=None, author
     return violations
 
 
-def _mysql_syntax_edit(original, candidate):
+def _syntax_edit(original, candidate, dialect):
     """Without an original AST, permit only a single punctuation correction."""
-    tokenizer = Dialect.get_or_raise("mysql")
+    tokenizer = Dialect.get_or_raise(dialect)
 
     def tokens(sql):
         result = [(t.token_type, sql[t.start : t.end + 1]) for t in tokenizer.tokenize(sql)]
@@ -674,6 +671,7 @@ def check_frame(
     closing=None,
     mysql_config=None,
     projection=None,
+    reference_sql=None,
 ):
     """Return rejection reasons directly, without interpreting diagnostic text."""
     if projection is not None:
@@ -737,30 +735,25 @@ def check_frame(
                 return ["a predicate was replaced by a column compared with itself"]
             return []
         return ["not the exact terminal MySQL plan for this source"]
-    if certified_lift:
-        # matched_bindings has already checked both the inner frame and the outer use.
-        return []
     try:
         new = _query(candidate, dialect)
     except (SqlglotError, ValueError):
         return ["candidate is not a single supported query"]
+    if certified_lift:
+        # matched_bindings has already checked both the inner frame and the outer use.
+        return []
     try:
         old = _query(original, dialect)
     except (SqlglotError, ValueError):
-        if dialect == "mysql":
-            if _mysql_syntax_edit(original, candidate) and any(
-                e.error_type in {"PARSE_ERROR", "SYNTAX_ERROR", "PARENTHESES_MISMATCH"}
-                for e in errors
-            ):
-                return []
-            return [
-                "cannot verify edits to the unparsed input beyond one missing or extra comma or parenthesis"
-            ]
-        return (
-            []
-            if any(e.error_type == "PARSE_ERROR" for e in errors)
-            else ["original query could not be matched"]
-        )
+        if _syntax_edit(original, candidate, dialect) and any(
+            e.error_type in {"PARSE_ERROR", "SYNTAX_ERROR", "PARENTHESES_MISMATCH"}
+            and not e.context.get("diagnostic_only")
+            for e in errors
+        ):
+            return []
+        return [
+            "cannot verify edits to the unparsed input beyond one missing or extra comma or parenthesis"
+        ]
     parser = SQLParser(dialect)
     previous = {t.casefold() for t in parser._extract_tables(old)}
     current = {t.casefold() for t in parser._extract_tables(new)}
@@ -859,4 +852,37 @@ def check_frame(
         reasons.extend(
             _mysql_changes(old, new, errors, terminal=terminal, schema=schema, authorize=authorize)
         )
+    elif not reasons:
+        if reference_sql is not None:
+            try:
+                expected = _query(reference_sql, dialect)
+            except (SqlglotError, ValueError):
+                return ["cannot parse the reconstructed repair"]
+            if first_denied(cells(expected), cells(new), lambda *_: False) is not None:
+                return ["changed SQL beyond the independently reconstructed repair"]
+            old = expected
+        if any(e.error_type == "TABLE_NOT_FOUND" for e in errors) and schema is not None:
+            from dataclasses import replace
+
+            from postsqlfix.repair.table_frame import rebind_tables
+
+            grants = [
+                replace(
+                    e,
+                    context={
+                        **e.context,
+                        "catalog_tables": tuple(schema.tables),
+                        "fold_aliases": dialect == "sqlite",
+                    },
+                )
+                for e in errors
+                if e.error_type == "TABLE_NOT_FOUND"
+            ]
+            restored = rebind_tables(old, new, grants)
+            if restored is None:
+                return ["cannot verify table and qualifier replacements"]
+            old = restored
+        if errors and all(e.error_type == "DUPLICATE_ALIAS" for e in errors):
+            return [] if _alias_only(old, new, errors[0]) else ["changed more than the alias"]
+        reasons.extend(compare_edits(old, new, dialect, errors, schema, allow_restructure))
     return reasons

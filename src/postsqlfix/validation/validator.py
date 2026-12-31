@@ -17,8 +17,12 @@ class HierarchicalValidator:
     """层次化验证器 - 协调四层验证流程"""
 
     def __init__(self, schema: FormalSchema, dialect: Optional[str] = None, *, dialect_config=None):
-        self.schema = schema
         self.dialect = sqlglot_dialect(dialect)
+        if self.dialect == "mysql" and isinstance(schema, FormalSchema):
+            from postsqlfix.analysis.mysql_catalog import validation_schema
+
+            schema = validation_schema(schema)
+        self.schema = schema
         self.syntax_validator = SyntaxValidator(self.dialect)
         self.structure_validator = StructureValidator()
         from postsqlfix.diagnostics.type_checker import TypeMismatchChecker

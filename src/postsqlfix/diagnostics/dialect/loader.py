@@ -2,6 +2,7 @@
 
 import json
 import re
+from copy import copy
 from pathlib import Path
 from typing import Any, Dict, Optional, Set
 
@@ -31,7 +32,8 @@ class DialectConfig:
         self.operand_casts = config_dict.get("operand_casts", {})
         self._build_type_registry()
         self.function_validation_rules: list = config_dict.get("function_validation_rules", [])
-        self.structural_rules = config_dict.get("structural_rules", {})
+        self.structural_rules = dict(config_dict.get("structural_rules", {}))
+        self._set_sql_mode(config_dict.get("sql_mode"))
         self.function_rewrites = {}
         for name, spec in config_dict.get("function_rewrites", {}).items():
             if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z_]\w*", name):
@@ -46,6 +48,22 @@ class DialectConfig:
             ):
                 raise ValueError(f"Unsupported rewrite for {name}")
             self.function_rewrites[name.upper()] = spec
+
+    def _set_sql_mode(self, mode: str | None):
+        self.sql_mode = None
+        if mode is None:
+            return
+        if self.sqlglot_dialect != "mysql" or not isinstance(mode, str):
+            raise ValueError("sql_mode must be a MySQL mode string")
+        self.sql_mode = frozenset(x.strip().upper() for x in mode.split(",") if x.strip())
+        self.structural_rules["only_full_group_by"] = "ONLY_FULL_GROUP_BY" in self.sql_mode
+
+    def with_sql_mode(self, mode: str):
+        """Bind one session without mutating the shared profile."""
+        config = copy(self)
+        config.structural_rules = self.structural_rules.copy()
+        config._set_sql_mode(mode)
+        return config
 
     def _build_type_registry(self):
         """构建类型注册表( 包含别名 )"""

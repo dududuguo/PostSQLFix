@@ -7,7 +7,16 @@ from typing import Any, Dict
 def extract_sqlite_schema(db_path: str) -> Dict[str, Any]:
     """Read table names, columns, types and keys from an existing SQLite file."""
     conn = sqlite3.connect(Path(db_path).resolve(strict=True).as_uri() + "?mode=ro", uri=True)
+    try:
+        return sqlite_snapshot(conn)
+    finally:
+        conn.close()
+
+
+def sqlite_snapshot(conn):
+    """Read the open connection's main schema and its actual DQS setting."""
     cursor = conn.cursor()
+    cursor.row_factory = None
 
     schema = {
         "tables": [],
@@ -31,15 +40,16 @@ def extract_sqlite_schema(db_path: str) -> Dict[str, Any]:
             except sqlite3.OperationalError:
                 schema["sqlite_dqs"] = False
         cursor.execute("""
-            SELECT name FROM sqlite_master 
-            WHERE type='table' 
-            AND name NOT LIKE 'sqlite_%'
+            SELECT name FROM main.sqlite_master
+            WHERE type IN ('table','view')
+            AND name NOT GLOB 'sqlite_*'
             ORDER BY name
         """)
         tables = [row[0] for row in cursor.fetchall()]
         schema["tables"] = tables
         for table in tables:
-            cursor.execute("SELECT * FROM pragma_table_info(?)", (table,))
+            # Include generated columns (2, 3), exclude virtual hidden columns (1).
+            cursor.execute("SELECT * FROM pragma_table_xinfo(?, 'main') WHERE hidden <> 1", (table,))
             columns_info = cursor.fetchall()
             columns = [col[1] for col in columns_info]
             schema["columns"][table] = columns
@@ -48,7 +58,7 @@ def extract_sqlite_schema(db_path: str) -> Dict[str, Any]:
             primary_keys = [col[1] for col in columns_info if col[5] > 0]
             if primary_keys:
                 schema["primary_keys"][table] = primary_keys
-            cursor.execute("SELECT * FROM pragma_foreign_key_list(?)", (table,))
+            cursor.execute("SELECT * FROM pragma_foreign_key_list(?, 'main')", (table,))
             foreign_keys_info = cursor.fetchall()
             widths = Counter(fk[0] for fk in foreign_keys_info)
 
@@ -62,6 +72,6 @@ def extract_sqlite_schema(db_path: str) -> Dict[str, Any]:
                     schema["single_column_fks"].append(foreign_key)
 
     finally:
-        conn.close()
+        cursor.close()
 
     return schema

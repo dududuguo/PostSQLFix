@@ -167,7 +167,7 @@ def _strict_group(scope, registry, by_query, aggregates, schema):
                 and isinstance(table, exp.Table)
                 and not table.db
                 and not table.catalog
-                and schema.table_key(table.name) in schema.grouping_keys
+                and schema.table_key(table.name) in schema.group_determinants
                 and (
                     isinstance(item, exp.Star)
                     or (

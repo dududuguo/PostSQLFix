@@ -3787,6 +3787,18 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             }
             if len(chosen) != 1 or new_error_sigs != original_error_sigs - chosen:
                 return False, {"reason": "Expected only the selected binding to be resolved"}
+        # Deterministic operators can legitimately change a protected slot.
+        # Reconstruct their reference from the committed source alone.
+        reference_sql = None
+        if parser.dialect != "mysql":
+            if execution_driven_case and self._execution_failure_sql == original_sql:
+                reference_sql = self._engine_plan
+            elif original_real_errors and all(
+                e.error_type == "DIALECT_ISSUE" for e in original_real_errors
+            ):
+                rebuilt, _ = self.dialect_fixer.check_and_fix(original_sql)
+                if rebuilt != original_sql:
+                    reference_sql = rebuilt
         changes = check_frame(
             original_sql,
             candidate_sql,
@@ -3798,6 +3810,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             schema=validator.schema,
             authorize=authorize,
             projection=projection,
+            reference_sql=reference_sql,
             mysql_config=self.dialect_config if parser.dialect == "mysql" else None,
             **({"closing": (closing, self.dialect_config)} if closing is not None else {}),
         )

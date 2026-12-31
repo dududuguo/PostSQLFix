@@ -17,6 +17,7 @@ from postsqlfix.validation.bindings import (
     binding_key,
     block_path,
     common_join_sources,
+    expression_path,
     exported_names,
     invalid_join_reference,
     output_alias_visible,
@@ -37,6 +38,7 @@ class SchemaValidator:
             else schema
         )
         self.structural_rules = {}
+        self.sql_mode = None
         self.dialect = dialect
         self.identifier_quote = '"'  # Default to double quotes
         if dialect:
@@ -46,6 +48,7 @@ class SchemaValidator:
                 dialect_config = config or load_dialect_config(dialect)
                 self.identifier_quote = dialect_config.identifier_quote
                 self.structural_rules = dialect_config.structural_rules
+                self.sql_mode = dialect_config.sql_mode
             except Exception:
                 pass  # Use default if loading fails
 
@@ -170,8 +173,9 @@ class SchemaValidator:
                 )
             from postsqlfix.validation.mysql_grouping import group_issues
 
-            for block, entries in sources_by_scope.items():
-                interfaces.extend(group_issues(block, entries, self.schema))
+            if self.sql_mode is None or "ONLY_FULL_GROUP_BY" in self.sql_mode:
+                for block, entries in sources_by_scope.items():
+                    interfaces.extend(group_issues(block, entries, self.schema))
             if ast.args.get("with") or ast.args.get("with_"):
                 slots = slot_issues(
                     ast,
@@ -256,13 +260,17 @@ class SchemaValidator:
         errors.extend(self._validate_columns(sources_by_scope, sql_string))
 
         errors.extend(self._validate_order_by_columns(cqs, sql_string, alias_map))
-        seen = set()
+        seen = {}
         unique_errors = []
         for e in errors:
             key = (e.error_type, getattr(e, "target", None), getattr(e, "component", None))
             if key not in seen:
-                seen.add(key)
+                seen[key] = e
                 unique_errors.append(e)
+            elif sites := e.context.get("edit_sites"):
+                # Keep the same number and identity of diagnostics. A repeated
+                # name in a different block is never a grant for every use.
+                seen[key].context.setdefault("edit_sites", []).extend(sites)
         errors = unique_errors
 
         return errors
@@ -368,6 +376,10 @@ class SchemaValidator:
         for column in [*scope.columns, *scope.stars]:
             start = len(errors)
             yield column
+            if self.dialect != "mysql" and len(errors) > start:
+                site = (expression_path(column), tuple(part.name for part in column.parts))
+                for error in errors[start:]:
+                    error.context["edit_sites"] = [site]
             if self.dialect == "mysql" and len(errors) > start:
                 identity = binding_key(scope, column, sources, self.schema)
                 for error in errors[start:]:

@@ -53,7 +53,7 @@ def _derived_key(source, schema):
 
 
 def _catalog_keys(table, schema):
-    keys = list(schema.grouping_keys.get(table, ()))
+    keys = list(schema.group_determinants.get(table, ()))
     # COLUMN_KEY=PRI does not distinguish a full key from PRIMARY KEY(name(3)).
     if "PRIMARY" not in schema.unused_indexes.get(table, ()):
         keys.append(schema.primary_keys.get(table))
@@ -236,7 +236,7 @@ def group_inputs(query, schema, *, sources=None, relax_outer=False, generated=Tr
                     for n, reads in _generated(table, schema).items()
                 }
             )
-        if table in schema.grouping_keys:
+        if table in schema.group_determinants:
             complete.add(role)
 
     def resolve(col, visible=None):
@@ -1312,7 +1312,7 @@ def implicit_unfixed(query, sources, schema):
         if not isinstance(source, exp.Table) or source.db or source.catalog:
             continue
         table = schema.table_key(source.name)
-        if table not in schema.grouping_keys or name not in {
+        if table not in schema.group_determinants or name not in {
             c.casefold() for c in schema.columns.get(table, ())
         }:
             continue
@@ -1418,7 +1418,7 @@ def varying_columns(query, sources, schema):
     if not isinstance(source, exp.Table) or source.db or source.catalog:
         return None
     table = schema.table_key(source.name)
-    if not schema.columns.get(table) or table not in schema.grouping_keys:
+    if not schema.columns.get(table) or table not in schema.group_determinants:
         return None
     names = {n.casefold() for n in schema.columns[table]}
     norm = str.lower if schema.lower_case_table_names else str

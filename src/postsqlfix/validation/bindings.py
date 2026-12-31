@@ -65,14 +65,18 @@ def scope_sources(tree, lower_case_table_names=0):
     return sources, None
 
 
-def block_path(scope):
-    """Structural location, independent of aliases and postorder traversal indices."""
+def expression_path(node):
+    """Stable argument address in this version of the AST, including list positions."""
     path = []
-    node = scope.expression
     while node.parent is not None:
         path.append((node.arg_key, node.index))
         node = node.parent
     return tuple(reversed(path))
+
+
+def block_path(scope):
+    """Structural location, independent of aliases and postorder traversal indices."""
+    return expression_path(scope.expression)
 
 
 def unused_cte_scopes(sources):
