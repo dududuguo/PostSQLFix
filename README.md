@@ -154,9 +154,9 @@ A fix counts when the query executes, including an empty result. **Errors left**
 | BIRD Mini-Dev | SQLite | Compile | 17 / 18 (94.44%) | 0 / 425 (0.00%) |
 | BIRD Mini-Dev | MySQL | Execute | 51 / 68 (75.00%) | 3 / 432 (0.69%) |
 | BIRD Mini-Dev | PostgreSQL | Execute | 113 / 117 (96.58%) | 0 / 383 (0.00%) |
-| BEAVER | MySQL | Execute | 9,196 / 9,295 (98.93%) | — |
+| BEAVER | MySQL | Execute | 9,196 / 9,295 (98.93%) | 6 / 6,334 (0.09%) |
 
-SQLite uses `EXPLAIN` on plain SQL, excluding 57 Markdown blocks on Mini-Dev. MySQL and PostgreSQL use read-only execution. The BEAVER archive contains only failed predictions, so its false positive rate is unavailable.
+SQLite uses `EXPLAIN` on plain SQL, excluding 57 Markdown blocks on Mini-Dev. MySQL and PostgreSQL use read-only execution. BEAVER combines the original 7B and 27B predictions, counting empty results as successful executions.
 
 **Standard mode** warns about possible division by zero in SQLite and PostgreSQL. PostgreSQL literal zero divisors always count as errors. Use [`mode="strict"`](docs/integration.md#reporting-modes) to treat data-dependent risks as errors too.
 
