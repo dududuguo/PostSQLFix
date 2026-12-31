@@ -1,4 +1,4 @@
-name: SQLite compatibility
+name: Python and SQLite
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -17,20 +21,45 @@ jobs:
       matrix:
         include:
           - version: "3.45.1"
+            python: "3.12"
+            source_id: "e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257cc467a"
             archive: "2024/sqlite-amalgamation-3450100.zip"
             sha3: "0474604df9e1b69a5544295dd046aad954749279780d557da80f44b958100295"
+          - version: "3.51.0"
+            python: "3.13"
+            source_id: "fb2c931ae597f8d00a37574ff67aeed3eced4e5547f9120744ae4bfa8e74527b"
+            archive: "2025/sqlite-amalgamation-3510000.zip"
+            sha3: "e2add951748f73587cadd1b2684defb4f39fa58dca14b16162d4237e50af9afa"
           - version: "3.55.0"
+            python: "3.12"
+            source_id: "c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985"
             archive: "2026/sqlite-amalgamation-3550000.zip"
             sha3: "0ec0baba5c3f7d2a1b50193495f90d4336bf218d7d10ee29af0c7dedf16d3156"
-    name: SQLite ${{ matrix.version }}
+    name: SQLite ${{ matrix.version }} on Python ${{ matrix.python }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: "3.12"
-      - run: python -m pip install .
+          python-version: ${{ matrix.python }}
+      - name: Lint source and tests
+        if: matrix.version == '3.55.0'
+        run: |
+          python -m pip install ruff==0.15.22
+          ruff check src tests examples .github/ci
+          ruff format --check .github/ci
+      - name: Build wheel from sdist and verify contents
+        run: |
+          python -m pip install build
+          python -m build
+          python -I .github/ci/check_dist.py
+      - name: Install wheel without build tools
+        run: |
+          python -m venv "$RUNNER_TEMP/runtime"
+          "$RUNNER_TEMP/runtime/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/runtime/bin/python" -m pip check
+          echo "$RUNNER_TEMP/runtime/bin" >> "$GITHUB_PATH"
       - name: Build verified SQLite source
         working-directory: ${{ runner.temp }}
         env:
@@ -51,11 +80,9 @@ jobs:
         env:
           LD_PRELOAD: ${{ runner.temp }}/libsqlite3.so.0
           EXPECTED_SQLITE: ${{ matrix.version }}
+          SOURCE_ID: ${{ matrix.source_id }}
         run: |
-          python - <<'PY'
-          import os, sqlite3
-          print("SQLite", sqlite3.sqlite_version)
-          if sqlite3.sqlite_version != os.environ["EXPECTED_SQLITE"]:
-              raise SystemExit("Unexpected SQLite runtime")
-          PY
-          python -m unittest discover -s tests
+          python -I .github/ci/test_installed.py
+          postsqlfix demo
+          python -I examples/quickstart.py
+          python -I examples/mysql_joint.py

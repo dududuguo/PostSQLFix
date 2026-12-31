@@ -1,0 +1,59 @@
+name: Lean and monitor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "proofs/**"
+      - "src/postsqlfix/**"
+      - "pyproject.toml"
+      - ".github/ci/check_permissions.py"
+      - ".github/workflows/proofs.yml"
+  pull_request:
+    paths:
+      - "proofs/**"
+      - "src/postsqlfix/**"
+      - "pyproject.toml"
+      - ".github/ci/check_permissions.py"
+      - ".github/workflows/proofs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: proofs/Kernel
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Fetch locked Mathlib dependencies
+        working-directory: proofs/Kernel
+        run: |
+          lake exe cache get Mathlib.Data.Finset.Card Mathlib.Data.Finset.Powerset \
+            Mathlib.Data.Finset.Union Mathlib.Data.List.Sublists
+      - name: Build proofs, audit axioms and run model checks
+        run: |
+          python proofs/check.py --jobs 2 --output "$RUNNER_TEMP/verified"
+          git diff --exit-code -- proofs
+      - name: Compare edit permissions and enforce model coverage
+        env:
+          PROOF_OBJECTS: ${{ runner.temp }}/verified
+        run: |
+          python -m pip install .
+          python -I .github/ci/check_permissions.py
