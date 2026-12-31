@@ -114,6 +114,8 @@ We also use [bounded model checking](proofs/README.md#explicit-state-checks) to 
 
 ## Benchmark
 
+**Datasets** · [BIRD](https://proceedings.neurips.cc/paper_files/paper/2023/hash/83fc8fab1710363050bbd1d4b8cc0021-Abstract-Datasets_and_Benchmarks.html) and [Mini-Dev](https://github.com/bird-bench/mini_dev) (Li et al., 2023) · [Spider](https://aclanthology.org/D18-1425/) (Yu et al., 2018) · [BEAVER](https://arxiv.org/abs/2409.02038) (Chen et al., 2024)
+
 ### BIRD dev · SQLite
 
 Across both pipelines, Post-SQLFix left **72% fewer errors** than the LLM with compiler feedback alone (72 vs. 255).
