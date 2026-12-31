@@ -128,20 +128,22 @@ Both methods used the same predictions and Qwen2.5-Coder-7B-Instruct. The baseli
 
 Execution accuracy (EX) measures agreement with the reference across all 1,534 questions per pipeline. One Gen-SQL timeout counts as an EX miss and is excluded from the error counts.
 
-### Repair across dialects
+### Multi-dialect benchmarks
 
-A fix counts when the query executes, including an empty result. **Errors left** counts unresolved inputs in the repair queue. EX covers the full dataset.
+On BIRD Mini-Dev, Post-SQLFix fixed **200 of 260** failed inputs across three dialects. The share of executable queries rose from **82.67% to 96.00%** (1,440 of 1,500).
 
 | Dataset | Dialect | Fixed / queued | Repair rate ↑ | Errors left ↓ | EX before → after |
 | --- | --- | ---: | ---: | ---: | ---: |
-| BIRD Mini-Dev | SQLite | 72 / 75 | **96.00%** | 3 | 43.60% → **51.00%** |
-| BIRD Mini-Dev | MySQL | 24 / 68 | **35.29%** | 44 | 42.60% → **44.60%** |
-| BIRD Mini-Dev | PostgreSQL | 91 / 117 | **77.78%** | 26 | 36.80% → **40.60%** |
+| BIRD Mini-Dev | SQLite | 73 / 75 | **97.33%** | 2 | 43.60% → **51.00%** |
+| BIRD Mini-Dev | MySQL | 25 / 68 | **36.76%** | 43 | 42.60% → **44.80%** |
+| BIRD Mini-Dev | PostgreSQL | 102 / 117 | **87.18%** | 15 | 36.80% → **40.80%** |
 | BEAVER · 7B | MySQL | 3,220 / 6,481 | **49.68%** | 3,261 | 1.59% → **2.53%** |
 | BEAVER · 27B | MySQL | 2,101 / 2,818 | **74.56%** | 717 | 5.64% → **6.57%** |
 
-- **BIRD Mini-Dev** uses 500 predictions per dialect. Of the 72 SQLite fixes, 52 only required removing Markdown fences and 20 required SQL edits.
-- **BEAVER** uses 7,978 questions per generator (Qwen2.5-Coder-7B-Instruct and Qwen3.8-27B-FP8). Qwen2.5-Coder-7B-Instruct repaired both sets.
+A fix counts when the query executes, even if it returns no rows. EX covers the full dataset.
+
+- **BIRD Mini-Dev** uses 500 predictions per dialect, with a second pass on unresolved inputs. Of the 73 SQLite fixes, 52 removed Markdown fences alone and 21 required SQL edits.
+- **BEAVER** uses 7,978 questions per generator (Qwen2.5-Coder-7B-Instruct and Qwen3.8-27B-FP8). Qwen2.5-Coder-7B-Instruct ran one repair pass on both sets.
 
 ### Error detection
 
