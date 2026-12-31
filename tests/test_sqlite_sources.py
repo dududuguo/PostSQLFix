@@ -2,6 +2,7 @@
 
 import sqlite3
 import unittest
+from dataclasses import replace
 
 from postsqlfix import FormalSchema, validate
 
@@ -53,6 +54,42 @@ class SQLiteSources(unittest.TestCase):
                 "SELECT unknown_fn(1)",
                 "SELECT * FROM orders WHERE min(total)>1",
             ],
+        )
+
+    def test_bounded_variadic_signatures(self):
+        # Replay the 3.55 catalog even when CI uses SQLite's older -1 encoding.
+        signatures = {
+            "iif": [("s", -4, 1)],
+            "min": [("s", -3, 1), ("w", 1, 1)],
+            "max": [("s", -3, 1), ("w", 1, 1)],
+        }
+        schema = replace(self.schema, dialect_metadata={"signatures": signatures})
+        for expr in (
+            "iif(id,total)",
+            "iif(id,total,0)",
+            "iif(id,total,0,1,2)",
+            "max(id,total)",
+            "min(id,total)",
+            "max(id,total,0)",
+        ):
+            with self.subTest(expr=expr):
+                self.assertFalse(validate(f"SELECT {expr} FROM orders", schema).errors)
+        for expr in ("iif(id)", "min()", "max()"):
+            with self.subTest(expr=expr):
+                self.assertTrue(validate(f"SELECT {expr} FROM orders", schema).errors)
+        for name in ("min", "max"):
+            self.assertTrue(validate(f"SELECT id FROM orders WHERE {name}(total)>0", schema).errors)
+            self.assertFalse(
+                validate(f"SELECT id FROM orders WHERE {name}(total,1)>0", schema).errors
+            )
+
+    def test_live_conditional_and_extrema(self):
+        self.compare(
+            [
+                "SELECT iif(total>0, max(total,1), min(total,0)) FROM orders",
+                "SELECT min(total),max(total) FROM orders",
+            ],
+            ["SELECT iif(total) FROM orders", "SELECT max() FROM orders"],
         )
 
     def test_recursive_function_overrides(self):

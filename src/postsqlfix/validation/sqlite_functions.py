@@ -4,6 +4,7 @@ from sqlglot import exp
 
 from postsqlfix.core.cqs import sqlite_name
 from postsqlfix.diagnostics.dialect.loader import native_rules
+from postsqlfix.diagnostics.dialect.sqlite_signatures import overloads
 from postsqlfix.diagnostics.error_model import ValidationError
 
 
@@ -34,17 +35,15 @@ def _issue(code, node, name, message):
     )
 
 
-def overloads(options, argc):
-    matches = [v for v in options if v[1] == argc] or [v for v in options if v[1] == -1]
-    return [v for v in matches if not v[2]] or matches
-
-
 def grouping_roles(block, schema):
     """Prefer this connection's overloads. Keep the AST fallback for unknown calls."""
     signatures = schema.dialect_metadata.get("signatures", {})
-    scalar_from = native_rules(schema, "sqlite").get("scalar_from_arity", {})
+    rules = native_rules(schema, "sqlite")
+    scalar_from = rules.get("scalar_from_arity", {})
     for node, name, argc in _calls(block):
-        matches = overloads(signatures.get(name, ()), argc)
+        matches = overloads(
+            signatures.get(name, ()), argc, rules.get("minimum_args", {}).get(name, 0)
+        )
         if matches:
             yield id(node), all(kind != "s" for kind, _, _ in matches)
         elif name in scalar_from:
@@ -76,10 +75,8 @@ def check_functions(tree, schema, unused=()):
                         )
                     )
                 continue
-            matches = overloads(options, argc)
-            if not matches or (
-                argc < rules.get("minimum_args", {}).get(name, 0) and all(v[2] for v in matches)
-            ):
+            matches = overloads(options, argc, rules.get("minimum_args", {}).get(name, 0))
+            if not matches:
                 errors.append(
                     _issue(
                         "SQLITE_FUNCTION_ARITY",

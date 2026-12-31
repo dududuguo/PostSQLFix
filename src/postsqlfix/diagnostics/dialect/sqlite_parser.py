@@ -5,6 +5,7 @@ from sqlglot.dialects.sqlite import SQLite
 from sqlglot.tokens import TokenType
 
 from .loader import native_rules
+from .sqlite_signatures import overloads
 
 
 class _SignatureParser(SQLite.Parser):
@@ -53,10 +54,8 @@ class _SignatureParser(SQLite.Parser):
                 name = getattr(self, "_call_name", "")
                 signatures = self.dialect.signatures.get(name.lower(), ())
                 minimum = self.dialect.minimum_args.get(name.lower(), 0)
-                if any(
-                    n in (len(args), -1) and kind == "s" and (not builtin or len(args) >= minimum)
-                    for kind, n, builtin in signatures
-                ):
+                matches = overloads(signatures, len(args), minimum)
+                if any(kind == "s" for kind, _, _ in matches):
                     expression = exp.Anonymous(this=name, expressions=args)
             expression.meta["sqlite_argc"] = len(args)
         return super().validate_expression(expression, args)
