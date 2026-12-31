@@ -141,6 +141,19 @@ class PublicInterfaceTests(unittest.TestCase):
         self.assertFalse(dump.exists())
         self.assertEqual(out.getvalue() + err.getvalue(), "")
 
+    def test_sqlite_sampling_on_first_proposal_and_retry(self):
+        transport = Mock()
+        requests = transport.chat.completions.create
+        requests.return_value.choices = []
+        with patch("postsqlfix.repair.llm_client._build_client", return_value=transport):
+            repair_sqlite("SELECT i.missing FROM invoices AS i", self.path,
+                          model="synthetic", max_attempts=2)
+        self.assertEqual(requests.call_count, 2)
+        for call in requests.call_args_list:
+            self.assertEqual(call.kwargs["temperature"], 1.0)
+            self.assertEqual(call.kwargs["top_p"], 0.65)
+            self.assertEqual(call.kwargs["max_tokens"], 1024)
+
     def test_explicit_client_respects_budget_and_redacts_failures(self):
         from postsqlfix import RepairServiceError
 

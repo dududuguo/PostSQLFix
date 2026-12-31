@@ -37,6 +37,8 @@ The caller owns the connection and its resource controls. Use an isolated read-o
 
 For optional model proposals, install `python -m pip install ".[llm]"` and explicitly pass `model=...` or `--model`. Configure `OPENAI_API_KEY` and, if needed, `OPENAI_BASE_URL` in the process environment. Review [data handling](../SECURITY.md) first.
 
+SQLite uses `temperature=1.0`, `top_p=0.65` and up to 1,024 output tokens per proposal, including retries. Each repair state allows up to five proposals by default.
+
 The public API enables model requests only when the caller passes a model ID. For example, after installing the `llm` extra and configuring the environment, call `repair_sqlite(sql, database, question=question, model=model_id)`. The library sends the prompt only when the planner needs a proposal. A proposal can be rejected. An empty or truncated response cannot provide a complete repair.
 
 Invalid inputs can raise `ValueError`. Missing database files can raise `FileNotFoundError`. A configured model service that cannot complete a request raises `RepairServiceError`. Handle these exceptions separately from an ordinary `unresolved` result. A caller should always retain the input SQL.

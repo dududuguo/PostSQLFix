@@ -181,13 +181,15 @@ def _run(
 
     schema = read_schema()
     beaver = profile == "beaver"
-    client = (BeaverClient if beaver else LLMClient)(dialect=name, model=model, seed=seed)
+    client = (BeaverClient if beaver else LLMClient)(
+        dialect=name, model=model, seed=seed, max_tokens=1024 if name == "sqlite" else None
+    )
     loop = RepairOrchestrator(
         executor,
         name,
         llm_client=client,
         dialect_config=config,
-        temperature=1.0 if beaver else None,
+        temperature=1.0 if beaver or name == "sqlite" else None,
         max_candidates_per_state=5,
         k_max=max_attempts,
     )
