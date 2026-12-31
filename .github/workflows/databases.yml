@@ -80,3 +80,15 @@ jobs:
           DB_PORT: ${{ matrix.port }}
           DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
         run: '"$RUNNER_TEMP/runtime/bin/python" -I .github/ci/live_database.py'
+      - name: Compile BIRD Mini-Dev against the live engine
+        env:
+          ENGINE: ${{ matrix.engine }}
+          EXPECTED_VERSION: ${{ matrix.version }}
+          DB_PORT: ${{ matrix.port }}
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: '"$RUNNER_TEMP/runtime/bin/python" -I .github/ci/mini_dev.py'
+      - name: Compile BIRD Mini-Dev against SQLite
+        if: matrix.version == '8.0.28'
+        env:
+          ENGINE: sqlite
+        run: '"$RUNNER_TEMP/runtime/bin/python" -I .github/ci/mini_dev.py'

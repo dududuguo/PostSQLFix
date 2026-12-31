@@ -3,18 +3,23 @@
 import os
 import unittest
 from contextlib import closing
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from postsqlfix import FormalSchema, repair_query, validate
+from postsqlfix.api.validator_api import verified_output
 from postsqlfix.repair.llm_client import LLMClient
+from postsqlfix.repair.repair_context import RepairContext
 from postsqlfix.repair.repair_executor import CONCAT_CUT, MySQLExecutor, PostgreSQLExecutor
+from postsqlfix.repair.repair_orchestrator import RepairOrchestrator
 
 DDL = (
     "CREATE TABLE t(id INT PRIMARY KEY, k INT, total_amount INT, label VARCHAR(40), "
     "doubled INT GENERATED ALWAYS AS (total_amount * 2) STORED)",
     "CREATE TABLE u(id INT PRIMARY KEY, k INT, ref_id INT, FOREIGN KEY(ref_id) REFERENCES t(id))",
+    "CREATE TABLE detail(id INT PRIMARY KEY, uid INT, qty INT, FOREIGN KEY(uid) REFERENCES u(id))",
     "INSERT INTO t(id,k,total_amount,label) VALUES (1,7,42,'alpha'),(2,7,90,'beta')",
     "INSERT INTO u VALUES (3,7,1)",
+    "INSERT INTO detail VALUES (4,3,2),(5,3,3),(6,NULL,7)",
 )
 
 
@@ -42,11 +47,21 @@ class LiveDatabase(unittest.TestCase):
             self.cur.execute(statement)
         self.schema = self.snapshot()
         self.checked = 0
+        self.observations = set()
 
     def snapshot(self):
-        return FormalSchema.from_connection(self.db.conn, dialect=self.engine, tables=["t", "u"])
+        return FormalSchema.from_connection(
+            self.db.conn, dialect=self.engine, tables=["t", "u", "detail"]
+        )
 
     def check_sql(self, sql, error=None, diagnostic=None):
+        key = (
+            sql,
+            self.schema.dialect_config.sql_mode,
+            tuple(self.schema.dialect_metadata.get("overloads", ())),
+        )
+        self.assertNotIn(key, self.observations)
+        self.observations.add(key)
         # Match the server's actual failure code. A driver or connection error must fail CI.
         try:
             self.cur.execute("EXPLAIN " + sql)
@@ -66,6 +81,76 @@ class LiveDatabase(unittest.TestCase):
             else:
                 self.assertIn(diagnostic, errors, (mode, sql, errors))
         self.checked += 1
+
+    def binding_pair(self, sql, ref):
+        self.assertEqual(sql.count(ref), 1)
+        with self.subTest(sql=sql):
+            self.check_sql(sql)
+            broken = sql.replace(ref, ref.split(".")[0] + ".missing")
+            self.check_sql(broken, 1054 if self.mysql else "42703", "COLUMN_NOT_FOUND")
+
+    def cte_cases(self):
+        # Different producers export the same two-column interface. Check both
+        # a legal use and a reference to a column outside the interface.
+        bodies = (
+            "r AS (SELECT id,k FROM t WHERE total_amount>0)",
+            "a AS (SELECT id,k FROM t), r AS (SELECT * FROM a)",
+            "a AS (SELECT id,k FROM t), b AS (SELECT * FROM a), r AS (SELECT * FROM b)",
+            "a AS (SELECT id,k FROM t), b AS (SELECT ref_id FROM u), r AS (SELECT a.id,a.k FROM a JOIN b ON b.ref_id=a.id)",
+            "r AS (SELECT t.id,t.k FROM t LEFT JOIN u ON u.ref_id=t.id WHERE u.id IS NULL)",
+            "a AS (SELECT id,k FROM t), r AS (SELECT a.id,a.k FROM a WHERE EXISTS (SELECT 1 FROM u WHERE u.ref_id=a.id))",
+            "r AS (SELECT id,k FROM t UNION ALL SELECT id,k FROM u)",
+            "r AS (SELECT k AS id, SUM(total_amount) AS k FROM t GROUP BY k)",
+            "r AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY k ORDER BY id) AS k FROM t)",
+            "r AS (SELECT x.id,x.k FROM (SELECT id,k FROM t) x)",
+            "r(id,k) AS (SELECT ref_id, id FROM u)",
+            "RECURSIVE r(id,k) AS (SELECT 1,1 UNION ALL SELECT id+1,k+1 FROM r WHERE id<3)",
+        )
+        for body in bodies:
+            self.binding_pair(f"WITH {body} SELECT r.id FROM r", "r.id")
+            self.binding_pair(f"WITH {body} SELECT * FROM r WHERE r.k>0", "r.k")
+        # A declared column in the outer result cannot hide a broken input.
+        for body, ref in [
+            ("a AS (SELECT t.id FROM t), r AS (SELECT * FROM a)", "t.id"),
+            ("a AS (SELECT t.id FROM t), r AS (SELECT a.id FROM a)", "a.id"),
+            (
+                "r AS (SELECT t.id FROM t WHERE EXISTS (SELECT 1 FROM u WHERE u.ref_id=t.id))",
+                "u.ref_id",
+            ),
+            ("r AS (SELECT t.id FROM t UNION ALL SELECT u.id FROM u)", "u.id"),
+            ("r AS (SELECT x.id FROM (SELECT id FROM t) x)", "x.id"),
+            ("RECURSIVE r(id) AS (SELECT 1 UNION ALL SELECT r.id+1 FROM r WHERE id<3)", "r.id"),
+        ]:
+            self.binding_pair(f"WITH {body} SELECT * FROM r", ref)
+
+    def join_cases(self):
+        # Exercise both endpoints independently, then the projection and filter.
+        relations = (
+            ("t", "u", "id", "ref_id", "total_amount"),
+            ("u", "detail", "id", "uid", "ref_id"),
+            ("t", "t", "k", "k", "doubled"),
+            ("(SELECT id,k FROM t)", "u", "id", "ref_id", "k"),
+            ("t", "(SELECT ref_id,id FROM u)", "id", "ref_id", "k"),
+        )
+        for left, right, lk, rk, field in relations:
+            for join in ("INNER", "LEFT", "RIGHT"):
+                prefix = f"FROM {left} a {join} JOIN {right} b"
+                edge = f"a.{lk}=b.{rk}"
+                self.binding_pair(f"SELECT 1 {prefix} ON {edge}", f"a.{lk}")
+                self.binding_pair(f"SELECT 1 {prefix} ON b.{rk}=a.{lk}", f"b.{rk}")
+                self.binding_pair(f"SELECT a.{field} {prefix} ON {edge}", f"a.{field}")
+                self.binding_pair(f"SELECT * {prefix} ON {edge} WHERE b.id IS NOT NULL", "b.id")
+        for how in ("JOIN", "LEFT JOIN"):
+            for lhs, rhs in (("t.id", "u.ref_id"), ("u.id", "detail.uid")):
+                for ref in (lhs, rhs):
+                    edge = f"{lhs}={rhs}" if ref == lhs else f"{rhs}={lhs}"
+                    first = edge if lhs == "t.id" else "u.ref_id=t.id"
+                    second = edge if lhs == "u.id" else "u.id=detail.uid"
+                    predicate = "detail.qty>0" if lhs == "t.id" else "t.id=1"
+                    self.binding_pair(
+                        f"SELECT t.label,detail.qty FROM t {how} u ON {first} {how} detail ON {second} WHERE {predicate}",
+                        ref,
+                    )
 
     def mysql_cases(self):
         self.assertEqual(tuple(self.schema.dialect_metadata["server_version"]), self.version)
@@ -144,6 +229,102 @@ class LiveDatabase(unittest.TestCase):
         self.assertEqual(result.status, "repaired", result)
         self.assertEqual(self.db.execute(result.sql), ([(42,)], None))
 
+    def trace(self, sql, drafts, decisions, rows=None, stop="success"):
+        _, err = self.db.execute(sql)
+        self.assertTrue(err)
+        model = Mock(spec=LLMClient)
+        model.fix_sql.side_effect = drafts
+        ctx = RepairContext(
+            "Q",
+            sql,
+            "test",
+            self.schema,
+            execution_error=err,
+            max_iterations=5,
+            dialect=self.engine,
+        )
+        loop = RepairOrchestrator(
+            self.db,
+            self.engine,
+            llm_client=model,
+            dialect_config=self.schema.dialect_config,
+            max_candidates_per_state=5,
+            k_max=7,
+        )
+        loop.repair(ctx)
+        events = loop.audit["events"]
+        self.assertEqual(loop.audit["stop"], stop)
+        self.assertEqual(model.fix_sql.call_count, len(decisions))
+        self.assertEqual(len(events), len(decisions))
+        committed = [sql]
+        attempt = 1
+        for event, draft, accept in zip(events, drafts, decisions):
+            self.assertEqual(
+                (event["state"], event["attempt"], event["accepted"]),
+                (len(committed) - 1, attempt, accept),
+                event,
+            )
+            if accept:
+                committed.append(draft)
+                attempt = 1
+            else:
+                attempt += 1
+        steps = loop.monitor.steps
+        self.assertEqual([s.sql for s in steps], committed)
+        for prev, current in zip(steps, steps[1:]):
+            self.assertLess(len(current.error_objects), len(prev.error_objects))
+        output = verified_output(sql, err, ctx.current_sql, loop, self.db)
+        if stop == "success":
+            self.assertEqual(output, (committed[-1], None))
+            self.assertEqual(self.db.execute(output[0]), (rows, None))
+            self.assertEqual(
+                verified_output(sql, err, output[0] + " LIMIT 1", loop, self.db), (sql, err)
+            )
+        else:
+            self.assertEqual(output, (sql, err))
+        return events
+
+    def monitor_cases(self):
+        sql = "SELECT t.xx,t.yy FROM t WHERE id=1"
+        partial = sql.replace("xx", "label")
+        final = partial.replace("yy", "total_amount")
+        same = sql.replace("xx", "rr")
+        rows = [("alpha", 42)]
+        self.trace(
+            sql,
+            [same, partial, sql.replace("yy", "total_amount"), final],
+            [False, True, False, True],
+            rows,
+        )
+        self.trace(sql, [same] * 4 + [partial, final], [False] * 4 + [True, True], rows)
+        self.trace(sql, [partial, "give up"], [True, False], stop="abstained")
+        # The second draft reduces the error count from two to one but brings xx back.
+        three = sql.replace("t.yy", "t.yy,t.zz")
+        first = three.replace("xx", "label")
+        second = first.replace("yy", "total_amount")
+        last = second.replace("zz", "id")
+        events = self.trace(
+            three,
+            [first, last.replace("label", "xx"), second, last],
+            [True, False, True, True],
+            [("alpha", 42, 1)],
+        )
+        self.assertIn("reintroduces", events[1]["reason"])
+        one = "SELECT t.xx FROM t WHERE id=1"
+        fixed = one.replace("xx", "label")
+        wrong = fixed.replace("id=1", "id=2")
+        self.trace(one, [wrong, fixed], [False, True], [("alpha",)])
+        self.trace(one, [wrong] * 5 + [fixed], [False] * 5, stop="state_limit")
+        join = "SELECT t.xx FROM t JOIN u ON t.id=u.ref_id WHERE u.id=3"
+        fixed = join.replace("xx", "label")
+        for condition in ("t.k=u.k", "t.id=t.id"):
+            wrong = fixed.replace("t.id=u.ref_id", condition)
+            self.assertIsNone(self.db.execute(wrong)[1])
+            self.trace(join, [wrong, fixed], [False, True], [("alpha",)])
+        for original in (f"WITH a AS ({sql}) SELECT * FROM a", join.replace("t.xx", "t.xx,t.yy")):
+            first = original.replace("xx", "label")
+            self.trace(original, [first, first.replace("yy", "total_amount")], [True, True], rows)
+
     def test_live(self):
         self.assertEqual(self.schema.primary_keys["t"], {"id"})
         self.assertTrue(self.schema.supports_fk((("u", "ref_id"), ("t", "id"))))
@@ -154,14 +335,17 @@ class LiveDatabase(unittest.TestCase):
         self.check_sql("SELECT lag(k) OVER (ORDER BY id) FROM t")
         self.check_sql("SELECT lag(k) FROM t", 1064 if self.mysql else "42809", "WINDOW_REQUIRED")
         self.check_sql("WITH a AS (SELECT id FROM t), b AS (SELECT id FROM a) SELECT * FROM b")
+        self.cte_cases()
+        self.join_cases()
         if self.mysql:
             self.mysql_cases()
         else:
             self.postgres_cases()
-        self.assertEqual(self.checked, 13 if self.mysql else 16)
+        self.assertEqual(self.checked, 209 if self.mysql else 212)
         self.repair_cases()
+        self.monitor_cases()
         print(
-            f"{self.checked} live SQL cases passed in both modes; repair, unchanged and empty paths passed"
+            f"{self.checked} live SQL cases passed in both modes; 10 monitor traces, repair, unchanged and empty paths passed"
         )
 
 
