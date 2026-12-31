@@ -192,8 +192,9 @@ class HierarchicalValidator:
         for error in schema_errors:
             result.add_error(error)
 
-        # MySQL already visits each block once. Identical text can denote distinct faults.
-        if self.dialect != "mysql":
+        # Only reconstructed CTEs need shadow deduplication. Whole-tree binding
+        # already visits each site once, even when two scopes use identical text.
+        if self.dialect not in ("mysql", "sqlite"):
             result.errors = self._deduplicate_cte_shadow_errors(result.errors)
 
         return result

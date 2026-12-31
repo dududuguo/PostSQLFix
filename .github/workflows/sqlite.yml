@@ -1,0 +1,61 @@
+name: SQLite compatibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "3.45.1"
+            archive: "2024/sqlite-amalgamation-3450100.zip"
+            sha3: "0474604df9e1b69a5544295dd046aad954749279780d557da80f44b958100295"
+          - version: "3.55.0"
+            archive: "2026/sqlite-amalgamation-3550000.zip"
+            sha3: "0ec0baba5c3f7d2a1b50193495f90d4336bf218d7d10ee29af0c7dedf16d3156"
+    name: SQLite ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: Build verified SQLite source
+        working-directory: ${{ runner.temp }}
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+          SHA3: ${{ matrix.sha3 }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 "https://www.sqlite.org/$ARCHIVE" -o sqlite.zip
+          unzip -p sqlite.zip '*/sqlite3.c' > sqlite3.c
+          python - <<'PY'
+          import hashlib, os, pathlib
+          digest = hashlib.sha3_256(pathlib.Path("sqlite3.c").read_bytes()).hexdigest()
+          if digest != os.environ["SHA3"]:
+              raise SystemExit("SQLite source digest mismatch")
+          PY
+          gcc -shared -fPIC -O1 -DSQLITE_ENABLE_COLUMN_METADATA -DSQLITE_ENABLE_FTS5 \
+              -DSQLITE_ENABLE_MATH_FUNCTIONS sqlite3.c -o libsqlite3.so.0 -lm -ldl -pthread
+      - name: Verify runtime and run tests
+        env:
+          LD_PRELOAD: ${{ runner.temp }}/libsqlite3.so.0
+          EXPECTED_SQLITE: ${{ matrix.version }}
+        run: |
+          python - <<'PY'
+          import os, sqlite3
+          print("SQLite", sqlite3.sqlite_version)
+          if sqlite3.sqlite_version != os.environ["EXPECTED_SQLITE"]:
+              raise SystemExit("Unexpected SQLite runtime")
+          PY
+          python -m unittest discover -s tests

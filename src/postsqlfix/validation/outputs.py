@@ -9,13 +9,22 @@ from postsqlfix.diagnostics.error_model import ValidationError
 
 
 def resolve_outputs(
-    scopes, schema, dialect, *, normalize=str, builtin=None, rename=list, inspect_block=None
+    scopes,
+    schema,
+    dialect,
+    *,
+    normalize=str,
+    builtin=None,
+    rename=list,
+    inspect_block=None,
+    block_order=None,
 ):
     """Compute exposed names and widths bottom-up. Unknown widths stay unknown."""
     prefix = native_rules(schema, dialect).get("values_prefix")
     errors = []
     widths = {}
-    for block, entries in scopes.items():
+    for block in scopes if block_order is None else block_order:
+        entries = scopes[block]
         query = block.expression
         cols = None
         if isinstance(query, exp.Values) and query.expressions:

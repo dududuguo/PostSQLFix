@@ -74,6 +74,43 @@ def prepare(tree, schema):
             table.set("alias", exp.TableAlias(this=exp.to_identifier(fn)))
 
 
+def _bind_siblings(scopes, schema):
+    """Resolve table tokens in the nearest WITH, including later declarations."""
+    if not rules(schema).get("forward_cte_references"):
+        return False
+    frames = {}
+    for scope in scopes:
+        if scope.is_cte and isinstance(scope.expression.parent, exp.CTE):
+            cte = scope.expression.parent
+            frames.setdefault(id(cte.parent.parent), {})[cte.alias] = scope
+    if not frames:
+        return False
+    changed = False
+    for block, entries in scopes.items():
+        for alias, (ref, _) in block.selected_sources.items():
+            if (
+                not isinstance(ref, exp.Table)
+                or ref.db
+                or ref.catalog
+                or not isinstance(ref.this, exp.Identifier)
+            ):
+                continue
+            owner = ref.parent
+            while owner is not None:
+                target = frames.get(id(owner), {}).get(ref.name)
+                if target is not None:
+                    # Preserve SQLGlot's anchor scope for recursive reads.
+                    if (
+                        ref.find_ancestor(exp.CTE) is not target.expression.parent
+                        and entries[alias] is not target
+                    ):
+                        entries[alias] = target
+                        changed = True
+                    break
+                owner = owner.parent
+    return changed
+
+
 def unused_headers(tree, schema):
     from .bindings import scope_sources, unused_cte_scopes
 
@@ -84,6 +121,7 @@ def unused_headers(tree, schema):
     scopes, error = scope_sources(copy)
     if error:
         return set()
+    _bind_siblings(scopes, schema)
     return {
         s.expression.parent.alias
         for s in unused_cte_scopes(scopes)
@@ -109,15 +147,30 @@ def _unique(names):
 
 
 def resolve_outputs(scopes, schema, *, execution_only=False):
+    from graphlib import CycleError, TopologicalSorter
     from .bindings import unused_cte_scopes
     from .outputs import resolve_outputs as resolve
     from .sqlite_blocks import alias_checks, block_checks
 
     policy = rules(schema)
+    changed = _bind_siblings(scopes, schema)
     if execution_only and policy.get("prune_unused_ctes"):
         for dead in unused_cte_scopes(scopes):
             scopes.pop(dead)
 
+    order = None
+    if changed:
+        # Only reorder export computation. Keep monitor scope indices and AST paths.
+        graph = {}
+        for block, entries in scopes.items():
+            deps = [s for s in entries.values() if not isinstance(s, exp.Table)]
+            graph[block] = [s for s in [*deps, *block.union_scopes] if s in scopes]
+        try:
+            order = list(TopologicalSorter(graph).static_order())
+        except CycleError:
+            from .sqlite_blocks import issue
+
+            return [issue("CTE_CIRCULAR_REFERENCE", "WITH", "Circular CTE reference.")]
     errors = resolve(
         scopes,
         schema,
@@ -125,6 +178,7 @@ def resolve_outputs(scopes, schema, *, execution_only=False):
         normalize=sqlite_name,
         builtin=builtin_columns,
         rename=_unique,
+        block_order=order,
         inspect_block=lambda block, cols, widths: block_checks(
             block, cols, widths, scopes, policy, schema
         ),

@@ -327,6 +327,8 @@ class SchemaValidator:
         unique_errors = []
         for e in errors:
             key = (e.error_type, getattr(e, "target", None), getattr(e, "component", None))
+            if self.dialect == "sqlite":
+                key += (e.context.get("scope_path", ()),)
             if key not in seen:
                 seen[key] = e
                 unique_errors.append(e)
@@ -455,9 +457,18 @@ class SchemaValidator:
             start = len(errors)
             yield column
             if self.dialect != "mysql" and len(errors) > start:
-                site = (expression_path(column), tuple(part.name for part in column.parts))
+                path = expression_path(column)
+                cte = scope.expression.find_ancestor(exp.CTE) if self.dialect == "sqlite" else None
+                owner = block_path(scope) if cte else ()
                 for error in errors[start:]:
-                    error.context["edit_sites"] = [site]
+                    if cte:
+                        error.context["scope_path"] = owner
+                        error.message = f"In CTE '{cte.alias}': {error.message}"
+                    # The edit frame follows scope_path before resolving a site.
+                    if path[: len(owner)] == owner:
+                        error.context["edit_sites"] = [
+                            (path[len(owner) :], tuple(part.name for part in column.parts))
+                        ]
             if self.dialect == "mysql" and len(errors) > start:
                 identity = binding_key(scope, column, sources, self.schema)
                 for error in errors[start:]:
@@ -946,6 +957,22 @@ class SchemaValidator:
                                     level=ErrorLevel.WARNING,
                                     message=f'SQLite treats "{column_name_str}" as a string literal',
                                     suggestion="Use single quotes for a string literal.",
+                                )
+                            )
+                            continue
+                        # Hidden row identifiers belong only to visible sources.
+                        # A match elsewhere in the catalog cannot authorize a JOIN.
+                        if self.dialect == "sqlite" and sqlite_name(
+                            column_name_str
+                        ) in sqlite_sources.rules(self.schema).get("rowid_names", ()):
+                            errors.append(
+                                ValidationError(
+                                    "gamma",
+                                    "COLUMN_NOT_FOUND",
+                                    "COLUMN",
+                                    f"No visible source exposes {column_name_str}.",
+                                    target=column_name_str,
+                                    context={"diagnostic_only": True},
                                 )
                             )
                             continue

@@ -222,6 +222,51 @@ class SQLiteSources(unittest.TestCase):
             ],
         )
 
+    def test_sibling_cte_bindings(self):
+        from itertools import permutations
+
+        sources = [
+            "a(x) AS (SELECT 1)",
+            "a(x) AS (VALUES(1))",
+            "a(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM a WHERE x<3)",
+        ]
+        for source in sources:
+            for definitions in permutations(
+                [source, "b(y) AS (SELECT x FROM a)", "c AS (SELECT * FROM b)"]
+            ):
+                prefix = "WITH RECURSIVE " + ", ".join(definitions)
+                self.compare([prefix + " SELECT y FROM c"], [prefix + " SELECT x FROM c"])
+        self.compare(
+            [
+                "WITH a(x) AS (SELECT 1), b AS (SELECT x FROM a) SELECT x FROM b",
+                "WITH b AS (SELECT x FROM a), a(x) AS (SELECT 1) SELECT x FROM b",
+                "WITH orders(x) AS (SELECT 1), b AS (SELECT id FROM main.orders) SELECT id FROM b",
+                "WITH a(x) AS (SELECT 1) SELECT * FROM (WITH b AS (SELECT y FROM a), a(y) AS (SELECT 2) SELECT y FROM b)",
+            ],
+            [
+                "WITH a AS (SELECT * FROM b), b AS (SELECT * FROM a) SELECT * FROM b",
+                "WITH a(x) AS (SELECT id FROM orders), b AS (SELECT id FROM a) SELECT id FROM b",
+                "WITH b AS (SELECT * FROM a), a AS (SELECT * FROM missing) SELECT * FROM b",
+            ],
+        )
+
+    def test_rowid_must_be_exported(self):
+        for name in ("rowid", "oid", "_rowid_"):
+            self.compare(
+                [
+                    f"SELECT d.{name} FROM (SELECT id AS {name} FROM orders) d",
+                    f"WITH d AS (SELECT {name} FROM orders) SELECT {name} FROM d",
+                ],
+                [
+                    f"SELECT d.{name} FROM projected d",
+                    f"SELECT d.{name} FROM (SELECT * FROM orders) d",
+                    f"WITH d AS (SELECT * FROM orders) SELECT {name} FROM d",
+                ],
+            )
+            errors = validate(f"SELECT {name} FROM projected", self.schema).errors
+            self.assertEqual([e.error_type for e in errors], ["COLUMN_NOT_FOUND"])
+            self.assertTrue(errors[0].context["diagnostic_only"])
+
     def test_hidden_columns(self):
         self.compare(
             [

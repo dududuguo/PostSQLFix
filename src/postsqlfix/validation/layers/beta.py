@@ -530,18 +530,19 @@ class StructureValidator:
             if unused and sqlite_name(cte_name) in unused:
                 continue
             base_cte_sql = getattr(cte_cqs, "sql_string", None) or self.original_sql
-            # MySQL name resolution runs once on the full tree, where nested WITH
-            # clauses can shadow each other and sibling CTEs retain their exports.
+            # Binding needs the original WITH tree, including recursive anchors,
+            # sibling headers and shadowing. Do not reconstruct it from CQS text.
+            bind_on_tree = self.dialect in ("mysql", "sqlite")
             cte_sql = (
                 base_cte_sql
-                if self.dialect == "mysql"
+                if bind_on_tree
                 else self._build_cte_validation_sql(base_cte_sql, validated_ctes)
             )
             cte_structure_validator = StructureValidator(
                 self.schema, cte_sql, self.dialect, execution_only=self.execution_only
             )
             cte_errors = cte_structure_validator.validate(cte_cqs)
-            if self.schema and self.dialect != "mysql":
+            if self.schema and not bind_on_tree:
                 from postsqlfix.validation.layers.gamma import SchemaValidator
 
                 schema_validator = SchemaValidator(

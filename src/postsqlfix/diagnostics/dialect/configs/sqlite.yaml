@@ -11,6 +11,7 @@ native_rules:
   alias_phase_limit: {where: 0, joins: 0, group: 0, having: 1, order: 2}
   recursive_member: {direct_sources: 1, allow_aggregates: false, allow_windows: false}
   prune_unused_ctes: true
+  forward_cte_references: true
   rowid_names: [rowid, oid, _rowid_]
   catalogs: [sqlite_master, sqlite_schema, sqlite_temp_master, sqlite_temp_schema]
   catalog_columns: [type, name, tbl_name, rootpage, sql]

@@ -224,6 +224,22 @@ class StructuralFrameTests(unittest.TestCase):
         self.assertTrue(self.check(original, good.replace("b.id=1", "b.id=2")))
         self.assertTrue(self.check(original, good.replace("c.city", "b.cost")))
 
+    def test_identical_sibling_references_have_separate_grants(self):
+        body = "SELECT b.costs FROM bills b"
+        sql = f"WITH x AS ({body}), y AS ({body}) SELECT * FROM x,y"
+        errors = HierarchicalValidator(self.schema, "sqlite").validate_sql(sql).errors
+        self.assertEqual(len(errors), 2)
+        self.assertNotEqual(errors[0].context["scope_path"], errors[1].context["scope_path"])
+        for i, error in enumerate(errors):
+            for j, name in enumerate(("x", "y")):
+                before = f"{name} AS ({body})"
+                candidate = sql.replace(before, before.replace("b.costs", "b.cost"))
+                rejected = check_frame(
+                    sql, candidate, "sqlite", [error], allow_restructure=True,
+                    certified_lift=False, schema=self.schema,
+                )
+                self.assertEqual(bool(rejected), i != j)
+
     def test_nested_scope_does_not_lend_its_grant_to_the_parent(self):
         old = "WITH c AS (SELECT b.buyer FROM bills b WHERE b.unknown=1) SELECT id FROM bills WHERE id=1"
         good = old.replace("b.unknown", "b.id")
