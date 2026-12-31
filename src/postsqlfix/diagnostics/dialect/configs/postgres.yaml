@@ -1,0 +1,405 @@
+# diagnostics/dialect/configs/postgresql.yaml
+
+# 基本信息
+dialect_name: "PostgreSQL"
+sqlglot_dialect: "postgres"
+division_risk_policy: warn_unless_literal_zero
+identifier_quote: '"'  # 标识符引用符号
+
+structural_rules:
+  unsupported_operands:
+    AVG: [text, character, character varying]
+    SUM: [text, character, character varying]
+    LIKE: [date, timestamp without time zone, timestamp with time zone]
+    ILIKE: [date, timestamp without time zone, timestamp with time zone]
+
+# 不兼容函数
+incompatible_functions:
+  IFNULL:
+    alternative: "COALESCE(expr, default_value)"
+    example: "COALESCE(column, 0)"
+    severity: "error"
+
+  GROUP_CONCAT:
+    alternative: "STRING_AGG(column, ',' ORDER BY column)"
+    example: "STRING_AGG(name, ', ' ORDER BY name)"
+    severity: "error"
+
+  STRFTIME:
+    alternative: "Use TO_CHAR with a PostgreSQL format and a date or timestamp input"
+    severity: "error"
+
+  DIVIDE:
+    alternative: "Use the / operator with appropriate numeric types"
+    severity: "error"
+
+  CURDATE:
+    alternative: "CURRENT_DATE"
+    example: "CURRENT_DATE"
+    severity: "error"
+
+  CURTIME:
+    alternative: "CURRENT_TIME"
+    example: "CURRENT_TIME"
+    severity: "error"
+
+  DATE_SUB:
+    alternative: "Use interval arithmetic: date_column - INTERVAL '1 day'"
+    example: "created_at - INTERVAL '7 days'"
+    severity: "error"
+
+  DATEDIFF:
+    alternative: "Use date subtraction: date1 - date2 (returns integer days)"
+    example: "(end_date - start_date)"
+    severity: "error"
+
+  DATE_FORMAT:
+    alternative: "TO_CHAR(date, format)"
+    example: "TO_CHAR(created_at, 'YYYY-MM-DD')"
+    severity: "error"
+
+  STR_TO_DATE:
+    alternative: "TO_DATE(string, format) or TO_TIMESTAMP(string, format)"
+    example: "TO_DATE('2024-01-01', 'YYYY-MM-DD')"
+    severity: "error"
+
+  UNIX_TIMESTAMP:
+    alternative: "EXTRACT(EPOCH FROM timestamp_column)"
+    example: "EXTRACT(EPOCH FROM created_at)"
+    severity: "error"
+
+  FROM_UNIXTIME:
+    alternative: "TO_TIMESTAMP(unix_timestamp)"
+    example: "TO_TIMESTAMP(1609459200)"
+    severity: "error"
+
+  YEAR:
+    alternative: "EXTRACT(YEAR FROM date_column)"
+    example: "EXTRACT(YEAR FROM created_at)"
+    severity: "error"
+
+  MONTH:
+    alternative: "EXTRACT(MONTH FROM date_column)"
+    example: "EXTRACT(MONTH FROM created_at)"
+    severity: "error"
+
+  DAY:
+    alternative: "EXTRACT(DAY FROM date_column)"
+    example: "EXTRACT(DAY FROM created_at)"
+    severity: "error"
+
+  HOUR:
+    alternative: "EXTRACT(HOUR FROM timestamp_column)"
+    example: "EXTRACT(HOUR FROM created_at)"
+    severity: "error"
+
+  MINUTE:
+    alternative: "EXTRACT(MINUTE FROM date_column)"
+    example: "EXTRACT(MINUTE FROM created_at)"
+    severity: "error"
+
+  SECOND:
+    alternative: "EXTRACT(SECOND FROM date_column)"
+    example: "EXTRACT(SECOND FROM created_at)"
+    severity: "error"
+
+  DAYOFWEEK:
+    alternative: "EXTRACT(DOW FROM date_column) + 1"
+    example: "EXTRACT(DOW FROM created_at) + 1"
+    severity: "error"
+    note: "PostgreSQL DOW: 0=Sunday, MySQL DAYOFWEEK: 1=Sunday"
+
+  WEEKDAY:
+    alternative: "EXTRACT(ISODOW FROM date_column) - 1"
+    example: "EXTRACT(ISODOW FROM created_at) - 1"
+    severity: "error"
+    note: "PostgreSQL ISODOW: 1=Monday, MySQL WEEKDAY: 0=Monday"
+
+# 兼容函数( 文档用途 )
+compatible_functions:
+  DATE_ADD:
+    note: "PostgreSQL 18 supports date_add(timestamptz, interval)"
+
+  CONCAT:
+    note: "Use || operator preferred"
+    syntax: "col1 || col2"
+
+  STRING_AGG:
+    note: "Native PostgreSQL function"
+    syntax: "STRING_AGG(expression, delimiter ORDER BY ...)"
+
+  COALESCE:
+    note: "Standard SQL function"
+
+  # PostgreSQL Date/Time Functions
+  CURRENT_DATE:
+    note: "SQL standard current date"
+    syntax: "CURRENT_DATE"
+
+  CURRENT_TIME:
+    note: "SQL standard current time"
+    syntax: "CURRENT_TIME"
+
+  CURRENT_TIMESTAMP:
+    note: "SQL standard current timestamp"
+    syntax: "CURRENT_TIMESTAMP"
+
+  NOW:
+    note: "PostgreSQL function, returns current timestamp"
+    syntax: "NOW()"
+
+  EXTRACT:
+    note: "Extract date/time component"
+    syntax: "EXTRACT(field FROM source)"
+    example: "EXTRACT(YEAR FROM created_at)"
+
+  TO_CHAR:
+    note: "Format timestamp/date to string"
+    syntax: "TO_CHAR(timestamp, format)"
+    example: "TO_CHAR(NOW(), 'YYYY-MM-DD')"
+
+  TO_DATE:
+    note: "Parse string to date"
+    syntax: "TO_DATE(string, format)"
+    example: "TO_DATE('2024-01-01', 'YYYY-MM-DD')"
+
+  TO_TIMESTAMP:
+    note: "Parse string or unix timestamp to timestamp"
+    syntax: "TO_TIMESTAMP(string, format) or TO_TIMESTAMP(unix_seconds)"
+
+  AGE:
+    note: "Calculate interval between timestamps"
+    syntax: "AGE(timestamp1, timestamp2)"
+
+  DATE_TRUNC:
+    note: "Truncate to specified precision"
+    syntax: "DATE_TRUNC('day', timestamp)"
+    example: "DATE_TRUNC('month', created_at)"
+
+  DATE_PART:
+    note: "Extract field (same as EXTRACT)"
+    syntax: "DATE_PART('year', timestamp)"
+
+  INTERVAL:
+    note: "Interval arithmetic"
+    syntax: "timestamp + INTERVAL '1 day'"
+    example: "created_at + INTERVAL '7 days'"
+
+  ROUND:
+    note: "Requires NUMERIC/DECIMAL type, not FLOAT"
+    syntax: "ROUND(numeric_value, precision)"
+    example: "ROUND(CAST(value AS NUMERIC), 2)"
+
+# 保留字
+reserved_keywords:
+  - ALL
+  - AND
+  - ANY
+  - AS
+  - ASC
+  - BETWEEN
+  - BY
+  - CASE
+  - CAST
+  - CHECK
+  - COLUMN
+  - CONSTRAINT
+  - CREATE
+  - CROSS
+  - CURRENT_DATE
+  - CURRENT_TIME
+  - CURRENT_TIMESTAMP
+  - DEFAULT
+  - DELETE
+  - DESC
+  - DISTINCT
+  - DROP
+  - ELSE
+  - END
+  - EXCEPT
+  - EXISTS
+  - 'FALSE'
+  - FETCH
+  - FOR
+  - FOREIGN
+  - FROM
+  - FULL
+  - GROUP
+  - HAVING
+  - IN
+  - INNER
+  - INSERT
+  - INTERSECT
+  - INTO
+  - IS
+  - JOIN
+  - KEY
+  - LEFT
+  - LIKE
+  - LIMIT
+  - NATURAL
+  - NOT
+  - 'NULL'
+  - 'ON'
+  - OR
+  - ORDER
+  - OUTER
+  - PRIMARY
+  - REFERENCES
+  - RIGHT
+  - SELECT
+  - TABLE
+  - THEN
+  - TO
+  - 'TRUE'
+  - UNION
+  - UNIQUE
+  - UPDATE
+  - USING
+  - VALUES
+  - WHEN
+  - WHERE
+  - WITH
+  - USER  # 常见冲突关键字
+
+# 类型转换映射
+type_casts:
+  INTEGER:
+    description: "Integer type"
+    aliases: [INT]
+  BIGINT:
+    description: "Big integer"
+  NUMERIC:
+    description: "Arbitrary precision"
+    aliases: [DECIMAL]
+  REAL:
+    description: "Single precision floating point"
+    aliases: [FLOAT4]
+  DOUBLE_PRECISION:
+    description: "Double precision floating point"
+    aliases: [FLOAT8, FLOAT, "DOUBLE PRECISION"]
+  VARCHAR:
+    description: "Variable length string"
+  TEXT:
+    description: "Unlimited length string"
+  DATE:
+    description: "Date type"
+  TIMESTAMP:
+    description: "Timestamp type"
+  BOOLEAN:
+    description: "Boolean type"
+  JSON:
+    description: "JSON type"
+  JSONB:
+    description: "Binary JSON"
+
+function_validation_rules:
+
+  # 2) ROUND 的第一个参数子树中包含 CAST 到 FLOAT / DOUBLE PRECISION：报错
+  - rule_id: "round_float_cast"
+    function_name: "ROUND"
+    condition:
+      type: "and"
+      conditions:
+        - type: "function_name_match"
+          value: "ROUND"
+        - type: "argument_count"
+          operator: "eq"
+          value: 2
+        - type: "ast_node_check"
+          target: "first_argument"
+          check:
+            type: "numeric_operand_contains"
+            spec:
+              type: "and"
+              conditions:
+                - type: "node_type_is"
+                  value: "Cast"
+                - type: "node_property_check"
+                  property: "to"
+                  operator: "regex_match"
+                  value: ["FLOAT", "REAL", "DOUBLE"]
+
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_FLOAT_CAST"
+    message_template: "ROUND with FLOAT cast not supported: '{expr}'"
+    suggestion_template: "Cast the first argument of this two-argument ROUND to NUMERIC."
+    note: "The PostgreSQL overload with a scale argument takes NUMERIC."
+    repair_hint: "Preserve the input calculation and the scale argument."
+
+  # 3) COUNT 实参超过 1 个：警告
+  - rule_id: "count_argument_limit"
+    function_name: "COUNT"
+    condition:
+      type: "and"
+      conditions:
+        - type: "function_name_match"
+          value: "COUNT"
+        - type: "argument_count"
+          operator: "gt"
+          value: 1
+    enabled: true
+    severity: "warning"
+    issue_type: "FUNCTION_TOO_MANY_ARGS"
+    message_template: "COUNT function should have at most 1 argument, got {arg_count}"
+    suggestion_template: "Use COUNT(*) or COUNT(column_name)"
+
+  # 4) SUBSTRING 实参不足 2 个：报错
+  - rule_id: "substring_minimum_args"
+    function_name: "SUBSTRING"
+    condition:
+      type: "and"
+      conditions:
+        - type: "function_name_match"
+          value: "SUBSTRING"
+        - type: "argument_count"
+          operator: "lt"
+          value: 2
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_MISSING_ARGS"
+    message_template: "SUBSTRING requires at least 2 arguments"
+    suggestion_template: "Use SUBSTRING(string, start_position) or SUBSTRING(string, start, length)"
+
+  # 5) 全局：任意函数参数超过 10 个：警告
+  - rule_id: "function_too_many_args_global"
+    condition:
+      type: "argument_count"
+      operator: "gt"
+      value: 10
+    enabled: true
+    severity: "warning"
+    issue_type: "FUNCTION_EXCESSIVE_ARGS"
+    message_template: "Function {function_name} has too many arguments: {arg_count}"
+    suggestion_template: "Consider breaking down complex function calls"
+
+  # 6) 任一实参中存在 CAST 到非法类型：报错（黑名单方式）
+  #    这里对 CAST 的目标类型使用"禁用集合"。凡在集合内，一律视为非法。
+  - rule_id: "cast_to_invalid_type"
+    condition:
+      type: "ast_node_check"
+      target: "any_argument"
+      check:
+        type: "node_contains"
+        spec:
+          type: "and"
+          conditions:
+            - type: "node_type_is"
+              value: "Cast"
+            - type: "node_property_check"
+              property: "to"
+              operator: "in"  # 修改为 "in" - 在黑名单中的类型报错
+              value:
+                - "TINYINT"     # MySQL特有类型
+                - "MEDIUMINT"   # MySQL特有类型
+                - "LONGTEXT"    # MySQL特有类型
+                - "MEDIUMTEXT"  # MySQL特有类型
+                - "ENUM"        # 使用不当容易出错
+                - "SET"         # MySQL特有类型
+
+    enabled: true
+    severity: "error"
+    issue_type: "INVALID_TYPE_CAST"
+    message_template: "Invalid type cast detected in function arguments: CAST(...AS {invalid_type})"
+    suggestion_template: "Use valid PostgreSQL types: INTEGER, NUMERIC, VARCHAR, TEXT, DATE, TIMESTAMP, BOOLEAN, JSON, JSONB"

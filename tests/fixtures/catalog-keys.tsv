@@ -1,0 +1,1632 @@
+where	n.u = 1	1	1-110
+where	n.u = 1	2	11-10
+where	n.u = 1	4	1111-
+where	n.u = 1	0 2	-1-10
+where	NOT (n.u = 1)	1	1-110
+where	NOT (n.u = 1)	2	00-10
+where	NOT (n.u = 1)	4	0000-
+where	NOT (n.u = 1)	0 2	-0-10
+where	(n.u = 1 OR n.a > 1)	1	0-000
+where	(n.u = 1 OR n.a > 1)	2	00-10
+where	(n.u = 1 OR n.a > 1)	4	0000-
+where	(n.u = 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u = 1 OR n.a > 1)	1	1-110
+where	NOT (n.u = 1 OR n.a > 1)	2	00-10
+where	NOT (n.u = 1 OR n.a > 1)	4	0000-
+where	NOT (n.u = 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u = 1 AND n.a > 1)	1	0-000
+where	NOT (n.u = 1 AND n.a > 1)	2	00-10
+where	NOT (n.u = 1 AND n.a > 1)	4	0000-
+where	NOT (n.u = 1 AND n.a > 1)	0 2	-0-10
+where	n.u = 1 AND n.u > 0	1	1-110
+where	n.u = 1 AND n.u > 0	2	11-10
+where	n.u = 1 AND n.u > 0	4	1111-
+where	n.u = 1 AND n.u > 0	0 2	-1-10
+where	n.u > 1	1	1-110
+where	n.u > 1	2	00-10
+where	n.u > 1	4	0000-
+where	n.u > 1	0 2	-0-10
+where	NOT (n.u > 1)	1	1-110
+where	NOT (n.u > 1)	2	00-10
+where	NOT (n.u > 1)	4	0000-
+where	NOT (n.u > 1)	0 2	-0-10
+where	(n.u > 1 OR n.a > 1)	1	0-000
+where	(n.u > 1 OR n.a > 1)	2	00-10
+where	(n.u > 1 OR n.a > 1)	4	0000-
+where	(n.u > 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u > 1 OR n.a > 1)	1	1-110
+where	NOT (n.u > 1 OR n.a > 1)	2	00-10
+where	NOT (n.u > 1 OR n.a > 1)	4	0000-
+where	NOT (n.u > 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u > 1 AND n.a > 1)	1	0-000
+where	NOT (n.u > 1 AND n.a > 1)	2	00-10
+where	NOT (n.u > 1 AND n.a > 1)	4	0000-
+where	NOT (n.u > 1 AND n.a > 1)	0 2	-0-10
+where	n.u > 1 AND n.u > 0	1	1-110
+where	n.u > 1 AND n.u > 0	2	00-10
+where	n.u > 1 AND n.u > 0	4	0000-
+where	n.u > 1 AND n.u > 0	0 2	-0-10
+where	n.u <> 1	1	1-110
+where	n.u <> 1	2	00-10
+where	n.u <> 1	4	0000-
+where	n.u <> 1	0 2	-0-10
+where	NOT (n.u <> 1)	1	1-110
+where	NOT (n.u <> 1)	2	11-10
+where	NOT (n.u <> 1)	4	1111-
+where	NOT (n.u <> 1)	0 2	-1-10
+where	(n.u <> 1 OR n.a > 1)	1	0-000
+where	(n.u <> 1 OR n.a > 1)	2	00-10
+where	(n.u <> 1 OR n.a > 1)	4	0000-
+where	(n.u <> 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u <> 1 OR n.a > 1)	1	1-110
+where	NOT (n.u <> 1 OR n.a > 1)	2	11-10
+where	NOT (n.u <> 1 OR n.a > 1)	4	1111-
+where	NOT (n.u <> 1 OR n.a > 1)	0 2	-1-10
+where	NOT (n.u <> 1 AND n.a > 1)	1	0-000
+where	NOT (n.u <> 1 AND n.a > 1)	2	00-10
+where	NOT (n.u <> 1 AND n.a > 1)	4	0000-
+where	NOT (n.u <> 1 AND n.a > 1)	0 2	-0-10
+where	n.u <> 1 AND n.u > 0	1	1-110
+where	n.u <> 1 AND n.u > 0	2	00-10
+where	n.u <> 1 AND n.u > 0	4	0000-
+where	n.u <> 1 AND n.u > 0	0 2	-0-10
+where	n.u = n.a	1	1-110
+where	n.u = n.a	2	00-10
+where	n.u = n.a	4	0000-
+where	n.u = n.a	0 2	-1-10
+where	NOT (n.u = n.a)	1	1-110
+where	NOT (n.u = n.a)	2	00-10
+where	NOT (n.u = n.a)	4	0000-
+where	NOT (n.u = n.a)	0 2	-0-10
+where	(n.u = n.a OR n.a > 1)	1	0-000
+where	(n.u = n.a OR n.a > 1)	2	00-10
+where	(n.u = n.a OR n.a > 1)	4	0000-
+where	(n.u = n.a OR n.a > 1)	0 2	-0-10
+where	NOT (n.u = n.a OR n.a > 1)	1	1-110
+where	NOT (n.u = n.a OR n.a > 1)	2	00-10
+where	NOT (n.u = n.a OR n.a > 1)	4	0000-
+where	NOT (n.u = n.a OR n.a > 1)	0 2	-0-10
+where	NOT (n.u = n.a AND n.a > 1)	1	0-000
+where	NOT (n.u = n.a AND n.a > 1)	2	00-10
+where	NOT (n.u = n.a AND n.a > 1)	4	0000-
+where	NOT (n.u = n.a AND n.a > 1)	0 2	-0-10
+where	n.u = n.a AND n.u > 0	1	1-110
+where	n.u = n.a AND n.u > 0	2	00-10
+where	n.u = n.a AND n.u > 0	4	0000-
+where	n.u = n.a AND n.u > 0	0 2	-1-10
+where	n.u = z.i	1	1-111
+where	n.u = z.i	2	00-10
+where	n.u = z.i	4	1111-
+where	n.u = z.i	0 2	-0-10
+where	NOT (n.u = z.i)	1	1-110
+where	NOT (n.u = z.i)	2	00-10
+where	NOT (n.u = z.i)	4	0000-
+where	NOT (n.u = z.i)	0 2	-0-10
+where	(n.u = z.i OR n.a > 1)	1	0-000
+where	(n.u = z.i OR n.a > 1)	2	00-10
+where	(n.u = z.i OR n.a > 1)	4	0000-
+where	(n.u = z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.u = z.i OR n.a > 1)	1	1-110
+where	NOT (n.u = z.i OR n.a > 1)	2	00-10
+where	NOT (n.u = z.i OR n.a > 1)	4	0000-
+where	NOT (n.u = z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.u = z.i AND n.a > 1)	1	0-000
+where	NOT (n.u = z.i AND n.a > 1)	2	00-10
+where	NOT (n.u = z.i AND n.a > 1)	4	0000-
+where	NOT (n.u = z.i AND n.a > 1)	0 2	-0-10
+where	n.u = z.i AND n.u > 0	1	1-111
+where	n.u = z.i AND n.u > 0	2	00-10
+where	n.u = z.i AND n.u > 0	4	1111-
+where	n.u = z.i AND n.u > 0	0 2	-0-10
+where	n.u > z.i	1	1-110
+where	n.u > z.i	2	00-10
+where	n.u > z.i	4	0000-
+where	n.u > z.i	0 2	-0-10
+where	NOT (n.u > z.i)	1	1-110
+where	NOT (n.u > z.i)	2	00-10
+where	NOT (n.u > z.i)	4	0000-
+where	NOT (n.u > z.i)	0 2	-0-10
+where	(n.u > z.i OR n.a > 1)	1	0-000
+where	(n.u > z.i OR n.a > 1)	2	00-10
+where	(n.u > z.i OR n.a > 1)	4	0000-
+where	(n.u > z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.u > z.i OR n.a > 1)	1	1-110
+where	NOT (n.u > z.i OR n.a > 1)	2	00-10
+where	NOT (n.u > z.i OR n.a > 1)	4	0000-
+where	NOT (n.u > z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.u > z.i AND n.a > 1)	1	0-000
+where	NOT (n.u > z.i AND n.a > 1)	2	00-10
+where	NOT (n.u > z.i AND n.a > 1)	4	0000-
+where	NOT (n.u > z.i AND n.a > 1)	0 2	-0-10
+where	n.u > z.i AND n.u > 0	1	1-110
+where	n.u > z.i AND n.u > 0	2	00-10
+where	n.u > z.i AND n.u > 0	4	0000-
+where	n.u > z.i AND n.u > 0	0 2	-0-10
+where	n.u LIKE '1%'	1	1-110
+where	n.u LIKE '1%'	2	00-10
+where	n.u LIKE '1%'	4	0000-
+where	n.u LIKE '1%'	0 2	-0-10
+where	NOT (n.u LIKE '1%')	1	1-110
+where	NOT (n.u LIKE '1%')	2	00-10
+where	NOT (n.u LIKE '1%')	4	0000-
+where	NOT (n.u LIKE '1%')	0 2	-0-10
+where	(n.u LIKE '1%' OR n.a > 1)	1	0-000
+where	(n.u LIKE '1%' OR n.a > 1)	2	00-10
+where	(n.u LIKE '1%' OR n.a > 1)	4	0000-
+where	(n.u LIKE '1%' OR n.a > 1)	0 2	-0-10
+where	NOT (n.u LIKE '1%' OR n.a > 1)	1	1-110
+where	NOT (n.u LIKE '1%' OR n.a > 1)	2	00-10
+where	NOT (n.u LIKE '1%' OR n.a > 1)	4	0000-
+where	NOT (n.u LIKE '1%' OR n.a > 1)	0 2	-0-10
+where	NOT (n.u LIKE '1%' AND n.a > 1)	1	0-000
+where	NOT (n.u LIKE '1%' AND n.a > 1)	2	00-10
+where	NOT (n.u LIKE '1%' AND n.a > 1)	4	0000-
+where	NOT (n.u LIKE '1%' AND n.a > 1)	0 2	-0-10
+where	n.u LIKE '1%' AND n.u > 0	1	1-110
+where	n.u LIKE '1%' AND n.u > 0	2	00-10
+where	n.u LIKE '1%' AND n.u > 0	4	0000-
+where	n.u LIKE '1%' AND n.u > 0	0 2	-0-10
+where	n.u IN (1, 2)	1	1-110
+where	n.u IN (1, 2)	2	00-10
+where	n.u IN (1, 2)	4	0000-
+where	n.u IN (1, 2)	0 2	-0-10
+where	NOT (n.u IN (1, 2))	1	1-110
+where	NOT (n.u IN (1, 2))	2	00-10
+where	NOT (n.u IN (1, 2))	4	0000-
+where	NOT (n.u IN (1, 2))	0 2	-0-10
+where	(n.u IN (1, 2) OR n.a > 1)	1	0-000
+where	(n.u IN (1, 2) OR n.a > 1)	2	00-10
+where	(n.u IN (1, 2) OR n.a > 1)	4	0000-
+where	(n.u IN (1, 2) OR n.a > 1)	0 2	-0-10
+where	NOT (n.u IN (1, 2) OR n.a > 1)	1	1-110
+where	NOT (n.u IN (1, 2) OR n.a > 1)	2	00-10
+where	NOT (n.u IN (1, 2) OR n.a > 1)	4	0000-
+where	NOT (n.u IN (1, 2) OR n.a > 1)	0 2	-0-10
+where	NOT (n.u IN (1, 2) AND n.a > 1)	1	0-000
+where	NOT (n.u IN (1, 2) AND n.a > 1)	2	00-10
+where	NOT (n.u IN (1, 2) AND n.a > 1)	4	0000-
+where	NOT (n.u IN (1, 2) AND n.a > 1)	0 2	-0-10
+where	n.u IN (1, 2) AND n.u > 0	1	1-110
+where	n.u IN (1, 2) AND n.u > 0	2	00-10
+where	n.u IN (1, 2) AND n.u > 0	4	0000-
+where	n.u IN (1, 2) AND n.u > 0	0 2	-0-10
+where	n.u BETWEEN 1 AND 2	1	1-110
+where	n.u BETWEEN 1 AND 2	2	00-10
+where	n.u BETWEEN 1 AND 2	4	0000-
+where	n.u BETWEEN 1 AND 2	0 2	-0-10
+where	NOT (n.u BETWEEN 1 AND 2)	1	1-110
+where	NOT (n.u BETWEEN 1 AND 2)	2	00-10
+where	NOT (n.u BETWEEN 1 AND 2)	4	0000-
+where	NOT (n.u BETWEEN 1 AND 2)	0 2	-0-10
+where	(n.u BETWEEN 1 AND 2 OR n.a > 1)	1	0-000
+where	(n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-10
+where	(n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+where	(n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	1	1-110
+where	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-10
+where	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+where	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	1	0-000
+where	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	2	00-10
+where	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	4	0000-
+where	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	0 2	-0-10
+where	n.u BETWEEN 1 AND 2 AND n.u > 0	1	1-110
+where	n.u BETWEEN 1 AND 2 AND n.u > 0	2	00-10
+where	n.u BETWEEN 1 AND 2 AND n.u > 0	4	0000-
+where	n.u BETWEEN 1 AND 2 AND n.u > 0	0 2	-0-10
+where	n.u	1	1-110
+where	n.u	2	00-10
+where	n.u	4	0000-
+where	n.u	0 2	-0-10
+where	NOT (n.u)	1	1-110
+where	NOT (n.u)	2	11-10
+where	NOT (n.u)	4	1111-
+where	NOT (n.u)	0 2	-1-10
+where	(n.u OR n.a > 1)	1	0-000
+where	(n.u OR n.a > 1)	2	00-10
+where	(n.u OR n.a > 1)	4	0000-
+where	(n.u OR n.a > 1)	0 2	-0-10
+where	NOT (n.u OR n.a > 1)	1	1-110
+where	NOT (n.u OR n.a > 1)	2	11-10
+where	NOT (n.u OR n.a > 1)	4	1111-
+where	NOT (n.u OR n.a > 1)	0 2	-1-10
+where	NOT (n.u AND n.a > 1)	1	0-000
+where	NOT (n.u AND n.a > 1)	2	00-10
+where	NOT (n.u AND n.a > 1)	4	0000-
+where	NOT (n.u AND n.a > 1)	0 2	-0-10
+where	n.u AND n.u > 0	1	1-110
+where	n.u AND n.u > 0	2	00-10
+where	n.u AND n.u > 0	4	0000-
+where	n.u AND n.u > 0	0 2	-0-10
+where	n.u IS NULL	1	0-000
+where	n.u IS NULL	2	00-10
+where	n.u IS NULL	4	0000-
+where	n.u IS NULL	0 2	-0-10
+where	NOT (n.u IS NULL)	1	1-110
+where	NOT (n.u IS NULL)	2	00-10
+where	NOT (n.u IS NULL)	4	0000-
+where	NOT (n.u IS NULL)	0 2	-0-10
+where	(n.u IS NULL OR n.a > 1)	1	0-000
+where	(n.u IS NULL OR n.a > 1)	2	00-10
+where	(n.u IS NULL OR n.a > 1)	4	0000-
+where	(n.u IS NULL OR n.a > 1)	0 2	-0-10
+where	NOT (n.u IS NULL OR n.a > 1)	1	1-110
+where	NOT (n.u IS NULL OR n.a > 1)	2	00-10
+where	NOT (n.u IS NULL OR n.a > 1)	4	0000-
+where	NOT (n.u IS NULL OR n.a > 1)	0 2	-0-10
+where	NOT (n.u IS NULL AND n.a > 1)	1	0-000
+where	NOT (n.u IS NULL AND n.a > 1)	2	00-10
+where	NOT (n.u IS NULL AND n.a > 1)	4	0000-
+where	NOT (n.u IS NULL AND n.a > 1)	0 2	-0-10
+where	n.u IS NULL AND n.u > 0	1	1-110
+where	n.u IS NULL AND n.u > 0	2	00-10
+where	n.u IS NULL AND n.u > 0	4	0000-
+where	n.u IS NULL AND n.u > 0	0 2	-0-10
+where	n.u + 1 > 2	1	0-000
+where	n.u + 1 > 2	2	00-10
+where	n.u + 1 > 2	4	0000-
+where	n.u + 1 > 2	0 2	-0-10
+where	NOT (n.u + 1 > 2)	1	0-000
+where	NOT (n.u + 1 > 2)	2	00-10
+where	NOT (n.u + 1 > 2)	4	0000-
+where	NOT (n.u + 1 > 2)	0 2	-0-10
+where	(n.u + 1 > 2 OR n.a > 1)	1	0-000
+where	(n.u + 1 > 2 OR n.a > 1)	2	00-10
+where	(n.u + 1 > 2 OR n.a > 1)	4	0000-
+where	(n.u + 1 > 2 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u + 1 > 2 OR n.a > 1)	1	0-000
+where	NOT (n.u + 1 > 2 OR n.a > 1)	2	00-10
+where	NOT (n.u + 1 > 2 OR n.a > 1)	4	0000-
+where	NOT (n.u + 1 > 2 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u + 1 > 2 AND n.a > 1)	1	0-000
+where	NOT (n.u + 1 > 2 AND n.a > 1)	2	00-10
+where	NOT (n.u + 1 > 2 AND n.a > 1)	4	0000-
+where	NOT (n.u + 1 > 2 AND n.a > 1)	0 2	-0-10
+where	n.u + 1 > 2 AND n.u > 0	1	1-110
+where	n.u + 1 > 2 AND n.u > 0	2	00-10
+where	n.u + 1 > 2 AND n.u > 0	4	0000-
+where	n.u + 1 > 2 AND n.u > 0	0 2	-0-10
+where	COALESCE(n.u, 0) = 1	1	0-000
+where	COALESCE(n.u, 0) = 1	2	00-10
+where	COALESCE(n.u, 0) = 1	4	0000-
+where	COALESCE(n.u, 0) = 1	0 2	-0-10
+where	NOT (COALESCE(n.u, 0) = 1)	1	0-000
+where	NOT (COALESCE(n.u, 0) = 1)	2	00-10
+where	NOT (COALESCE(n.u, 0) = 1)	4	0000-
+where	NOT (COALESCE(n.u, 0) = 1)	0 2	-0-10
+where	(COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+where	(COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-10
+where	(COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+where	(COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-10
+where	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+where	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-10
+where	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+where	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-10
+where	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	1	0-000
+where	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	2	00-10
+where	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	4	0000-
+where	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	0 2	-0-10
+where	COALESCE(n.u, 0) = 1 AND n.u > 0	1	1-110
+where	COALESCE(n.u, 0) = 1 AND n.u > 0	2	00-10
+where	COALESCE(n.u, 0) = 1 AND n.u > 0	4	0000-
+where	COALESCE(n.u, 0) = 1 AND n.u > 0	0 2	-0-10
+where	n.u <=> 1	1	0-000
+where	n.u <=> 1	2	00-10
+where	n.u <=> 1	4	0000-
+where	n.u <=> 1	0 2	-0-10
+where	NOT (n.u <=> 1)	1	0-000
+where	NOT (n.u <=> 1)	2	00-10
+where	NOT (n.u <=> 1)	4	0000-
+where	NOT (n.u <=> 1)	0 2	-0-10
+where	(n.u <=> 1 OR n.a > 1)	1	0-000
+where	(n.u <=> 1 OR n.a > 1)	2	00-10
+where	(n.u <=> 1 OR n.a > 1)	4	0000-
+where	(n.u <=> 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u <=> 1 OR n.a > 1)	1	0-000
+where	NOT (n.u <=> 1 OR n.a > 1)	2	00-10
+where	NOT (n.u <=> 1 OR n.a > 1)	4	0000-
+where	NOT (n.u <=> 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.u <=> 1 AND n.a > 1)	1	0-000
+where	NOT (n.u <=> 1 AND n.a > 1)	2	00-10
+where	NOT (n.u <=> 1 AND n.a > 1)	4	0000-
+where	NOT (n.u <=> 1 AND n.a > 1)	0 2	-0-10
+where	n.u <=> 1 AND n.u > 0	1	1-110
+where	n.u <=> 1 AND n.u > 0	2	00-10
+where	n.u <=> 1 AND n.u > 0	4	0000-
+where	n.u <=> 1 AND n.u > 0	0 2	-0-10
+where	n.a = z.i	1	0-000
+where	n.a = z.i	2	00-10
+where	n.a = z.i	4	1000-
+where	n.a = z.i	0 2	-0-11
+where	NOT (n.a = z.i)	1	0-000
+where	NOT (n.a = z.i)	2	00-10
+where	NOT (n.a = z.i)	4	0000-
+where	NOT (n.a = z.i)	0 2	-0-10
+where	(n.a = z.i OR n.a > 1)	1	0-000
+where	(n.a = z.i OR n.a > 1)	2	00-10
+where	(n.a = z.i OR n.a > 1)	4	0000-
+where	(n.a = z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.a = z.i OR n.a > 1)	1	0-000
+where	NOT (n.a = z.i OR n.a > 1)	2	00-10
+where	NOT (n.a = z.i OR n.a > 1)	4	0000-
+where	NOT (n.a = z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.a = z.i AND n.a > 1)	1	0-000
+where	NOT (n.a = z.i AND n.a > 1)	2	00-10
+where	NOT (n.a = z.i AND n.a > 1)	4	0000-
+where	NOT (n.a = z.i AND n.a > 1)	0 2	-0-10
+where	n.a = z.i AND n.u > 0	1	1-111
+where	n.a = z.i AND n.u > 0	2	00-10
+where	n.a = z.i AND n.u > 0	4	1000-
+where	n.a = z.i AND n.u > 0	0 2	-0-11
+where	n.b = 1	1	0-110
+where	n.b = 1	2	00-10
+where	n.b = 1	4	0011-
+where	n.b = 1	0 2	-0-10
+where	NOT (n.b = 1)	1	0-000
+where	NOT (n.b = 1)	2	00-10
+where	NOT (n.b = 1)	4	0000-
+where	NOT (n.b = 1)	0 2	-0-10
+where	(n.b = 1 OR n.a > 1)	1	0-000
+where	(n.b = 1 OR n.a > 1)	2	00-10
+where	(n.b = 1 OR n.a > 1)	4	0000-
+where	(n.b = 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.b = 1 OR n.a > 1)	1	0-000
+where	NOT (n.b = 1 OR n.a > 1)	2	00-10
+where	NOT (n.b = 1 OR n.a > 1)	4	0000-
+where	NOT (n.b = 1 OR n.a > 1)	0 2	-0-10
+where	NOT (n.b = 1 AND n.a > 1)	1	0-000
+where	NOT (n.b = 1 AND n.a > 1)	2	00-10
+where	NOT (n.b = 1 AND n.a > 1)	4	0000-
+where	NOT (n.b = 1 AND n.a > 1)	0 2	-0-10
+where	n.b = 1 AND n.u > 0	1	1-110
+where	n.b = 1 AND n.u > 0	2	00-10
+where	n.b = 1 AND n.u > 0	4	0011-
+where	n.b = 1 AND n.u > 0	0 2	-0-10
+where	n.x = z.i	1	0-000
+where	n.x = z.i	2	00-11
+where	n.x = z.i	4	0001-
+where	n.x = z.i	0 2	-0-11
+where	NOT (n.x = z.i)	1	0-000
+where	NOT (n.x = z.i)	2	00-10
+where	NOT (n.x = z.i)	4	0000-
+where	NOT (n.x = z.i)	0 2	-0-10
+where	(n.x = z.i OR n.a > 1)	1	0-000
+where	(n.x = z.i OR n.a > 1)	2	00-10
+where	(n.x = z.i OR n.a > 1)	4	0000-
+where	(n.x = z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.x = z.i OR n.a > 1)	1	0-000
+where	NOT (n.x = z.i OR n.a > 1)	2	00-10
+where	NOT (n.x = z.i OR n.a > 1)	4	0000-
+where	NOT (n.x = z.i OR n.a > 1)	0 2	-0-10
+where	NOT (n.x = z.i AND n.a > 1)	1	0-000
+where	NOT (n.x = z.i AND n.a > 1)	2	00-10
+where	NOT (n.x = z.i AND n.a > 1)	4	0000-
+where	NOT (n.x = z.i AND n.a > 1)	0 2	-0-10
+where	n.x = z.i AND n.u > 0	1	1-111
+where	n.x = z.i AND n.u > 0	2	00-11
+where	n.x = z.i AND n.u > 0	4	0001-
+where	n.x = z.i AND n.u > 0	0 2	-0-11
+inner	n.u = 1	1	1-110
+inner	n.u = 1	2	11-10
+inner	n.u = 1	4	1111-
+inner	n.u = 1	0 2	-1-10
+inner	NOT (n.u = 1)	1	1-110
+inner	NOT (n.u = 1)	2	00-10
+inner	NOT (n.u = 1)	4	0000-
+inner	NOT (n.u = 1)	0 2	-0-10
+inner	(n.u = 1 OR n.a > 1)	1	0-000
+inner	(n.u = 1 OR n.a > 1)	2	00-10
+inner	(n.u = 1 OR n.a > 1)	4	0000-
+inner	(n.u = 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u = 1 OR n.a > 1)	1	1-110
+inner	NOT (n.u = 1 OR n.a > 1)	2	00-10
+inner	NOT (n.u = 1 OR n.a > 1)	4	0000-
+inner	NOT (n.u = 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u = 1 AND n.a > 1)	1	0-000
+inner	NOT (n.u = 1 AND n.a > 1)	2	00-10
+inner	NOT (n.u = 1 AND n.a > 1)	4	0000-
+inner	NOT (n.u = 1 AND n.a > 1)	0 2	-0-10
+inner	n.u = 1 AND n.u > 0	1	1-110
+inner	n.u = 1 AND n.u > 0	2	11-10
+inner	n.u = 1 AND n.u > 0	4	1111-
+inner	n.u = 1 AND n.u > 0	0 2	-1-10
+inner	n.u > 1	1	1-110
+inner	n.u > 1	2	00-10
+inner	n.u > 1	4	0000-
+inner	n.u > 1	0 2	-0-10
+inner	NOT (n.u > 1)	1	1-110
+inner	NOT (n.u > 1)	2	00-10
+inner	NOT (n.u > 1)	4	0000-
+inner	NOT (n.u > 1)	0 2	-0-10
+inner	(n.u > 1 OR n.a > 1)	1	0-000
+inner	(n.u > 1 OR n.a > 1)	2	00-10
+inner	(n.u > 1 OR n.a > 1)	4	0000-
+inner	(n.u > 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u > 1 OR n.a > 1)	1	1-110
+inner	NOT (n.u > 1 OR n.a > 1)	2	00-10
+inner	NOT (n.u > 1 OR n.a > 1)	4	0000-
+inner	NOT (n.u > 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u > 1 AND n.a > 1)	1	0-000
+inner	NOT (n.u > 1 AND n.a > 1)	2	00-10
+inner	NOT (n.u > 1 AND n.a > 1)	4	0000-
+inner	NOT (n.u > 1 AND n.a > 1)	0 2	-0-10
+inner	n.u > 1 AND n.u > 0	1	1-110
+inner	n.u > 1 AND n.u > 0	2	00-10
+inner	n.u > 1 AND n.u > 0	4	0000-
+inner	n.u > 1 AND n.u > 0	0 2	-0-10
+inner	n.u <> 1	1	1-110
+inner	n.u <> 1	2	00-10
+inner	n.u <> 1	4	0000-
+inner	n.u <> 1	0 2	-0-10
+inner	NOT (n.u <> 1)	1	1-110
+inner	NOT (n.u <> 1)	2	11-10
+inner	NOT (n.u <> 1)	4	1111-
+inner	NOT (n.u <> 1)	0 2	-1-10
+inner	(n.u <> 1 OR n.a > 1)	1	0-000
+inner	(n.u <> 1 OR n.a > 1)	2	00-10
+inner	(n.u <> 1 OR n.a > 1)	4	0000-
+inner	(n.u <> 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u <> 1 OR n.a > 1)	1	1-110
+inner	NOT (n.u <> 1 OR n.a > 1)	2	11-10
+inner	NOT (n.u <> 1 OR n.a > 1)	4	1111-
+inner	NOT (n.u <> 1 OR n.a > 1)	0 2	-1-10
+inner	NOT (n.u <> 1 AND n.a > 1)	1	0-000
+inner	NOT (n.u <> 1 AND n.a > 1)	2	00-10
+inner	NOT (n.u <> 1 AND n.a > 1)	4	0000-
+inner	NOT (n.u <> 1 AND n.a > 1)	0 2	-0-10
+inner	n.u <> 1 AND n.u > 0	1	1-110
+inner	n.u <> 1 AND n.u > 0	2	00-10
+inner	n.u <> 1 AND n.u > 0	4	0000-
+inner	n.u <> 1 AND n.u > 0	0 2	-0-10
+inner	n.u = n.a	1	1-110
+inner	n.u = n.a	2	00-10
+inner	n.u = n.a	4	0000-
+inner	n.u = n.a	0 2	-1-10
+inner	NOT (n.u = n.a)	1	1-110
+inner	NOT (n.u = n.a)	2	00-10
+inner	NOT (n.u = n.a)	4	0000-
+inner	NOT (n.u = n.a)	0 2	-0-10
+inner	(n.u = n.a OR n.a > 1)	1	0-000
+inner	(n.u = n.a OR n.a > 1)	2	00-10
+inner	(n.u = n.a OR n.a > 1)	4	0000-
+inner	(n.u = n.a OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u = n.a OR n.a > 1)	1	1-110
+inner	NOT (n.u = n.a OR n.a > 1)	2	00-10
+inner	NOT (n.u = n.a OR n.a > 1)	4	0000-
+inner	NOT (n.u = n.a OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u = n.a AND n.a > 1)	1	0-000
+inner	NOT (n.u = n.a AND n.a > 1)	2	00-10
+inner	NOT (n.u = n.a AND n.a > 1)	4	0000-
+inner	NOT (n.u = n.a AND n.a > 1)	0 2	-0-10
+inner	n.u = n.a AND n.u > 0	1	1-110
+inner	n.u = n.a AND n.u > 0	2	00-10
+inner	n.u = n.a AND n.u > 0	4	0000-
+inner	n.u = n.a AND n.u > 0	0 2	-1-10
+inner	n.u = z.i	1	1-111
+inner	n.u = z.i	2	00-10
+inner	n.u = z.i	4	1111-
+inner	n.u = z.i	0 2	-0-10
+inner	NOT (n.u = z.i)	1	1-110
+inner	NOT (n.u = z.i)	2	00-10
+inner	NOT (n.u = z.i)	4	0000-
+inner	NOT (n.u = z.i)	0 2	-0-10
+inner	(n.u = z.i OR n.a > 1)	1	0-000
+inner	(n.u = z.i OR n.a > 1)	2	00-10
+inner	(n.u = z.i OR n.a > 1)	4	0000-
+inner	(n.u = z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u = z.i OR n.a > 1)	1	1-110
+inner	NOT (n.u = z.i OR n.a > 1)	2	00-10
+inner	NOT (n.u = z.i OR n.a > 1)	4	0000-
+inner	NOT (n.u = z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u = z.i AND n.a > 1)	1	0-000
+inner	NOT (n.u = z.i AND n.a > 1)	2	00-10
+inner	NOT (n.u = z.i AND n.a > 1)	4	0000-
+inner	NOT (n.u = z.i AND n.a > 1)	0 2	-0-10
+inner	n.u = z.i AND n.u > 0	1	1-111
+inner	n.u = z.i AND n.u > 0	2	00-10
+inner	n.u = z.i AND n.u > 0	4	1111-
+inner	n.u = z.i AND n.u > 0	0 2	-0-10
+inner	n.u > z.i	1	1-110
+inner	n.u > z.i	2	00-10
+inner	n.u > z.i	4	0000-
+inner	n.u > z.i	0 2	-0-10
+inner	NOT (n.u > z.i)	1	1-110
+inner	NOT (n.u > z.i)	2	00-10
+inner	NOT (n.u > z.i)	4	0000-
+inner	NOT (n.u > z.i)	0 2	-0-10
+inner	(n.u > z.i OR n.a > 1)	1	0-000
+inner	(n.u > z.i OR n.a > 1)	2	00-10
+inner	(n.u > z.i OR n.a > 1)	4	0000-
+inner	(n.u > z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u > z.i OR n.a > 1)	1	1-110
+inner	NOT (n.u > z.i OR n.a > 1)	2	00-10
+inner	NOT (n.u > z.i OR n.a > 1)	4	0000-
+inner	NOT (n.u > z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u > z.i AND n.a > 1)	1	0-000
+inner	NOT (n.u > z.i AND n.a > 1)	2	00-10
+inner	NOT (n.u > z.i AND n.a > 1)	4	0000-
+inner	NOT (n.u > z.i AND n.a > 1)	0 2	-0-10
+inner	n.u > z.i AND n.u > 0	1	1-110
+inner	n.u > z.i AND n.u > 0	2	00-10
+inner	n.u > z.i AND n.u > 0	4	0000-
+inner	n.u > z.i AND n.u > 0	0 2	-0-10
+inner	n.u LIKE '1%'	1	1-110
+inner	n.u LIKE '1%'	2	00-10
+inner	n.u LIKE '1%'	4	0000-
+inner	n.u LIKE '1%'	0 2	-0-10
+inner	NOT (n.u LIKE '1%')	1	1-110
+inner	NOT (n.u LIKE '1%')	2	00-10
+inner	NOT (n.u LIKE '1%')	4	0000-
+inner	NOT (n.u LIKE '1%')	0 2	-0-10
+inner	(n.u LIKE '1%' OR n.a > 1)	1	0-000
+inner	(n.u LIKE '1%' OR n.a > 1)	2	00-10
+inner	(n.u LIKE '1%' OR n.a > 1)	4	0000-
+inner	(n.u LIKE '1%' OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u LIKE '1%' OR n.a > 1)	1	1-110
+inner	NOT (n.u LIKE '1%' OR n.a > 1)	2	00-10
+inner	NOT (n.u LIKE '1%' OR n.a > 1)	4	0000-
+inner	NOT (n.u LIKE '1%' OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u LIKE '1%' AND n.a > 1)	1	0-000
+inner	NOT (n.u LIKE '1%' AND n.a > 1)	2	00-10
+inner	NOT (n.u LIKE '1%' AND n.a > 1)	4	0000-
+inner	NOT (n.u LIKE '1%' AND n.a > 1)	0 2	-0-10
+inner	n.u LIKE '1%' AND n.u > 0	1	1-110
+inner	n.u LIKE '1%' AND n.u > 0	2	00-10
+inner	n.u LIKE '1%' AND n.u > 0	4	0000-
+inner	n.u LIKE '1%' AND n.u > 0	0 2	-0-10
+inner	n.u IN (1, 2)	1	1-110
+inner	n.u IN (1, 2)	2	00-10
+inner	n.u IN (1, 2)	4	0000-
+inner	n.u IN (1, 2)	0 2	-0-10
+inner	NOT (n.u IN (1, 2))	1	1-110
+inner	NOT (n.u IN (1, 2))	2	00-10
+inner	NOT (n.u IN (1, 2))	4	0000-
+inner	NOT (n.u IN (1, 2))	0 2	-0-10
+inner	(n.u IN (1, 2) OR n.a > 1)	1	0-000
+inner	(n.u IN (1, 2) OR n.a > 1)	2	00-10
+inner	(n.u IN (1, 2) OR n.a > 1)	4	0000-
+inner	(n.u IN (1, 2) OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u IN (1, 2) OR n.a > 1)	1	1-110
+inner	NOT (n.u IN (1, 2) OR n.a > 1)	2	00-10
+inner	NOT (n.u IN (1, 2) OR n.a > 1)	4	0000-
+inner	NOT (n.u IN (1, 2) OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u IN (1, 2) AND n.a > 1)	1	0-000
+inner	NOT (n.u IN (1, 2) AND n.a > 1)	2	00-10
+inner	NOT (n.u IN (1, 2) AND n.a > 1)	4	0000-
+inner	NOT (n.u IN (1, 2) AND n.a > 1)	0 2	-0-10
+inner	n.u IN (1, 2) AND n.u > 0	1	1-110
+inner	n.u IN (1, 2) AND n.u > 0	2	00-10
+inner	n.u IN (1, 2) AND n.u > 0	4	0000-
+inner	n.u IN (1, 2) AND n.u > 0	0 2	-0-10
+inner	n.u BETWEEN 1 AND 2	1	1-110
+inner	n.u BETWEEN 1 AND 2	2	00-10
+inner	n.u BETWEEN 1 AND 2	4	0000-
+inner	n.u BETWEEN 1 AND 2	0 2	-0-10
+inner	NOT (n.u BETWEEN 1 AND 2)	1	1-110
+inner	NOT (n.u BETWEEN 1 AND 2)	2	00-10
+inner	NOT (n.u BETWEEN 1 AND 2)	4	0000-
+inner	NOT (n.u BETWEEN 1 AND 2)	0 2	-0-10
+inner	(n.u BETWEEN 1 AND 2 OR n.a > 1)	1	0-000
+inner	(n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-10
+inner	(n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+inner	(n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	1	1-110
+inner	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-10
+inner	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+inner	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	1	0-000
+inner	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	2	00-10
+inner	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	4	0000-
+inner	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	0 2	-0-10
+inner	n.u BETWEEN 1 AND 2 AND n.u > 0	1	1-110
+inner	n.u BETWEEN 1 AND 2 AND n.u > 0	2	00-10
+inner	n.u BETWEEN 1 AND 2 AND n.u > 0	4	0000-
+inner	n.u BETWEEN 1 AND 2 AND n.u > 0	0 2	-0-10
+inner	n.u	1	1-110
+inner	n.u	2	00-10
+inner	n.u	4	0000-
+inner	n.u	0 2	-0-10
+inner	NOT (n.u)	1	1-110
+inner	NOT (n.u)	2	11-10
+inner	NOT (n.u)	4	1111-
+inner	NOT (n.u)	0 2	-1-10
+inner	(n.u OR n.a > 1)	1	0-000
+inner	(n.u OR n.a > 1)	2	00-10
+inner	(n.u OR n.a > 1)	4	0000-
+inner	(n.u OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u OR n.a > 1)	1	1-110
+inner	NOT (n.u OR n.a > 1)	2	11-10
+inner	NOT (n.u OR n.a > 1)	4	1111-
+inner	NOT (n.u OR n.a > 1)	0 2	-1-10
+inner	NOT (n.u AND n.a > 1)	1	0-000
+inner	NOT (n.u AND n.a > 1)	2	00-10
+inner	NOT (n.u AND n.a > 1)	4	0000-
+inner	NOT (n.u AND n.a > 1)	0 2	-0-10
+inner	n.u AND n.u > 0	1	1-110
+inner	n.u AND n.u > 0	2	00-10
+inner	n.u AND n.u > 0	4	0000-
+inner	n.u AND n.u > 0	0 2	-0-10
+inner	n.u IS NULL	1	0-000
+inner	n.u IS NULL	2	00-10
+inner	n.u IS NULL	4	0000-
+inner	n.u IS NULL	0 2	-0-10
+inner	NOT (n.u IS NULL)	1	1-110
+inner	NOT (n.u IS NULL)	2	00-10
+inner	NOT (n.u IS NULL)	4	0000-
+inner	NOT (n.u IS NULL)	0 2	-0-10
+inner	(n.u IS NULL OR n.a > 1)	1	0-000
+inner	(n.u IS NULL OR n.a > 1)	2	00-10
+inner	(n.u IS NULL OR n.a > 1)	4	0000-
+inner	(n.u IS NULL OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u IS NULL OR n.a > 1)	1	1-110
+inner	NOT (n.u IS NULL OR n.a > 1)	2	00-10
+inner	NOT (n.u IS NULL OR n.a > 1)	4	0000-
+inner	NOT (n.u IS NULL OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u IS NULL AND n.a > 1)	1	0-000
+inner	NOT (n.u IS NULL AND n.a > 1)	2	00-10
+inner	NOT (n.u IS NULL AND n.a > 1)	4	0000-
+inner	NOT (n.u IS NULL AND n.a > 1)	0 2	-0-10
+inner	n.u IS NULL AND n.u > 0	1	1-110
+inner	n.u IS NULL AND n.u > 0	2	00-10
+inner	n.u IS NULL AND n.u > 0	4	0000-
+inner	n.u IS NULL AND n.u > 0	0 2	-0-10
+inner	n.u + 1 > 2	1	0-000
+inner	n.u + 1 > 2	2	00-10
+inner	n.u + 1 > 2	4	0000-
+inner	n.u + 1 > 2	0 2	-0-10
+inner	NOT (n.u + 1 > 2)	1	0-000
+inner	NOT (n.u + 1 > 2)	2	00-10
+inner	NOT (n.u + 1 > 2)	4	0000-
+inner	NOT (n.u + 1 > 2)	0 2	-0-10
+inner	(n.u + 1 > 2 OR n.a > 1)	1	0-000
+inner	(n.u + 1 > 2 OR n.a > 1)	2	00-10
+inner	(n.u + 1 > 2 OR n.a > 1)	4	0000-
+inner	(n.u + 1 > 2 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u + 1 > 2 OR n.a > 1)	1	0-000
+inner	NOT (n.u + 1 > 2 OR n.a > 1)	2	00-10
+inner	NOT (n.u + 1 > 2 OR n.a > 1)	4	0000-
+inner	NOT (n.u + 1 > 2 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u + 1 > 2 AND n.a > 1)	1	0-000
+inner	NOT (n.u + 1 > 2 AND n.a > 1)	2	00-10
+inner	NOT (n.u + 1 > 2 AND n.a > 1)	4	0000-
+inner	NOT (n.u + 1 > 2 AND n.a > 1)	0 2	-0-10
+inner	n.u + 1 > 2 AND n.u > 0	1	1-110
+inner	n.u + 1 > 2 AND n.u > 0	2	00-10
+inner	n.u + 1 > 2 AND n.u > 0	4	0000-
+inner	n.u + 1 > 2 AND n.u > 0	0 2	-0-10
+inner	COALESCE(n.u, 0) = 1	1	0-000
+inner	COALESCE(n.u, 0) = 1	2	00-10
+inner	COALESCE(n.u, 0) = 1	4	0000-
+inner	COALESCE(n.u, 0) = 1	0 2	-0-10
+inner	NOT (COALESCE(n.u, 0) = 1)	1	0-000
+inner	NOT (COALESCE(n.u, 0) = 1)	2	00-10
+inner	NOT (COALESCE(n.u, 0) = 1)	4	0000-
+inner	NOT (COALESCE(n.u, 0) = 1)	0 2	-0-10
+inner	(COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+inner	(COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-10
+inner	(COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+inner	(COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+inner	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-10
+inner	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+inner	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	1	0-000
+inner	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	2	00-10
+inner	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	4	0000-
+inner	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	0 2	-0-10
+inner	COALESCE(n.u, 0) = 1 AND n.u > 0	1	1-110
+inner	COALESCE(n.u, 0) = 1 AND n.u > 0	2	00-10
+inner	COALESCE(n.u, 0) = 1 AND n.u > 0	4	0000-
+inner	COALESCE(n.u, 0) = 1 AND n.u > 0	0 2	-0-10
+inner	n.u <=> 1	1	0-000
+inner	n.u <=> 1	2	00-10
+inner	n.u <=> 1	4	0000-
+inner	n.u <=> 1	0 2	-0-10
+inner	NOT (n.u <=> 1)	1	0-000
+inner	NOT (n.u <=> 1)	2	00-10
+inner	NOT (n.u <=> 1)	4	0000-
+inner	NOT (n.u <=> 1)	0 2	-0-10
+inner	(n.u <=> 1 OR n.a > 1)	1	0-000
+inner	(n.u <=> 1 OR n.a > 1)	2	00-10
+inner	(n.u <=> 1 OR n.a > 1)	4	0000-
+inner	(n.u <=> 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u <=> 1 OR n.a > 1)	1	0-000
+inner	NOT (n.u <=> 1 OR n.a > 1)	2	00-10
+inner	NOT (n.u <=> 1 OR n.a > 1)	4	0000-
+inner	NOT (n.u <=> 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.u <=> 1 AND n.a > 1)	1	0-000
+inner	NOT (n.u <=> 1 AND n.a > 1)	2	00-10
+inner	NOT (n.u <=> 1 AND n.a > 1)	4	0000-
+inner	NOT (n.u <=> 1 AND n.a > 1)	0 2	-0-10
+inner	n.u <=> 1 AND n.u > 0	1	1-110
+inner	n.u <=> 1 AND n.u > 0	2	00-10
+inner	n.u <=> 1 AND n.u > 0	4	0000-
+inner	n.u <=> 1 AND n.u > 0	0 2	-0-10
+inner	n.a = z.i	1	0-000
+inner	n.a = z.i	2	00-10
+inner	n.a = z.i	4	1000-
+inner	n.a = z.i	0 2	-0-11
+inner	NOT (n.a = z.i)	1	0-000
+inner	NOT (n.a = z.i)	2	00-10
+inner	NOT (n.a = z.i)	4	0000-
+inner	NOT (n.a = z.i)	0 2	-0-10
+inner	(n.a = z.i OR n.a > 1)	1	0-000
+inner	(n.a = z.i OR n.a > 1)	2	00-10
+inner	(n.a = z.i OR n.a > 1)	4	0000-
+inner	(n.a = z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.a = z.i OR n.a > 1)	1	0-000
+inner	NOT (n.a = z.i OR n.a > 1)	2	00-10
+inner	NOT (n.a = z.i OR n.a > 1)	4	0000-
+inner	NOT (n.a = z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.a = z.i AND n.a > 1)	1	0-000
+inner	NOT (n.a = z.i AND n.a > 1)	2	00-10
+inner	NOT (n.a = z.i AND n.a > 1)	4	0000-
+inner	NOT (n.a = z.i AND n.a > 1)	0 2	-0-10
+inner	n.a = z.i AND n.u > 0	1	1-111
+inner	n.a = z.i AND n.u > 0	2	00-10
+inner	n.a = z.i AND n.u > 0	4	1000-
+inner	n.a = z.i AND n.u > 0	0 2	-0-11
+inner	n.b = 1	1	0-110
+inner	n.b = 1	2	00-10
+inner	n.b = 1	4	0011-
+inner	n.b = 1	0 2	-0-10
+inner	NOT (n.b = 1)	1	0-000
+inner	NOT (n.b = 1)	2	00-10
+inner	NOT (n.b = 1)	4	0000-
+inner	NOT (n.b = 1)	0 2	-0-10
+inner	(n.b = 1 OR n.a > 1)	1	0-000
+inner	(n.b = 1 OR n.a > 1)	2	00-10
+inner	(n.b = 1 OR n.a > 1)	4	0000-
+inner	(n.b = 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.b = 1 OR n.a > 1)	1	0-000
+inner	NOT (n.b = 1 OR n.a > 1)	2	00-10
+inner	NOT (n.b = 1 OR n.a > 1)	4	0000-
+inner	NOT (n.b = 1 OR n.a > 1)	0 2	-0-10
+inner	NOT (n.b = 1 AND n.a > 1)	1	0-000
+inner	NOT (n.b = 1 AND n.a > 1)	2	00-10
+inner	NOT (n.b = 1 AND n.a > 1)	4	0000-
+inner	NOT (n.b = 1 AND n.a > 1)	0 2	-0-10
+inner	n.b = 1 AND n.u > 0	1	1-110
+inner	n.b = 1 AND n.u > 0	2	00-10
+inner	n.b = 1 AND n.u > 0	4	0011-
+inner	n.b = 1 AND n.u > 0	0 2	-0-10
+inner	n.x = z.i	1	0-000
+inner	n.x = z.i	2	00-11
+inner	n.x = z.i	4	0001-
+inner	n.x = z.i	0 2	-0-11
+inner	NOT (n.x = z.i)	1	0-000
+inner	NOT (n.x = z.i)	2	00-10
+inner	NOT (n.x = z.i)	4	0000-
+inner	NOT (n.x = z.i)	0 2	-0-10
+inner	(n.x = z.i OR n.a > 1)	1	0-000
+inner	(n.x = z.i OR n.a > 1)	2	00-10
+inner	(n.x = z.i OR n.a > 1)	4	0000-
+inner	(n.x = z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.x = z.i OR n.a > 1)	1	0-000
+inner	NOT (n.x = z.i OR n.a > 1)	2	00-10
+inner	NOT (n.x = z.i OR n.a > 1)	4	0000-
+inner	NOT (n.x = z.i OR n.a > 1)	0 2	-0-10
+inner	NOT (n.x = z.i AND n.a > 1)	1	0-000
+inner	NOT (n.x = z.i AND n.a > 1)	2	00-10
+inner	NOT (n.x = z.i AND n.a > 1)	4	0000-
+inner	NOT (n.x = z.i AND n.a > 1)	0 2	-0-10
+inner	n.x = z.i AND n.u > 0	1	1-111
+inner	n.x = z.i AND n.u > 0	2	00-11
+inner	n.x = z.i AND n.u > 0	4	0001-
+inner	n.x = z.i AND n.u > 0	0 2	-0-11
+left	n.u = 1	1	1-110
+left	n.u = 1	2	11-10
+left	n.u = 1	4	1111-
+left	n.u = 1	0 2	-1-10
+left	NOT (n.u = 1)	1	1-110
+left	NOT (n.u = 1)	2	00-00
+left	NOT (n.u = 1)	4	0000-
+left	NOT (n.u = 1)	0 2	-0-00
+left	(n.u = 1 OR n.a > 1)	1	0-000
+left	(n.u = 1 OR n.a > 1)	2	00-00
+left	(n.u = 1 OR n.a > 1)	4	0000-
+left	(n.u = 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u = 1 OR n.a > 1)	1	1-110
+left	NOT (n.u = 1 OR n.a > 1)	2	00-00
+left	NOT (n.u = 1 OR n.a > 1)	4	0000-
+left	NOT (n.u = 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u = 1 AND n.a > 1)	1	0-000
+left	NOT (n.u = 1 AND n.a > 1)	2	00-00
+left	NOT (n.u = 1 AND n.a > 1)	4	0000-
+left	NOT (n.u = 1 AND n.a > 1)	0 2	-0-00
+left	n.u = 1 AND n.u > 0	1	1-110
+left	n.u = 1 AND n.u > 0	2	11-10
+left	n.u = 1 AND n.u > 0	4	1111-
+left	n.u = 1 AND n.u > 0	0 2	-1-10
+left	n.u > 1	1	1-110
+left	n.u > 1	2	00-00
+left	n.u > 1	4	0000-
+left	n.u > 1	0 2	-0-00
+left	NOT (n.u > 1)	1	1-110
+left	NOT (n.u > 1)	2	00-00
+left	NOT (n.u > 1)	4	0000-
+left	NOT (n.u > 1)	0 2	-0-00
+left	(n.u > 1 OR n.a > 1)	1	0-000
+left	(n.u > 1 OR n.a > 1)	2	00-00
+left	(n.u > 1 OR n.a > 1)	4	0000-
+left	(n.u > 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u > 1 OR n.a > 1)	1	1-110
+left	NOT (n.u > 1 OR n.a > 1)	2	00-00
+left	NOT (n.u > 1 OR n.a > 1)	4	0000-
+left	NOT (n.u > 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u > 1 AND n.a > 1)	1	0-000
+left	NOT (n.u > 1 AND n.a > 1)	2	00-00
+left	NOT (n.u > 1 AND n.a > 1)	4	0000-
+left	NOT (n.u > 1 AND n.a > 1)	0 2	-0-00
+left	n.u > 1 AND n.u > 0	1	1-110
+left	n.u > 1 AND n.u > 0	2	00-00
+left	n.u > 1 AND n.u > 0	4	0000-
+left	n.u > 1 AND n.u > 0	0 2	-0-00
+left	n.u <> 1	1	1-110
+left	n.u <> 1	2	00-00
+left	n.u <> 1	4	0000-
+left	n.u <> 1	0 2	-0-00
+left	NOT (n.u <> 1)	1	1-110
+left	NOT (n.u <> 1)	2	11-10
+left	NOT (n.u <> 1)	4	1111-
+left	NOT (n.u <> 1)	0 2	-1-10
+left	(n.u <> 1 OR n.a > 1)	1	0-000
+left	(n.u <> 1 OR n.a > 1)	2	00-00
+left	(n.u <> 1 OR n.a > 1)	4	0000-
+left	(n.u <> 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u <> 1 OR n.a > 1)	1	1-110
+left	NOT (n.u <> 1 OR n.a > 1)	2	11-10
+left	NOT (n.u <> 1 OR n.a > 1)	4	1111-
+left	NOT (n.u <> 1 OR n.a > 1)	0 2	-1-10
+left	NOT (n.u <> 1 AND n.a > 1)	1	0-000
+left	NOT (n.u <> 1 AND n.a > 1)	2	00-00
+left	NOT (n.u <> 1 AND n.a > 1)	4	0000-
+left	NOT (n.u <> 1 AND n.a > 1)	0 2	-0-00
+left	n.u <> 1 AND n.u > 0	1	1-110
+left	n.u <> 1 AND n.u > 0	2	00-00
+left	n.u <> 1 AND n.u > 0	4	0000-
+left	n.u <> 1 AND n.u > 0	0 2	-0-00
+left	n.u = n.a	1	1-110
+left	n.u = n.a	2	00-00
+left	n.u = n.a	4	0000-
+left	n.u = n.a	0 2	-1-10
+left	NOT (n.u = n.a)	1	1-110
+left	NOT (n.u = n.a)	2	00-00
+left	NOT (n.u = n.a)	4	0000-
+left	NOT (n.u = n.a)	0 2	-0-00
+left	(n.u = n.a OR n.a > 1)	1	0-000
+left	(n.u = n.a OR n.a > 1)	2	00-00
+left	(n.u = n.a OR n.a > 1)	4	0000-
+left	(n.u = n.a OR n.a > 1)	0 2	-0-00
+left	NOT (n.u = n.a OR n.a > 1)	1	1-110
+left	NOT (n.u = n.a OR n.a > 1)	2	00-00
+left	NOT (n.u = n.a OR n.a > 1)	4	0000-
+left	NOT (n.u = n.a OR n.a > 1)	0 2	-0-00
+left	NOT (n.u = n.a AND n.a > 1)	1	0-000
+left	NOT (n.u = n.a AND n.a > 1)	2	00-00
+left	NOT (n.u = n.a AND n.a > 1)	4	0000-
+left	NOT (n.u = n.a AND n.a > 1)	0 2	-0-00
+left	n.u = n.a AND n.u > 0	1	1-110
+left	n.u = n.a AND n.u > 0	2	00-00
+left	n.u = n.a AND n.u > 0	4	0000-
+left	n.u = n.a AND n.u > 0	0 2	-1-10
+left	n.u = z.i	1	1-110
+left	n.u = z.i	2	00-00
+left	n.u = z.i	4	1111-
+left	n.u = z.i	0 2	-0-00
+left	NOT (n.u = z.i)	1	1-110
+left	NOT (n.u = z.i)	2	00-00
+left	NOT (n.u = z.i)	4	0000-
+left	NOT (n.u = z.i)	0 2	-0-00
+left	(n.u = z.i OR n.a > 1)	1	0-000
+left	(n.u = z.i OR n.a > 1)	2	00-00
+left	(n.u = z.i OR n.a > 1)	4	0000-
+left	(n.u = z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.u = z.i OR n.a > 1)	1	1-110
+left	NOT (n.u = z.i OR n.a > 1)	2	00-00
+left	NOT (n.u = z.i OR n.a > 1)	4	0000-
+left	NOT (n.u = z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.u = z.i AND n.a > 1)	1	0-000
+left	NOT (n.u = z.i AND n.a > 1)	2	00-00
+left	NOT (n.u = z.i AND n.a > 1)	4	0000-
+left	NOT (n.u = z.i AND n.a > 1)	0 2	-0-00
+left	n.u = z.i AND n.u > 0	1	1-110
+left	n.u = z.i AND n.u > 0	2	00-00
+left	n.u = z.i AND n.u > 0	4	1111-
+left	n.u = z.i AND n.u > 0	0 2	-0-00
+left	n.u > z.i	1	1-110
+left	n.u > z.i	2	00-00
+left	n.u > z.i	4	0000-
+left	n.u > z.i	0 2	-0-00
+left	NOT (n.u > z.i)	1	1-110
+left	NOT (n.u > z.i)	2	00-00
+left	NOT (n.u > z.i)	4	0000-
+left	NOT (n.u > z.i)	0 2	-0-00
+left	(n.u > z.i OR n.a > 1)	1	0-000
+left	(n.u > z.i OR n.a > 1)	2	00-00
+left	(n.u > z.i OR n.a > 1)	4	0000-
+left	(n.u > z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.u > z.i OR n.a > 1)	1	1-110
+left	NOT (n.u > z.i OR n.a > 1)	2	00-00
+left	NOT (n.u > z.i OR n.a > 1)	4	0000-
+left	NOT (n.u > z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.u > z.i AND n.a > 1)	1	0-000
+left	NOT (n.u > z.i AND n.a > 1)	2	00-00
+left	NOT (n.u > z.i AND n.a > 1)	4	0000-
+left	NOT (n.u > z.i AND n.a > 1)	0 2	-0-00
+left	n.u > z.i AND n.u > 0	1	1-110
+left	n.u > z.i AND n.u > 0	2	00-00
+left	n.u > z.i AND n.u > 0	4	0000-
+left	n.u > z.i AND n.u > 0	0 2	-0-00
+left	n.u LIKE '1%'	1	1-110
+left	n.u LIKE '1%'	2	00-00
+left	n.u LIKE '1%'	4	0000-
+left	n.u LIKE '1%'	0 2	-0-00
+left	NOT (n.u LIKE '1%')	1	1-110
+left	NOT (n.u LIKE '1%')	2	00-00
+left	NOT (n.u LIKE '1%')	4	0000-
+left	NOT (n.u LIKE '1%')	0 2	-0-00
+left	(n.u LIKE '1%' OR n.a > 1)	1	0-000
+left	(n.u LIKE '1%' OR n.a > 1)	2	00-00
+left	(n.u LIKE '1%' OR n.a > 1)	4	0000-
+left	(n.u LIKE '1%' OR n.a > 1)	0 2	-0-00
+left	NOT (n.u LIKE '1%' OR n.a > 1)	1	1-110
+left	NOT (n.u LIKE '1%' OR n.a > 1)	2	00-00
+left	NOT (n.u LIKE '1%' OR n.a > 1)	4	0000-
+left	NOT (n.u LIKE '1%' OR n.a > 1)	0 2	-0-00
+left	NOT (n.u LIKE '1%' AND n.a > 1)	1	0-000
+left	NOT (n.u LIKE '1%' AND n.a > 1)	2	00-00
+left	NOT (n.u LIKE '1%' AND n.a > 1)	4	0000-
+left	NOT (n.u LIKE '1%' AND n.a > 1)	0 2	-0-00
+left	n.u LIKE '1%' AND n.u > 0	1	1-110
+left	n.u LIKE '1%' AND n.u > 0	2	00-00
+left	n.u LIKE '1%' AND n.u > 0	4	0000-
+left	n.u LIKE '1%' AND n.u > 0	0 2	-0-00
+left	n.u IN (1, 2)	1	1-110
+left	n.u IN (1, 2)	2	00-00
+left	n.u IN (1, 2)	4	0000-
+left	n.u IN (1, 2)	0 2	-0-00
+left	NOT (n.u IN (1, 2))	1	1-110
+left	NOT (n.u IN (1, 2))	2	00-00
+left	NOT (n.u IN (1, 2))	4	0000-
+left	NOT (n.u IN (1, 2))	0 2	-0-00
+left	(n.u IN (1, 2) OR n.a > 1)	1	0-000
+left	(n.u IN (1, 2) OR n.a > 1)	2	00-00
+left	(n.u IN (1, 2) OR n.a > 1)	4	0000-
+left	(n.u IN (1, 2) OR n.a > 1)	0 2	-0-00
+left	NOT (n.u IN (1, 2) OR n.a > 1)	1	1-110
+left	NOT (n.u IN (1, 2) OR n.a > 1)	2	00-00
+left	NOT (n.u IN (1, 2) OR n.a > 1)	4	0000-
+left	NOT (n.u IN (1, 2) OR n.a > 1)	0 2	-0-00
+left	NOT (n.u IN (1, 2) AND n.a > 1)	1	0-000
+left	NOT (n.u IN (1, 2) AND n.a > 1)	2	00-00
+left	NOT (n.u IN (1, 2) AND n.a > 1)	4	0000-
+left	NOT (n.u IN (1, 2) AND n.a > 1)	0 2	-0-00
+left	n.u IN (1, 2) AND n.u > 0	1	1-110
+left	n.u IN (1, 2) AND n.u > 0	2	00-00
+left	n.u IN (1, 2) AND n.u > 0	4	0000-
+left	n.u IN (1, 2) AND n.u > 0	0 2	-0-00
+left	n.u BETWEEN 1 AND 2	1	1-110
+left	n.u BETWEEN 1 AND 2	2	00-00
+left	n.u BETWEEN 1 AND 2	4	0000-
+left	n.u BETWEEN 1 AND 2	0 2	-0-00
+left	NOT (n.u BETWEEN 1 AND 2)	1	1-110
+left	NOT (n.u BETWEEN 1 AND 2)	2	00-00
+left	NOT (n.u BETWEEN 1 AND 2)	4	0000-
+left	NOT (n.u BETWEEN 1 AND 2)	0 2	-0-00
+left	(n.u BETWEEN 1 AND 2 OR n.a > 1)	1	0-000
+left	(n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-00
+left	(n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+left	(n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	1	1-110
+left	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-00
+left	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+left	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	1	0-000
+left	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	2	00-00
+left	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	4	0000-
+left	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	0 2	-0-00
+left	n.u BETWEEN 1 AND 2 AND n.u > 0	1	1-110
+left	n.u BETWEEN 1 AND 2 AND n.u > 0	2	00-00
+left	n.u BETWEEN 1 AND 2 AND n.u > 0	4	0000-
+left	n.u BETWEEN 1 AND 2 AND n.u > 0	0 2	-0-00
+left	n.u	1	1-110
+left	n.u	2	00-00
+left	n.u	4	0000-
+left	n.u	0 2	-0-00
+left	NOT (n.u)	1	1-110
+left	NOT (n.u)	2	11-10
+left	NOT (n.u)	4	1111-
+left	NOT (n.u)	0 2	-1-10
+left	(n.u OR n.a > 1)	1	0-000
+left	(n.u OR n.a > 1)	2	00-00
+left	(n.u OR n.a > 1)	4	0000-
+left	(n.u OR n.a > 1)	0 2	-0-00
+left	NOT (n.u OR n.a > 1)	1	1-110
+left	NOT (n.u OR n.a > 1)	2	11-10
+left	NOT (n.u OR n.a > 1)	4	1111-
+left	NOT (n.u OR n.a > 1)	0 2	-1-10
+left	NOT (n.u AND n.a > 1)	1	0-000
+left	NOT (n.u AND n.a > 1)	2	00-00
+left	NOT (n.u AND n.a > 1)	4	0000-
+left	NOT (n.u AND n.a > 1)	0 2	-0-00
+left	n.u AND n.u > 0	1	1-110
+left	n.u AND n.u > 0	2	00-00
+left	n.u AND n.u > 0	4	0000-
+left	n.u AND n.u > 0	0 2	-0-00
+left	n.u IS NULL	1	0-000
+left	n.u IS NULL	2	00-00
+left	n.u IS NULL	4	0000-
+left	n.u IS NULL	0 2	-0-00
+left	NOT (n.u IS NULL)	1	1-110
+left	NOT (n.u IS NULL)	2	00-00
+left	NOT (n.u IS NULL)	4	0000-
+left	NOT (n.u IS NULL)	0 2	-0-00
+left	(n.u IS NULL OR n.a > 1)	1	0-000
+left	(n.u IS NULL OR n.a > 1)	2	00-00
+left	(n.u IS NULL OR n.a > 1)	4	0000-
+left	(n.u IS NULL OR n.a > 1)	0 2	-0-00
+left	NOT (n.u IS NULL OR n.a > 1)	1	1-110
+left	NOT (n.u IS NULL OR n.a > 1)	2	00-00
+left	NOT (n.u IS NULL OR n.a > 1)	4	0000-
+left	NOT (n.u IS NULL OR n.a > 1)	0 2	-0-00
+left	NOT (n.u IS NULL AND n.a > 1)	1	0-000
+left	NOT (n.u IS NULL AND n.a > 1)	2	00-00
+left	NOT (n.u IS NULL AND n.a > 1)	4	0000-
+left	NOT (n.u IS NULL AND n.a > 1)	0 2	-0-00
+left	n.u IS NULL AND n.u > 0	1	1-110
+left	n.u IS NULL AND n.u > 0	2	00-00
+left	n.u IS NULL AND n.u > 0	4	0000-
+left	n.u IS NULL AND n.u > 0	0 2	-0-00
+left	n.u + 1 > 2	1	0-000
+left	n.u + 1 > 2	2	00-00
+left	n.u + 1 > 2	4	0000-
+left	n.u + 1 > 2	0 2	-0-00
+left	NOT (n.u + 1 > 2)	1	0-000
+left	NOT (n.u + 1 > 2)	2	00-00
+left	NOT (n.u + 1 > 2)	4	0000-
+left	NOT (n.u + 1 > 2)	0 2	-0-00
+left	(n.u + 1 > 2 OR n.a > 1)	1	0-000
+left	(n.u + 1 > 2 OR n.a > 1)	2	00-00
+left	(n.u + 1 > 2 OR n.a > 1)	4	0000-
+left	(n.u + 1 > 2 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u + 1 > 2 OR n.a > 1)	1	0-000
+left	NOT (n.u + 1 > 2 OR n.a > 1)	2	00-00
+left	NOT (n.u + 1 > 2 OR n.a > 1)	4	0000-
+left	NOT (n.u + 1 > 2 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u + 1 > 2 AND n.a > 1)	1	0-000
+left	NOT (n.u + 1 > 2 AND n.a > 1)	2	00-00
+left	NOT (n.u + 1 > 2 AND n.a > 1)	4	0000-
+left	NOT (n.u + 1 > 2 AND n.a > 1)	0 2	-0-00
+left	n.u + 1 > 2 AND n.u > 0	1	1-110
+left	n.u + 1 > 2 AND n.u > 0	2	00-00
+left	n.u + 1 > 2 AND n.u > 0	4	0000-
+left	n.u + 1 > 2 AND n.u > 0	0 2	-0-00
+left	COALESCE(n.u, 0) = 1	1	0-000
+left	COALESCE(n.u, 0) = 1	2	00-00
+left	COALESCE(n.u, 0) = 1	4	0000-
+left	COALESCE(n.u, 0) = 1	0 2	-0-00
+left	NOT (COALESCE(n.u, 0) = 1)	1	0-000
+left	NOT (COALESCE(n.u, 0) = 1)	2	00-00
+left	NOT (COALESCE(n.u, 0) = 1)	4	0000-
+left	NOT (COALESCE(n.u, 0) = 1)	0 2	-0-00
+left	(COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+left	(COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-00
+left	(COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+left	(COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-00
+left	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+left	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-00
+left	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+left	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-00
+left	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	1	0-000
+left	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	2	00-00
+left	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	4	0000-
+left	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	0 2	-0-00
+left	COALESCE(n.u, 0) = 1 AND n.u > 0	1	1-110
+left	COALESCE(n.u, 0) = 1 AND n.u > 0	2	00-00
+left	COALESCE(n.u, 0) = 1 AND n.u > 0	4	0000-
+left	COALESCE(n.u, 0) = 1 AND n.u > 0	0 2	-0-00
+left	n.u <=> 1	1	0-000
+left	n.u <=> 1	2	00-00
+left	n.u <=> 1	4	0000-
+left	n.u <=> 1	0 2	-0-00
+left	NOT (n.u <=> 1)	1	0-000
+left	NOT (n.u <=> 1)	2	00-00
+left	NOT (n.u <=> 1)	4	0000-
+left	NOT (n.u <=> 1)	0 2	-0-00
+left	(n.u <=> 1 OR n.a > 1)	1	0-000
+left	(n.u <=> 1 OR n.a > 1)	2	00-00
+left	(n.u <=> 1 OR n.a > 1)	4	0000-
+left	(n.u <=> 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u <=> 1 OR n.a > 1)	1	0-000
+left	NOT (n.u <=> 1 OR n.a > 1)	2	00-00
+left	NOT (n.u <=> 1 OR n.a > 1)	4	0000-
+left	NOT (n.u <=> 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.u <=> 1 AND n.a > 1)	1	0-000
+left	NOT (n.u <=> 1 AND n.a > 1)	2	00-00
+left	NOT (n.u <=> 1 AND n.a > 1)	4	0000-
+left	NOT (n.u <=> 1 AND n.a > 1)	0 2	-0-00
+left	n.u <=> 1 AND n.u > 0	1	1-110
+left	n.u <=> 1 AND n.u > 0	2	00-00
+left	n.u <=> 1 AND n.u > 0	4	0000-
+left	n.u <=> 1 AND n.u > 0	0 2	-0-00
+left	n.a = z.i	1	0-000
+left	n.a = z.i	2	00-00
+left	n.a = z.i	4	1000-
+left	n.a = z.i	0 2	-0-00
+left	NOT (n.a = z.i)	1	0-000
+left	NOT (n.a = z.i)	2	00-00
+left	NOT (n.a = z.i)	4	0000-
+left	NOT (n.a = z.i)	0 2	-0-00
+left	(n.a = z.i OR n.a > 1)	1	0-000
+left	(n.a = z.i OR n.a > 1)	2	00-00
+left	(n.a = z.i OR n.a > 1)	4	0000-
+left	(n.a = z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.a = z.i OR n.a > 1)	1	0-000
+left	NOT (n.a = z.i OR n.a > 1)	2	00-00
+left	NOT (n.a = z.i OR n.a > 1)	4	0000-
+left	NOT (n.a = z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.a = z.i AND n.a > 1)	1	0-000
+left	NOT (n.a = z.i AND n.a > 1)	2	00-00
+left	NOT (n.a = z.i AND n.a > 1)	4	0000-
+left	NOT (n.a = z.i AND n.a > 1)	0 2	-0-00
+left	n.a = z.i AND n.u > 0	1	1-110
+left	n.a = z.i AND n.u > 0	2	00-00
+left	n.a = z.i AND n.u > 0	4	1000-
+left	n.a = z.i AND n.u > 0	0 2	-0-00
+left	n.b = 1	1	0-100
+left	n.b = 1	2	00-00
+left	n.b = 1	4	0010-
+left	n.b = 1	0 2	-0-00
+left	NOT (n.b = 1)	1	0-000
+left	NOT (n.b = 1)	2	00-00
+left	NOT (n.b = 1)	4	0000-
+left	NOT (n.b = 1)	0 2	-0-00
+left	(n.b = 1 OR n.a > 1)	1	0-000
+left	(n.b = 1 OR n.a > 1)	2	00-00
+left	(n.b = 1 OR n.a > 1)	4	0000-
+left	(n.b = 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.b = 1 OR n.a > 1)	1	0-000
+left	NOT (n.b = 1 OR n.a > 1)	2	00-00
+left	NOT (n.b = 1 OR n.a > 1)	4	0000-
+left	NOT (n.b = 1 OR n.a > 1)	0 2	-0-00
+left	NOT (n.b = 1 AND n.a > 1)	1	0-000
+left	NOT (n.b = 1 AND n.a > 1)	2	00-00
+left	NOT (n.b = 1 AND n.a > 1)	4	0000-
+left	NOT (n.b = 1 AND n.a > 1)	0 2	-0-00
+left	n.b = 1 AND n.u > 0	1	1-110
+left	n.b = 1 AND n.u > 0	2	00-00
+left	n.b = 1 AND n.u > 0	4	0010-
+left	n.b = 1 AND n.u > 0	0 2	-0-00
+left	n.x = z.i	1	0-000
+left	n.x = z.i	2	00-00
+left	n.x = z.i	4	0001-
+left	n.x = z.i	0 2	-0-00
+left	NOT (n.x = z.i)	1	0-000
+left	NOT (n.x = z.i)	2	00-00
+left	NOT (n.x = z.i)	4	0000-
+left	NOT (n.x = z.i)	0 2	-0-00
+left	(n.x = z.i OR n.a > 1)	1	0-000
+left	(n.x = z.i OR n.a > 1)	2	00-00
+left	(n.x = z.i OR n.a > 1)	4	0000-
+left	(n.x = z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.x = z.i OR n.a > 1)	1	0-000
+left	NOT (n.x = z.i OR n.a > 1)	2	00-00
+left	NOT (n.x = z.i OR n.a > 1)	4	0000-
+left	NOT (n.x = z.i OR n.a > 1)	0 2	-0-00
+left	NOT (n.x = z.i AND n.a > 1)	1	0-000
+left	NOT (n.x = z.i AND n.a > 1)	2	00-00
+left	NOT (n.x = z.i AND n.a > 1)	4	0000-
+left	NOT (n.x = z.i AND n.a > 1)	0 2	-0-00
+left	n.x = z.i AND n.u > 0	1	1-110
+left	n.x = z.i AND n.u > 0	2	00-00
+left	n.x = z.i AND n.u > 0	4	0001-
+left	n.x = z.i AND n.u > 0	0 2	-0-00
+preserved	n.u = 1	1	0-000
+preserved	n.u = 1	2	00-10
+preserved	n.u = 1	4	0000-
+preserved	n.u = 1	0 2	-0-10
+preserved	NOT (n.u = 1)	1	0-000
+preserved	NOT (n.u = 1)	2	00-10
+preserved	NOT (n.u = 1)	4	0000-
+preserved	NOT (n.u = 1)	0 2	-0-10
+preserved	(n.u = 1 OR n.a > 1)	1	0-000
+preserved	(n.u = 1 OR n.a > 1)	2	00-10
+preserved	(n.u = 1 OR n.a > 1)	4	0000-
+preserved	(n.u = 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u = 1 OR n.a > 1)	1	0-000
+preserved	NOT (n.u = 1 OR n.a > 1)	2	00-10
+preserved	NOT (n.u = 1 OR n.a > 1)	4	0000-
+preserved	NOT (n.u = 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u = 1 AND n.a > 1)	1	0-000
+preserved	NOT (n.u = 1 AND n.a > 1)	2	00-10
+preserved	NOT (n.u = 1 AND n.a > 1)	4	0000-
+preserved	NOT (n.u = 1 AND n.a > 1)	0 2	-0-10
+preserved	n.u = 1 AND n.u > 0	1	0-000
+preserved	n.u = 1 AND n.u > 0	2	00-10
+preserved	n.u = 1 AND n.u > 0	4	0000-
+preserved	n.u = 1 AND n.u > 0	0 2	-0-10
+preserved	n.u > 1	1	0-000
+preserved	n.u > 1	2	00-10
+preserved	n.u > 1	4	0000-
+preserved	n.u > 1	0 2	-0-10
+preserved	NOT (n.u > 1)	1	0-000
+preserved	NOT (n.u > 1)	2	00-10
+preserved	NOT (n.u > 1)	4	0000-
+preserved	NOT (n.u > 1)	0 2	-0-10
+preserved	(n.u > 1 OR n.a > 1)	1	0-000
+preserved	(n.u > 1 OR n.a > 1)	2	00-10
+preserved	(n.u > 1 OR n.a > 1)	4	0000-
+preserved	(n.u > 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u > 1 OR n.a > 1)	1	0-000
+preserved	NOT (n.u > 1 OR n.a > 1)	2	00-10
+preserved	NOT (n.u > 1 OR n.a > 1)	4	0000-
+preserved	NOT (n.u > 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u > 1 AND n.a > 1)	1	0-000
+preserved	NOT (n.u > 1 AND n.a > 1)	2	00-10
+preserved	NOT (n.u > 1 AND n.a > 1)	4	0000-
+preserved	NOT (n.u > 1 AND n.a > 1)	0 2	-0-10
+preserved	n.u > 1 AND n.u > 0	1	0-000
+preserved	n.u > 1 AND n.u > 0	2	00-10
+preserved	n.u > 1 AND n.u > 0	4	0000-
+preserved	n.u > 1 AND n.u > 0	0 2	-0-10
+preserved	n.u <> 1	1	0-000
+preserved	n.u <> 1	2	00-10
+preserved	n.u <> 1	4	0000-
+preserved	n.u <> 1	0 2	-0-10
+preserved	NOT (n.u <> 1)	1	0-000
+preserved	NOT (n.u <> 1)	2	00-10
+preserved	NOT (n.u <> 1)	4	0000-
+preserved	NOT (n.u <> 1)	0 2	-0-10
+preserved	(n.u <> 1 OR n.a > 1)	1	0-000
+preserved	(n.u <> 1 OR n.a > 1)	2	00-10
+preserved	(n.u <> 1 OR n.a > 1)	4	0000-
+preserved	(n.u <> 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u <> 1 OR n.a > 1)	1	0-000
+preserved	NOT (n.u <> 1 OR n.a > 1)	2	00-10
+preserved	NOT (n.u <> 1 OR n.a > 1)	4	0000-
+preserved	NOT (n.u <> 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u <> 1 AND n.a > 1)	1	0-000
+preserved	NOT (n.u <> 1 AND n.a > 1)	2	00-10
+preserved	NOT (n.u <> 1 AND n.a > 1)	4	0000-
+preserved	NOT (n.u <> 1 AND n.a > 1)	0 2	-0-10
+preserved	n.u <> 1 AND n.u > 0	1	0-000
+preserved	n.u <> 1 AND n.u > 0	2	00-10
+preserved	n.u <> 1 AND n.u > 0	4	0000-
+preserved	n.u <> 1 AND n.u > 0	0 2	-0-10
+preserved	n.u = n.a	1	0-000
+preserved	n.u = n.a	2	00-10
+preserved	n.u = n.a	4	0000-
+preserved	n.u = n.a	0 2	-0-10
+preserved	NOT (n.u = n.a)	1	0-000
+preserved	NOT (n.u = n.a)	2	00-10
+preserved	NOT (n.u = n.a)	4	0000-
+preserved	NOT (n.u = n.a)	0 2	-0-10
+preserved	(n.u = n.a OR n.a > 1)	1	0-000
+preserved	(n.u = n.a OR n.a > 1)	2	00-10
+preserved	(n.u = n.a OR n.a > 1)	4	0000-
+preserved	(n.u = n.a OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u = n.a OR n.a > 1)	1	0-000
+preserved	NOT (n.u = n.a OR n.a > 1)	2	00-10
+preserved	NOT (n.u = n.a OR n.a > 1)	4	0000-
+preserved	NOT (n.u = n.a OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u = n.a AND n.a > 1)	1	0-000
+preserved	NOT (n.u = n.a AND n.a > 1)	2	00-10
+preserved	NOT (n.u = n.a AND n.a > 1)	4	0000-
+preserved	NOT (n.u = n.a AND n.a > 1)	0 2	-0-10
+preserved	n.u = n.a AND n.u > 0	1	0-000
+preserved	n.u = n.a AND n.u > 0	2	00-10
+preserved	n.u = n.a AND n.u > 0	4	0000-
+preserved	n.u = n.a AND n.u > 0	0 2	-0-10
+preserved	n.u = z.i	1	0-001
+preserved	n.u = z.i	2	00-10
+preserved	n.u = z.i	4	0000-
+preserved	n.u = z.i	0 2	-0-10
+preserved	NOT (n.u = z.i)	1	0-000
+preserved	NOT (n.u = z.i)	2	00-10
+preserved	NOT (n.u = z.i)	4	0000-
+preserved	NOT (n.u = z.i)	0 2	-0-10
+preserved	(n.u = z.i OR n.a > 1)	1	0-000
+preserved	(n.u = z.i OR n.a > 1)	2	00-10
+preserved	(n.u = z.i OR n.a > 1)	4	0000-
+preserved	(n.u = z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u = z.i OR n.a > 1)	1	0-000
+preserved	NOT (n.u = z.i OR n.a > 1)	2	00-10
+preserved	NOT (n.u = z.i OR n.a > 1)	4	0000-
+preserved	NOT (n.u = z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u = z.i AND n.a > 1)	1	0-000
+preserved	NOT (n.u = z.i AND n.a > 1)	2	00-10
+preserved	NOT (n.u = z.i AND n.a > 1)	4	0000-
+preserved	NOT (n.u = z.i AND n.a > 1)	0 2	-0-10
+preserved	n.u = z.i AND n.u > 0	1	0-001
+preserved	n.u = z.i AND n.u > 0	2	00-10
+preserved	n.u = z.i AND n.u > 0	4	0000-
+preserved	n.u = z.i AND n.u > 0	0 2	-0-10
+preserved	n.u > z.i	1	0-000
+preserved	n.u > z.i	2	00-10
+preserved	n.u > z.i	4	0000-
+preserved	n.u > z.i	0 2	-0-10
+preserved	NOT (n.u > z.i)	1	0-000
+preserved	NOT (n.u > z.i)	2	00-10
+preserved	NOT (n.u > z.i)	4	0000-
+preserved	NOT (n.u > z.i)	0 2	-0-10
+preserved	(n.u > z.i OR n.a > 1)	1	0-000
+preserved	(n.u > z.i OR n.a > 1)	2	00-10
+preserved	(n.u > z.i OR n.a > 1)	4	0000-
+preserved	(n.u > z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u > z.i OR n.a > 1)	1	0-000
+preserved	NOT (n.u > z.i OR n.a > 1)	2	00-10
+preserved	NOT (n.u > z.i OR n.a > 1)	4	0000-
+preserved	NOT (n.u > z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u > z.i AND n.a > 1)	1	0-000
+preserved	NOT (n.u > z.i AND n.a > 1)	2	00-10
+preserved	NOT (n.u > z.i AND n.a > 1)	4	0000-
+preserved	NOT (n.u > z.i AND n.a > 1)	0 2	-0-10
+preserved	n.u > z.i AND n.u > 0	1	0-000
+preserved	n.u > z.i AND n.u > 0	2	00-10
+preserved	n.u > z.i AND n.u > 0	4	0000-
+preserved	n.u > z.i AND n.u > 0	0 2	-0-10
+preserved	n.u LIKE '1%'	1	0-000
+preserved	n.u LIKE '1%'	2	00-10
+preserved	n.u LIKE '1%'	4	0000-
+preserved	n.u LIKE '1%'	0 2	-0-10
+preserved	NOT (n.u LIKE '1%')	1	0-000
+preserved	NOT (n.u LIKE '1%')	2	00-10
+preserved	NOT (n.u LIKE '1%')	4	0000-
+preserved	NOT (n.u LIKE '1%')	0 2	-0-10
+preserved	(n.u LIKE '1%' OR n.a > 1)	1	0-000
+preserved	(n.u LIKE '1%' OR n.a > 1)	2	00-10
+preserved	(n.u LIKE '1%' OR n.a > 1)	4	0000-
+preserved	(n.u LIKE '1%' OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u LIKE '1%' OR n.a > 1)	1	0-000
+preserved	NOT (n.u LIKE '1%' OR n.a > 1)	2	00-10
+preserved	NOT (n.u LIKE '1%' OR n.a > 1)	4	0000-
+preserved	NOT (n.u LIKE '1%' OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u LIKE '1%' AND n.a > 1)	1	0-000
+preserved	NOT (n.u LIKE '1%' AND n.a > 1)	2	00-10
+preserved	NOT (n.u LIKE '1%' AND n.a > 1)	4	0000-
+preserved	NOT (n.u LIKE '1%' AND n.a > 1)	0 2	-0-10
+preserved	n.u LIKE '1%' AND n.u > 0	1	0-000
+preserved	n.u LIKE '1%' AND n.u > 0	2	00-10
+preserved	n.u LIKE '1%' AND n.u > 0	4	0000-
+preserved	n.u LIKE '1%' AND n.u > 0	0 2	-0-10
+preserved	n.u IN (1, 2)	1	0-000
+preserved	n.u IN (1, 2)	2	00-10
+preserved	n.u IN (1, 2)	4	0000-
+preserved	n.u IN (1, 2)	0 2	-0-10
+preserved	NOT (n.u IN (1, 2))	1	0-000
+preserved	NOT (n.u IN (1, 2))	2	00-10
+preserved	NOT (n.u IN (1, 2))	4	0000-
+preserved	NOT (n.u IN (1, 2))	0 2	-0-10
+preserved	(n.u IN (1, 2) OR n.a > 1)	1	0-000
+preserved	(n.u IN (1, 2) OR n.a > 1)	2	00-10
+preserved	(n.u IN (1, 2) OR n.a > 1)	4	0000-
+preserved	(n.u IN (1, 2) OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u IN (1, 2) OR n.a > 1)	1	0-000
+preserved	NOT (n.u IN (1, 2) OR n.a > 1)	2	00-10
+preserved	NOT (n.u IN (1, 2) OR n.a > 1)	4	0000-
+preserved	NOT (n.u IN (1, 2) OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u IN (1, 2) AND n.a > 1)	1	0-000
+preserved	NOT (n.u IN (1, 2) AND n.a > 1)	2	00-10
+preserved	NOT (n.u IN (1, 2) AND n.a > 1)	4	0000-
+preserved	NOT (n.u IN (1, 2) AND n.a > 1)	0 2	-0-10
+preserved	n.u IN (1, 2) AND n.u > 0	1	0-000
+preserved	n.u IN (1, 2) AND n.u > 0	2	00-10
+preserved	n.u IN (1, 2) AND n.u > 0	4	0000-
+preserved	n.u IN (1, 2) AND n.u > 0	0 2	-0-10
+preserved	n.u BETWEEN 1 AND 2	1	0-000
+preserved	n.u BETWEEN 1 AND 2	2	00-10
+preserved	n.u BETWEEN 1 AND 2	4	0000-
+preserved	n.u BETWEEN 1 AND 2	0 2	-0-10
+preserved	NOT (n.u BETWEEN 1 AND 2)	1	0-000
+preserved	NOT (n.u BETWEEN 1 AND 2)	2	00-10
+preserved	NOT (n.u BETWEEN 1 AND 2)	4	0000-
+preserved	NOT (n.u BETWEEN 1 AND 2)	0 2	-0-10
+preserved	(n.u BETWEEN 1 AND 2 OR n.a > 1)	1	0-000
+preserved	(n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-10
+preserved	(n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+preserved	(n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	1	0-000
+preserved	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	2	00-10
+preserved	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	4	0000-
+preserved	NOT (n.u BETWEEN 1 AND 2 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	1	0-000
+preserved	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	2	00-10
+preserved	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	4	0000-
+preserved	NOT (n.u BETWEEN 1 AND 2 AND n.a > 1)	0 2	-0-10
+preserved	n.u BETWEEN 1 AND 2 AND n.u > 0	1	0-000
+preserved	n.u BETWEEN 1 AND 2 AND n.u > 0	2	00-10
+preserved	n.u BETWEEN 1 AND 2 AND n.u > 0	4	0000-
+preserved	n.u BETWEEN 1 AND 2 AND n.u > 0	0 2	-0-10
+preserved	n.u	1	0-000
+preserved	n.u	2	00-10
+preserved	n.u	4	0000-
+preserved	n.u	0 2	-0-10
+preserved	NOT (n.u)	1	0-000
+preserved	NOT (n.u)	2	00-10
+preserved	NOT (n.u)	4	0000-
+preserved	NOT (n.u)	0 2	-0-10
+preserved	(n.u OR n.a > 1)	1	0-000
+preserved	(n.u OR n.a > 1)	2	00-10
+preserved	(n.u OR n.a > 1)	4	0000-
+preserved	(n.u OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u OR n.a > 1)	1	0-000
+preserved	NOT (n.u OR n.a > 1)	2	00-10
+preserved	NOT (n.u OR n.a > 1)	4	0000-
+preserved	NOT (n.u OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u AND n.a > 1)	1	0-000
+preserved	NOT (n.u AND n.a > 1)	2	00-10
+preserved	NOT (n.u AND n.a > 1)	4	0000-
+preserved	NOT (n.u AND n.a > 1)	0 2	-0-10
+preserved	n.u AND n.u > 0	1	0-000
+preserved	n.u AND n.u > 0	2	00-10
+preserved	n.u AND n.u > 0	4	0000-
+preserved	n.u AND n.u > 0	0 2	-0-10
+preserved	n.u IS NULL	1	0-000
+preserved	n.u IS NULL	2	00-10
+preserved	n.u IS NULL	4	0000-
+preserved	n.u IS NULL	0 2	-0-10
+preserved	NOT (n.u IS NULL)	1	0-000
+preserved	NOT (n.u IS NULL)	2	00-10
+preserved	NOT (n.u IS NULL)	4	0000-
+preserved	NOT (n.u IS NULL)	0 2	-0-10
+preserved	(n.u IS NULL OR n.a > 1)	1	0-000
+preserved	(n.u IS NULL OR n.a > 1)	2	00-10
+preserved	(n.u IS NULL OR n.a > 1)	4	0000-
+preserved	(n.u IS NULL OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u IS NULL OR n.a > 1)	1	0-000
+preserved	NOT (n.u IS NULL OR n.a > 1)	2	00-10
+preserved	NOT (n.u IS NULL OR n.a > 1)	4	0000-
+preserved	NOT (n.u IS NULL OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u IS NULL AND n.a > 1)	1	0-000
+preserved	NOT (n.u IS NULL AND n.a > 1)	2	00-10
+preserved	NOT (n.u IS NULL AND n.a > 1)	4	0000-
+preserved	NOT (n.u IS NULL AND n.a > 1)	0 2	-0-10
+preserved	n.u IS NULL AND n.u > 0	1	0-000
+preserved	n.u IS NULL AND n.u > 0	2	00-10
+preserved	n.u IS NULL AND n.u > 0	4	0000-
+preserved	n.u IS NULL AND n.u > 0	0 2	-0-10
+preserved	n.u + 1 > 2	1	0-000
+preserved	n.u + 1 > 2	2	00-10
+preserved	n.u + 1 > 2	4	0000-
+preserved	n.u + 1 > 2	0 2	-0-10
+preserved	NOT (n.u + 1 > 2)	1	0-000
+preserved	NOT (n.u + 1 > 2)	2	00-10
+preserved	NOT (n.u + 1 > 2)	4	0000-
+preserved	NOT (n.u + 1 > 2)	0 2	-0-10
+preserved	(n.u + 1 > 2 OR n.a > 1)	1	0-000
+preserved	(n.u + 1 > 2 OR n.a > 1)	2	00-10
+preserved	(n.u + 1 > 2 OR n.a > 1)	4	0000-
+preserved	(n.u + 1 > 2 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u + 1 > 2 OR n.a > 1)	1	0-000
+preserved	NOT (n.u + 1 > 2 OR n.a > 1)	2	00-10
+preserved	NOT (n.u + 1 > 2 OR n.a > 1)	4	0000-
+preserved	NOT (n.u + 1 > 2 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u + 1 > 2 AND n.a > 1)	1	0-000
+preserved	NOT (n.u + 1 > 2 AND n.a > 1)	2	00-10
+preserved	NOT (n.u + 1 > 2 AND n.a > 1)	4	0000-
+preserved	NOT (n.u + 1 > 2 AND n.a > 1)	0 2	-0-10
+preserved	n.u + 1 > 2 AND n.u > 0	1	0-000
+preserved	n.u + 1 > 2 AND n.u > 0	2	00-10
+preserved	n.u + 1 > 2 AND n.u > 0	4	0000-
+preserved	n.u + 1 > 2 AND n.u > 0	0 2	-0-10
+preserved	COALESCE(n.u, 0) = 1	1	0-000
+preserved	COALESCE(n.u, 0) = 1	2	00-10
+preserved	COALESCE(n.u, 0) = 1	4	0000-
+preserved	COALESCE(n.u, 0) = 1	0 2	-0-10
+preserved	NOT (COALESCE(n.u, 0) = 1)	1	0-000
+preserved	NOT (COALESCE(n.u, 0) = 1)	2	00-10
+preserved	NOT (COALESCE(n.u, 0) = 1)	4	0000-
+preserved	NOT (COALESCE(n.u, 0) = 1)	0 2	-0-10
+preserved	(COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+preserved	(COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-10
+preserved	(COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+preserved	(COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	1	0-000
+preserved	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	2	00-10
+preserved	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	4	0000-
+preserved	NOT (COALESCE(n.u, 0) = 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	1	0-000
+preserved	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	2	00-10
+preserved	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	4	0000-
+preserved	NOT (COALESCE(n.u, 0) = 1 AND n.a > 1)	0 2	-0-10
+preserved	COALESCE(n.u, 0) = 1 AND n.u > 0	1	0-000
+preserved	COALESCE(n.u, 0) = 1 AND n.u > 0	2	00-10
+preserved	COALESCE(n.u, 0) = 1 AND n.u > 0	4	0000-
+preserved	COALESCE(n.u, 0) = 1 AND n.u > 0	0 2	-0-10
+preserved	n.u <=> 1	1	0-000
+preserved	n.u <=> 1	2	00-10
+preserved	n.u <=> 1	4	0000-
+preserved	n.u <=> 1	0 2	-0-10
+preserved	NOT (n.u <=> 1)	1	0-000
+preserved	NOT (n.u <=> 1)	2	00-10
+preserved	NOT (n.u <=> 1)	4	0000-
+preserved	NOT (n.u <=> 1)	0 2	-0-10
+preserved	(n.u <=> 1 OR n.a > 1)	1	0-000
+preserved	(n.u <=> 1 OR n.a > 1)	2	00-10
+preserved	(n.u <=> 1 OR n.a > 1)	4	0000-
+preserved	(n.u <=> 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u <=> 1 OR n.a > 1)	1	0-000
+preserved	NOT (n.u <=> 1 OR n.a > 1)	2	00-10
+preserved	NOT (n.u <=> 1 OR n.a > 1)	4	0000-
+preserved	NOT (n.u <=> 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.u <=> 1 AND n.a > 1)	1	0-000
+preserved	NOT (n.u <=> 1 AND n.a > 1)	2	00-10
+preserved	NOT (n.u <=> 1 AND n.a > 1)	4	0000-
+preserved	NOT (n.u <=> 1 AND n.a > 1)	0 2	-0-10
+preserved	n.u <=> 1 AND n.u > 0	1	0-000
+preserved	n.u <=> 1 AND n.u > 0	2	00-10
+preserved	n.u <=> 1 AND n.u > 0	4	0000-
+preserved	n.u <=> 1 AND n.u > 0	0 2	-0-10
+preserved	n.a = z.i	1	0-000
+preserved	n.a = z.i	2	00-10
+preserved	n.a = z.i	4	0000-
+preserved	n.a = z.i	0 2	-0-11
+preserved	NOT (n.a = z.i)	1	0-000
+preserved	NOT (n.a = z.i)	2	00-10
+preserved	NOT (n.a = z.i)	4	0000-
+preserved	NOT (n.a = z.i)	0 2	-0-10
+preserved	(n.a = z.i OR n.a > 1)	1	0-000
+preserved	(n.a = z.i OR n.a > 1)	2	00-10
+preserved	(n.a = z.i OR n.a > 1)	4	0000-
+preserved	(n.a = z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.a = z.i OR n.a > 1)	1	0-000
+preserved	NOT (n.a = z.i OR n.a > 1)	2	00-10
+preserved	NOT (n.a = z.i OR n.a > 1)	4	0000-
+preserved	NOT (n.a = z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.a = z.i AND n.a > 1)	1	0-000
+preserved	NOT (n.a = z.i AND n.a > 1)	2	00-10
+preserved	NOT (n.a = z.i AND n.a > 1)	4	0000-
+preserved	NOT (n.a = z.i AND n.a > 1)	0 2	-0-10
+preserved	n.a = z.i AND n.u > 0	1	0-000
+preserved	n.a = z.i AND n.u > 0	2	00-10
+preserved	n.a = z.i AND n.u > 0	4	0000-
+preserved	n.a = z.i AND n.u > 0	0 2	-0-10
+preserved	n.b = 1	1	0-000
+preserved	n.b = 1	2	00-10
+preserved	n.b = 1	4	0000-
+preserved	n.b = 1	0 2	-0-10
+preserved	NOT (n.b = 1)	1	0-000
+preserved	NOT (n.b = 1)	2	00-10
+preserved	NOT (n.b = 1)	4	0000-
+preserved	NOT (n.b = 1)	0 2	-0-10
+preserved	(n.b = 1 OR n.a > 1)	1	0-000
+preserved	(n.b = 1 OR n.a > 1)	2	00-10
+preserved	(n.b = 1 OR n.a > 1)	4	0000-
+preserved	(n.b = 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.b = 1 OR n.a > 1)	1	0-000
+preserved	NOT (n.b = 1 OR n.a > 1)	2	00-10
+preserved	NOT (n.b = 1 OR n.a > 1)	4	0000-
+preserved	NOT (n.b = 1 OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.b = 1 AND n.a > 1)	1	0-000
+preserved	NOT (n.b = 1 AND n.a > 1)	2	00-10
+preserved	NOT (n.b = 1 AND n.a > 1)	4	0000-
+preserved	NOT (n.b = 1 AND n.a > 1)	0 2	-0-10
+preserved	n.b = 1 AND n.u > 0	1	0-000
+preserved	n.b = 1 AND n.u > 0	2	00-10
+preserved	n.b = 1 AND n.u > 0	4	0000-
+preserved	n.b = 1 AND n.u > 0	0 2	-0-10
+preserved	n.x = z.i	1	0-000
+preserved	n.x = z.i	2	00-11
+preserved	n.x = z.i	4	0000-
+preserved	n.x = z.i	0 2	-0-11
+preserved	NOT (n.x = z.i)	1	0-000
+preserved	NOT (n.x = z.i)	2	00-10
+preserved	NOT (n.x = z.i)	4	0000-
+preserved	NOT (n.x = z.i)	0 2	-0-10
+preserved	(n.x = z.i OR n.a > 1)	1	0-000
+preserved	(n.x = z.i OR n.a > 1)	2	00-10
+preserved	(n.x = z.i OR n.a > 1)	4	0000-
+preserved	(n.x = z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.x = z.i OR n.a > 1)	1	0-000
+preserved	NOT (n.x = z.i OR n.a > 1)	2	00-10
+preserved	NOT (n.x = z.i OR n.a > 1)	4	0000-
+preserved	NOT (n.x = z.i OR n.a > 1)	0 2	-0-10
+preserved	NOT (n.x = z.i AND n.a > 1)	1	0-000
+preserved	NOT (n.x = z.i AND n.a > 1)	2	00-10
+preserved	NOT (n.x = z.i AND n.a > 1)	4	0000-
+preserved	NOT (n.x = z.i AND n.a > 1)	0 2	-0-10
+preserved	n.x = z.i AND n.u > 0	1	0-000
+preserved	n.x = z.i AND n.u > 0	2	00-10
+preserved	n.x = z.i AND n.u > 0	4	0000-
+preserved	n.x = z.i AND n.u > 0	0 2	-0-10

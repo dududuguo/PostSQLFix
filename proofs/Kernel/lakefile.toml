@@ -1,0 +1,36 @@
+name = "postsqlfix_statements"
+defaultTargets = ["PostSQLFix", "Proofs", "Binding", "Extensions", "Contracts", "Transport", "ScopeCTE"]
+testDriver = "PostSQLFixTests"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "5e932f97dd25535344f80f9dd8da3aab83df0fe6"
+
+[[lean_lib]]
+name = "PostSQLFix"
+
+[[lean_lib]]
+name = "Proofs"
+
+[[lean_lib]]
+name = "Binding"
+
+[[lean_lib]]
+name = "Extensions"
+
+[[lean_lib]]
+name = "Contracts"
+
+[[lean_lib]]
+name = "Transport"
+
+[[lean_lib]]
+name = "ScopeCTE"
+
+[[lean_lib]]
+name = "PostSQLFixTests"
+roots = ["PostSQLFixTests", "BindingTests", "ExtensionTests", "ContractTests", "TransportTests", "ScopeCTETests"]
+
+[[lean_lib]]
+name = "FKBranchTargets"

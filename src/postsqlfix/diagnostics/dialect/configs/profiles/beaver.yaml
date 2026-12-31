@@ -1,0 +1,47 @@
+# Conventions of this benchmark. These mappings are opt-in.
+dialect: mysql
+# Verified against the BEAVER server's session sql_mode.
+structural_rules:
+  typed_receipts: true
+  lift_grouped_metric: true
+  joint_properties: true
+  only_full_group_by: true
+  close_profiled_lookup: true
+  close_group_inputs: true
+  close_scoped_group: true
+  canonical_mysql: true
+  source_extensions: true
+  close_lookup_group: true
+  close_aggregate_filter: true
+  close_window_expression: true
+  close_window_stage: true
+  close_window_input: true
+  close_row_total: true
+  close_rank_frame: true
+  close_qualify: true
+  close_window_distinct: true
+  close_binding_export: true
+  retry_selected_export: true
+  compact_missing_table_prompt: true
+  compact_fk_prompt: false  # Opt in only for the first draft. Retries always use the full catalog.
+  fk_retry_examples: true
+  fk_plan_recovery: true
+  profile_table_candidates: true
+  close_grouped_window: true
+  close_group_metric: true
+  close_scalar_key: true
+  preserve_set_order: true
+  peer_count_window: true
+  follow_group_diagnostics: true
+  shared_binding_scope: true
+  close_source_export: true
+  close_export_path: true
+  rewrite_rollup_columns: true
+  # This MySQL session does not bind unused WITH definitions.
+  unused_cte_diagnostics_only: true
+function_rewrites:
+  VAR: {rename: VARIANCE}
+  VARIANCE_POP: {rename: VAR_POP}
+  VARIANCE_SAMP: {rename: VAR_SAMP}
+  RANGE: {operator: max_minus_min}
+

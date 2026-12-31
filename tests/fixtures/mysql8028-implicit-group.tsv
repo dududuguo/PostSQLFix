@@ -1,0 +1,1500 @@
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE NOT t.k <> 1 AND t.k IN (SELECT p FROM v)
+1140	SELECT IF(w.id > 1, MIN(w.i), 2) FROM w
+1140	SELECT g.b, COUNT(*) FROM g
+1140	SELECT t.k, COUNT(*) FROM t WHERE (t.k = 1) = TRUE AND t.a = t.a
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x NOT IN (1) AND g.a NOT LIKE '1%'
+1140	SELECT t.k FROM t HAVING COUNT(t.c) > 1
+1140	SELECT SUM(w.j) OVER (), COUNT(*) FROM w WHERE 1 = COALESCE(w.i, 1)
+1140	SELECT g.a, COUNT(*) FROM g WHERE NOT NOT g.x
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g
+1140	SELECT DISTINCT w.j, SUM(w.i) FROM w WHERE w.j >= 2 AND w.i IN (1, 2) LIMIT 3
+1140	SELECT DISTINCT v.q, SUM(v.d) FROM v WHERE v.p IS NULL LIMIT 3
+1140	SELECT t.k, COUNT(*) FROM t WHERE RAND() < 2 AND t.b IN (1) AND t.a XOR t.b
+1140	SELECT MAX(w.id), w.h + 1 AS e FROM w WHERE 1 = COALESCE(w.id, 1) ORDER BY w.id
+1140	SELECT t.b FROM t WHERE IFNULL(t.c, 0) > 1 HAVING COUNT(t.a) > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.b)
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.x) AND g.u & 1 = 1) SELECT q.e FROM q
+1140	SELECT t.b FROM t WHERE t.b = t.c AND (t.c = 1 OR t.k = 1) HAVING COUNT(t.c) > 1
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.d > v.p AND (v.q = 1 OR v.q = 1 AND v.p = 1) AND v.p = v.d
+0	SELECT t.b FROM t WHERE NOT (t.c <> 1 OR t.a <> 1) AND 1 = 1 AND t.b IN (1, 2) HAVING COUNT(t.a) > 1
+1140	SELECT w.i, COUNT(*) FROM w WHERE TRUE AND (w.id = 1 AND w.h = 1 OR w.id = 1 AND w.h = 2) AND (w.h = 1 OR w.h = 1 AND w.id = 1)
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.s + 1 = 2 AND v.q > 1 + 1 AND NOT v.s > 1
+1140	SELECT IF(t.b > 1, MIN(t.a), 2) FROM t WHERE NOT (t.c > 1 AND t.k = 1) AND t.c = @z
+1140	SELECT g.x, COUNT(*) FROM g WHERE NOT (g.u IS NOT NULL)
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k = -1 AND RAND() < 2 AND t.k IS NOT NULL
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g) SELECT q.e FROM q
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x NOT LIKE '1%' AND (g.x = 1 OR g.b = 1) AND g.x IS TRUE
+0	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE NOT g.b
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.x = 1
+1140	SELECT v.s FROM v WHERE v.q = 1 + 1 AND RAND() < 2 HAVING COUNT(v.d) > 1
+1140	SELECT g.b FROM g HAVING COUNT(g.u) > 1
+0	SELECT ANY_VALUE(w.i), COUNT(*) FROM w WHERE w.j NOT IN (1, 2) AND w.j = w.id AND w.j
+1140	SELECT SUM(w.i) OVER (), COUNT(*) FROM w WHERE (w.j IS NULL OR w.h > 1)
+1140	SELECT g.u, COUNT(*) FROM g WHERE NOT g.x = 1 AND (g.b = 1 AND g.u = 1 OR g.b = 1 AND g.u = 2)
+1140	WITH q AS (SELECT w.j AS e, COUNT(*) FROM w) SELECT q.e FROM q
+1140	SELECT IF(g.a > 1, MIN(g.u), 2) FROM g
+1140	SELECT MAX(t.a), t.b + 1 AS e FROM t WHERE (t.k, t.c) = (1, 2) AND t.b = t.b ORDER BY t.a
+1140	SELECT w.h, COUNT(*) FROM w WHERE (w.j > 1 OR w.id < 1) AND w.i IS NOT TRUE
+1140	SELECT IF(v.q > 1, MIN(v.p), 2) FROM v WHERE v.d = 1 + 1
+1140	SELECT g.a FROM g HAVING COUNT(g.x) > 1
+1140	SELECT q.e FROM (SELECT w.h AS e, AVG(w.i) FROM w WHERE w.id = @z) q
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.b) FROM g WHERE (g.u = 1 OR NULL)) q
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t
+0	SELECT q.e FROM (SELECT t.c AS e, AVG(t.k) FROM t WHERE NOT NOT t.b AND t.c IN (1) AND 1 = 1) q
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE g.a LIKE '1' ORDER BY g.x
+1140	SELECT DISTINCT g.x, SUM(g.a) FROM g WHERE g.b = @z LIMIT 3
+1140	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE (w.id = 1 OR NULL)) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.u) FROM g WHERE (g.x = 1) = TRUE AND g.a <=> g.b) q
+1140	SELECT DISTINCT t.c, SUM(t.a) FROM t WHERE t.k = (SELECT MAX(p) FROM v) LIMIT 3
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.c = t.k AND t.k IN (1)
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.b = NULL) SELECT q.e FROM q
+1140	SELECT IF(g.b > 1, MIN(g.x), 2) FROM g
+1140	SELECT IF(t.a > 1, MIN(t.b), 2) FROM t WHERE t.c != t.k
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.b <= 1 AND RAND() < 2 AND NOT t.c > 1
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.x NOT IN (1, 2) AND g.b NOT IN (1)
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE g.u & 1 = 1 AND g.x = g.a + 0
+1140	SELECT SUM(v.s) OVER (), COUNT(*) FROM v WHERE v.q LIKE '1%' AND v.q > NULL AND v.d = 1
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.i = 1 + 1 AND w.h <=> w.j
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE (g.x = 1 AND g.b = 1 OR g.x = 1 AND g.b = 2)) SELECT q.e FROM q
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.a
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.a) FROM g) q
+1140	SELECT t.b, COUNT(*) FROM t WHERE NOT t.c > 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k = t.a + 0 AND RAND() < 2
+1140	SELECT IF(t.a > 1, MIN(t.k), 2) FROM t WHERE 1 = COALESCE(t.a, 1)
+0	SELECT DISTINCT t.c, SUM(t.a) FROM t WHERE (t.b = 1) = TRUE AND t.k & 1 = 1 AND t.c = -1 LIMIT 3
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE 1 = 0 AND g.b LIKE '1'
+1140	WITH q AS (SELECT w.j AS e, COUNT(*) FROM w WHERE w.id XOR w.i AND 1 = w.i) SELECT q.e FROM q
+0	SELECT g.b, COUNT(*) FROM g WHERE (g.b, g.a) IN ((1, 2))
+1140	SELECT t.a FROM t WHERE t.b LIKE '1%' AND t.a & 1 = 1 HAVING COUNT(t.c) > 1
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t) SELECT q.e FROM q
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.id REGEXP '1' AND LENGTH(w.i) > 2
+0	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g WHERE NOT (g.a <> 1 OR g.b <> 1) AND (g.u = 1 OR NULL)
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t
+1140	SELECT MAX(v.q), v.s + 1 AS e FROM v WHERE (v.q = 1 OR FALSE) AND v.s XOR v.d ORDER BY v.q
+1140	SELECT t.c, COUNT(*) FROM t
+1140	SELECT g.u FROM g WHERE g.b > 1 + 1 HAVING COUNT(g.b) > 1
+1140	SELECT t.c FROM t WHERE t.k <=> 1 HAVING COUNT(t.k) > 1
+0	SELECT t.c, COUNT(*) FROM t WHERE t.k = NULL AND t.c BETWEEN 0 AND 1 AND NOT (t.a <> 1 OR t.b <> 1)
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.a) FROM t WHERE t.b = t.a + 0 AND t.b IN (1, 2)) q
+1140	SELECT DISTINCT w.h, SUM(w.id) FROM w WHERE (w.h = 1 OR NULL) AND NOT w.h = 1 AND (w.i > 1 OR w.j < 1) LIMIT 3
+0	SELECT g.b FROM g WHERE g.b IS TRUE AND NOT (g.a <> 1 OR g.x <> 1) AND (g.u IS NULL OR g.x > 1) HAVING COUNT(g.u) > 1
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE NOT t.c BETWEEN 1 AND 2 AND t.b = t.a AND t.b NOT IN (1, 2)) SELECT q.e FROM q
+1140	SELECT w.i FROM w WHERE NOT w.h > 1 HAVING COUNT(w.j) > 1
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE t.a IN (1, 2)
+1140	SELECT v.p FROM v WHERE NOT v.d > 1 AND v.d = 1 + 1 AND (v.p = 1 OR 1 = 0) HAVING COUNT(v.s) > 1
+0	SELECT q.e FROM (SELECT v.s AS e, AVG(v.d) FROM v WHERE NOT v.s AND v.s = @z) q
+1140	SELECT DISTINCT g.b, SUM(g.a) FROM g WHERE NOT g.b = 1 LIMIT 3
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT t.c BETWEEN 1 AND 2
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.b = 1 OR t.a = 1)
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE t.c) SELECT q.e FROM q
+1140	SELECT g.b FROM g WHERE g.u + 1 = 2 AND (g.b = 1 OR g.x = 1) HAVING COUNT(g.x) > 1
+1140	WITH q AS (SELECT w.h AS e, COUNT(*) FROM w) SELECT q.e FROM q
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE (t.k IS NULL OR t.a > 1)) SELECT q.e FROM q
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE 1 = g.a
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE t.a IS NULL AND t.k IS NOT TRUE AND (t.k = 1 OR t.k = 1 AND t.b = 1)) SELECT q.e FROM q
+1140	SELECT v.s, COUNT(*) FROM v WHERE v.s LIKE '1%'
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE NOT t.c AND t.c & 1 = 1
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t
+1140	SELECT IF(g.u > 1, MIN(g.b), 2) FROM g WHERE g.u NOT LIKE '1%' AND g.x NOT IN (1, 2)
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE NOT g.x AND g.b IN (1, 1)) SELECT q.e FROM q
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE t.k & 1 = 1
+1140	SELECT IF(v.p > 1, MIN(v.q), 2) FROM v
+0	SELECT t.b FROM t WHERE 1 = t.b HAVING COUNT(t.c) > 1
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.u) FROM g WHERE g.x NOT IN (1) AND 1 = g.x AND IFNULL(g.u, 0) > 1) q
+0	SELECT v.d, COUNT(*) FROM v WHERE NOT v.d <> 1 AND (v.q = 1 OR v.q = 2) AND (v.s = 1 OR FALSE)
+0	SELECT ANY_VALUE(v.s), COUNT(*) FROM v WHERE v.q NOT IN (1) AND v.p LIKE '1%' AND v.q IN (1, 1)
+0	SELECT t.k, COUNT(*) FROM t WHERE NOT (t.k <> 1 OR t.b <> 1)
+1140	SELECT t.b FROM t WHERE (t.k, t.c) = (1, 2) HAVING COUNT(t.k) > 1
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g
+1140	SELECT t.a, COUNT(*) FROM t
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE ABS(t.c) = 1 AND t.k IS TRUE
+1140	SELECT v.p, COUNT(*) FROM v WHERE 1 = 1
+0	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE (g.x, g.u) = (1, 2) AND g.x <=> g.b) q
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.c IN (SELECT p FROM v) AND t.c IS NOT TRUE AND (t.k = 1) = 1
+0	SELECT g.a, COUNT(*) FROM g WHERE (g.u, g.b) = (1, 2)
+1140	SELECT q.e FROM (SELECT v.p AS e, AVG(v.q) FROM v) q
+1140	SELECT MAX(g.u), g.b + 1 AS e FROM g WHERE (g.x = 1 AND g.b = 1 OR g.x = 1 AND g.b = 2) ORDER BY g.u
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.k) FROM t WHERE t.b IS NOT NULL) q
+1140	SELECT g.x FROM g WHERE g.x <= 1 AND ABS(g.b) = 1 HAVING COUNT(g.a) > 1
+1140	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE w.j = -1) SELECT q.e FROM q
+1140	SELECT w.j FROM w HAVING COUNT(w.h) > 1
+0	SELECT w.id, COUNT(*) FROM w WHERE NOT w.id <> 1 AND NOT NOT w.id
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE g.x <=> g.b AND NOT NOT g.u
+1140	SELECT IF(t.k > 1, MIN(t.c), 2) FROM t
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.x) FROM g WHERE g.x IS TRUE) q
+1140	SELECT IF(t.a > 1, MIN(t.k), 2) FROM t WHERE t.c NOT IN (1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE 1 = 0 AND RAND() < 2
+1140	SELECT SUM(v.s) OVER (), COUNT(*) FROM v WHERE (v.p = 1 OR 1 = 0) AND v.d IN (SELECT p FROM v)
+0	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE g.u = 1) SELECT q.e FROM q
+0	SELECT g.a, COUNT(*) FROM g WHERE g.b = @z AND NOT g.a
+1140	SELECT q.e FROM (SELECT v.q AS e, AVG(v.s) FROM v) q
+1140	SELECT q.e FROM (SELECT w.i AS e, AVG(w.id) FROM w WHERE (w.i = 1 OR w.i = 2) AND w.h <=> 1) q
+1140	SELECT g.u FROM g WHERE NOT g.x = 1 HAVING COUNT(g.b) > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.b = 1 + 1
+1140	SELECT v.p, COUNT(*) FROM v WHERE NOT (v.d IS NOT NULL) AND v.s = 1 + 1 AND v.p <=> 1
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE g.x = @z AND (g.b = 1) = 1 AND g.x LIKE '1'
+0	SELECT MAX(t.b), t.k + 1 AS e FROM t WHERE t.k = NULL ORDER BY t.b
+1140	SELECT MAX(g.a), g.u + 1 AS e FROM g ORDER BY g.a
+1140	SELECT DISTINCT w.id, SUM(w.i) FROM w WHERE w.h NOT IN (1) LIMIT 3
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u IN (1, 1) AND EXISTS (SELECT 1 FROM v WHERE v.p = g.x) AND 1 = 0
+1140	SELECT MAX(g.u), g.x + 1 AS e FROM g WHERE g.a IN (1, 2) AND g.a > 1 + 1 ORDER BY g.u
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u BETWEEN 0 AND 1 AND g.x IS NOT TRUE
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.x) FROM g WHERE g.u & 1 = 1) q
+0	SELECT t.k, COUNT(*) FROM t WHERE NOT (t.a <> 1 OR t.b <> 1)
+1140	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g
+1140	SELECT IF(w.h > 1, MIN(w.id), 2) FROM w
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.k = t.b + 0 AND (t.b = 1) = 1 AND t.b = 1) SELECT q.e FROM q
+1140	SELECT g.a, COUNT(*) FROM g WHERE 1 = 0
+0	SELECT MAX(g.b), g.x + 1 AS e FROM g WHERE NOT g.x ORDER BY g.b
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.b) FROM t WHERE t.b != t.a AND (t.c, t.b) IN ((1, 2))) q
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.a = g.u + 0 AND EXISTS (SELECT 1 FROM v WHERE v.p = g.u)
+1140	SELECT DISTINCT g.b, SUM(g.x) FROM g LIMIT 3
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k > NULL AND t.c BETWEEN 0 AND 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k <> 1 AND LENGTH(t.c) > 2
+1140	SELECT MAX(g.a), g.x + 1 AS e FROM g ORDER BY g.a
+1140	SELECT g.x, COUNT(*) FROM g WHERE NOT g.u BETWEEN 1 AND 2 AND TRUE AND g.x NOT IN (1)
+1140	SELECT q.e FROM (SELECT v.d AS e, AVG(v.p) FROM v WHERE (v.d = 1) = 1) q
+1140	SELECT v.q, COUNT(*) FROM v WHERE (v.s = 1 AND v.p = 1 OR v.s = 1 AND v.p = 2) AND (v.d = 1) = TRUE
+0	SELECT t.a, COUNT(*) FROM t WHERE (t.k, t.b) IN ((1, 2)) AND NOT (t.a <> 1 OR t.c <> 1)
+0	SELECT ANY_VALUE(w.j), COUNT(*) FROM w WHERE w.id LIKE '1' AND (w.id = 1 OR FALSE) AND 1 < w.id
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE (t.c = 1) = TRUE) SELECT q.e FROM q
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE g.x REGEXP '1'
+1140	SELECT MAX(t.a), t.b + 1 AS e FROM t WHERE t.b REGEXP '1' ORDER BY t.a
+1140	SELECT g.a, COUNT(*) FROM g WHERE (g.b = 1 AND g.u = 1 OR g.b = 1 AND g.u = 2) AND g.x = NULL AND 1 = COALESCE(g.a, 1)
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u LIKE '1'
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.b) FROM g) q
+1140	SELECT IF(t.c > 1, MIN(t.b), 2) FROM t WHERE t.b NOT IN (1) AND NOT NOT t.c
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE NOT t.b = 1 AND (t.c = 1 AND t.k = 1 OR t.c = 1 AND t.k = 2) AND t.a = t.b LIMIT 3
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE (t.c = 1 OR t.a = 1) AND 1 = 0) SELECT q.e FROM q
+0	SELECT v.q, COUNT(*) FROM v WHERE v.q IS NULL AND 1 = v.q
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT (g.x > 1 AND g.u = 1) AND ABS(g.x) = 1 AND g.x IN (1)
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.id REGEXP '1' AND w.h REGEXP '1'
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.a LIKE '1%' AND t.k = -1 AND 1 = 0
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE t.k LIKE '1' AND t.a > 1 + 1
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE t.a IN (1, 2) AND t.a > NULL
+1140	SELECT IF(v.p > 1, MIN(v.d), 2) FROM v WHERE v.d NOT LIKE '1%'
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.x IN (SELECT p FROM v)
+1140	SELECT DISTINCT g.b, SUM(g.u) FROM g WHERE g.u IN (SELECT p FROM v) AND LENGTH(g.u) > 2 AND g.x > NULL LIMIT 3
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE ABS(t.c) = 1
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.a) FROM t) q
+0	WITH q AS (SELECT v.d AS e, COUNT(*) FROM v WHERE v.d = -1 AND v.q NOT IN (1)) SELECT q.e FROM q
+1140	SELECT g.u FROM g WHERE g.a IN (SELECT p FROM v) HAVING COUNT(g.x) > 1
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE g.x <> 1 ORDER BY g.x
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.b = 1 OR FALSE) AND t.a <=> 1
+1140	SELECT SUM(w.id) OVER (), COUNT(*) FROM w WHERE w.j >= 2 AND (w.j = 1 OR NULL)
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.k) FROM t WHERE 1 = COALESCE(t.a, 1) AND t.b <=> t.k) q
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE t.k > t.a AND t.a IS NOT NULL AND t.a LIKE '1%'
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE LENGTH(t.k) > 2
+1140	SELECT g.a FROM g WHERE g.a IS NULL HAVING COUNT(g.x) > 1
+1140	SELECT DISTINCT v.d, SUM(v.p) FROM v WHERE v.q > 1 + 1 AND v.p NOT IN (1) LIMIT 3
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a = (SELECT MAX(p) FROM v)
+1140	SELECT t.b, COUNT(*) FROM t
+0	SELECT g.u, COUNT(*) FROM g WHERE g.a = NULL
+1140	SELECT DISTINCT t.b, SUM(t.c) FROM t WHERE t.b IN (1, 2) LIMIT 3
+1140	SELECT t.a, COUNT(*) FROM t WHERE (t.a > 1 OR t.k < 1) AND t.a > 1 + 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.u <> 1 AND 1 = 0
+1140	SELECT v.s, COUNT(*) FROM v WHERE NOT v.p BETWEEN 1 AND 2 AND v.p NOT IN (1)
+1140	SELECT MAX(g.b), g.x + 1 AS e FROM g WHERE g.u REGEXP '1' ORDER BY g.b
+1140	SELECT IF(g.b > 1, MIN(g.x), 2) FROM g WHERE ABS(g.b) = 1
+1140	SELECT t.k, COUNT(*) FROM t WHERE CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1
+0	SELECT w.h, COUNT(*) FROM w WHERE NOT (w.i IS NOT NULL) AND (w.i, w.id) IN ((1, 2))
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.h IS NOT NULL
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.b BETWEEN 1 AND 1
+0	SELECT MAX(g.b), g.x + 1 AS e FROM g WHERE g.a = 1 + 1 AND (g.a = 1 OR g.a = 1) ORDER BY g.b
+1140	SELECT IF(w.id > 1, MIN(w.h), 2) FROM w WHERE (w.i = 1) = TRUE
+1140	SELECT g.a, COUNT(*) FROM g WHERE 1 = COALESCE(g.x, 1)
+0	SELECT ANY_VALUE(w.j), COUNT(*) FROM w WHERE w.j IN (1) AND w.h IS NOT TRUE
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.x) FROM g WHERE g.x = @z) q
+1140	SELECT t.b, COUNT(*) FROM t WHERE ABS(t.b) = 1 AND NOT (t.c IS NOT NULL)
+1140	SELECT MAX(t.a), t.b + 1 AS e FROM t WHERE RAND() < 2 AND ABS(t.k) = 1 AND t.c >= 2 ORDER BY t.a
+1140	SELECT DISTINCT w.h, SUM(w.i) FROM w WHERE (w.i = 1 OR w.i = 2) LIMIT 3
+1140	SELECT IF(t.b > 1, MIN(t.k), 2) FROM t WHERE t.k > NULL AND t.c & 1 = 1 AND t.k IN (1, 2)
+1140	WITH q AS (SELECT w.j AS e, COUNT(*) FROM w WHERE (w.id = 1 OR w.i = 1)) SELECT q.e FROM q
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.c XOR t.b
+1140	SELECT MAX(v.p), v.q + 1 AS e FROM v WHERE v.s >= 2 AND v.q & 1 = 1 ORDER BY v.p
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t) SELECT q.e FROM q
+0	SELECT ANY_VALUE(v.s), COUNT(*) FROM v WHERE v.q IS NOT NULL AND v.d NOT IN (1, 2)
+1140	SELECT DISTINCT w.id, SUM(w.j) FROM w LIMIT 3
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE ABS(t.c) = 1 AND t.k REGEXP '1' AND t.b <> 1
+1140	SELECT w.i, COUNT(*) FROM w WHERE CASE WHEN w.h > 1 THEN 1 ELSE 0 END = 1 AND RAND() < 2 AND w.id IS TRUE
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE (g.a = 1 OR g.a = 1 AND g.b = 1)) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.a) FROM t WHERE 1 = COALESCE(t.b, 1)) q
+1140	SELECT g.u, COUNT(*) FROM g WHERE (g.u = 1 OR FALSE)
+1140	SELECT g.x FROM g HAVING COUNT(g.a) > 1
+0	SELECT IF(t.c > 1, MIN(t.k), 2) FROM t WHERE (t.b, t.c) IN ((1, 2)) AND t.a = 1
+1140	SELECT MAX(t.k), t.a + 1 AS e FROM t WHERE (t.c > 1 OR t.a < 1) AND (t.c = 1 OR t.k = 1) AND 1 = t.c ORDER BY t.k
+1140	SELECT MAX(v.q), v.p + 1 AS e FROM v ORDER BY v.q
+1140	SELECT w.i FROM w WHERE w.id + 1 = 2 HAVING COUNT(w.id) > 1
+1140	SELECT q.e FROM (SELECT v.s AS e, AVG(v.p) FROM v WHERE EXISTS (SELECT 1 FROM v WHERE v.p = v.p)) q
+1140	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE t.c <> 1 ORDER BY t.b
+0	SELECT DISTINCT t.b, SUM(t.a) FROM t WHERE (t.a = 1) = 1 AND (t.k, t.a) = (1, 2) LIMIT 3
+1140	WITH q AS (SELECT v.s AS e, COUNT(*) FROM v WHERE v.d > 1 AND LENGTH(v.d) > 2) SELECT q.e FROM q
+1140	SELECT g.b FROM g WHERE g.x > g.b AND g.a <= 1 HAVING COUNT(g.a) > 1
+0	SELECT MAX(g.x), g.b + 1 AS e FROM g WHERE g.a LIKE '1' AND g.b IN (1) AND (g.a IS NULL OR g.b > 1) ORDER BY g.x
+0	SELECT t.k, COUNT(*) FROM t WHERE t.k IN (1)
+1140	SELECT t.b FROM t WHERE t.b IN (SELECT p FROM v) AND (t.a = 1) = 1 HAVING COUNT(t.a) > 1
+1140	SELECT t.c FROM t WHERE t.k IN (1) AND t.c IS TRUE HAVING COUNT(t.k) > 1
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.k != t.c AND 1 < t.c AND t.k >= 2
+1140	SELECT v.q, COUNT(*) FROM v
+1140	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE IFNULL(t.a, 0) > 1 AND (t.c = 1 AND t.k = 1 OR t.c = 1 AND t.k = 2) LIMIT 3
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.c > 1 + 1 AND 1 = 1
+1140	SELECT MAX(t.k), t.c + 1 AS e FROM t ORDER BY t.k
+1140	SELECT w.i FROM w WHERE w.h IN (1, 2) AND w.id IS NOT TRUE HAVING COUNT(w.id) > 1
+1140	SELECT IF(t.b > 1, MIN(t.k), 2) FROM t WHERE t.k = t.c + 0 AND 1 = 0
+1140	SELECT q.e FROM (SELECT w.id AS e, AVG(w.j) FROM w WHERE w.h REGEXP '1' AND NOT (w.id IS NOT NULL) AND (w.h, w.j) IN ((1, 2))) q
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.x <= 1
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g WHERE g.x > 1 + 1 ORDER BY g.a
+0	SELECT q.e FROM (SELECT w.h AS e, AVG(w.id) FROM w WHERE (w.h, w.id) = (1, 2) AND w.id IS TRUE AND w.j = (SELECT MAX(p) FROM v)) q
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.id XOR w.j
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT NOT g.b
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.h = w.h AND (w.id = 1 OR NULL)
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.u) FROM g WHERE g.a + 1 = 2 AND g.x NOT LIKE '1%' AND g.x != g.b) q
+1140	SELECT MAX(g.b), g.a + 1 AS e FROM g ORDER BY g.b
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE (g.a = 1 OR FALSE)
+1140	SELECT v.d, COUNT(*) FROM v WHERE NOT v.d = 1
+1140	SELECT DISTINCT t.c, SUM(t.k) FROM t WHERE t.k XOR t.c LIMIT 3
+1140	SELECT g.u, COUNT(*) FROM g
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k = @z AND NOT (t.c > 1 AND t.b = 1) AND t.k IN (SELECT p FROM v)
+1140	SELECT w.id, COUNT(*) FROM w WHERE TRUE AND TRUE AND 1 = 1
+1140	SELECT IF(t.k > 1, MIN(t.c), 2) FROM t WHERE (t.a > 1 OR t.c < 1) AND (t.b = 1 OR FALSE)
+1140	SELECT t.c FROM t WHERE t.k NOT IN (1) HAVING COUNT(t.a) > 1
+1140	SELECT DISTINCT t.c, SUM(t.k) FROM t LIMIT 3
+1140	SELECT w.i, COUNT(*) FROM w
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.a) FROM g WHERE g.x <=> 1 AND NOT g.u = 1 AND g.b NOT IN (1, 2)) q
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u BETWEEN 0 AND 1 AND g.a > NULL AND g.b REGEXP '1'
+1140	SELECT t.c, COUNT(*) FROM t WHERE LENGTH(t.a) > 2 AND t.k != t.a AND t.k > NULL
+0	SELECT ANY_VALUE(v.s), COUNT(*) FROM v WHERE TRUE
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE (t.c = 1 AND t.a = 1 OR t.c = 1 AND t.a = 2)
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.c IN (SELECT p FROM v)
+1140	SELECT t.a, COUNT(*) FROM t WHERE CASE WHEN t.k > 1 THEN 1 ELSE 0 END = 1 AND t.b > NULL
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a > 1 AND LENGTH(g.x) > 2 AND CASE WHEN g.a > 1 THEN 1 ELSE 0 END = 1
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE IFNULL(t.c, 0) > 1 AND LENGTH(t.a) > 2
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.b BETWEEN 0 AND 1 AND g.u IS TRUE
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE NOT g.b BETWEEN 1 AND 2 AND g.x IN (1, 1)
+1140	SELECT SUM(v.p) OVER (), COUNT(*) FROM v WHERE 1 = 0 AND v.s > v.d
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE g.b IS NULL AND (g.x = 1 OR g.x = 2)
+1140	SELECT IF(t.a > 1, MIN(t.b), 2) FROM t WHERE t.b = -1 AND NOT t.a BETWEEN 1 AND 2 AND t.k <=> 1
+0	SELECT g.u, COUNT(*) FROM g WHERE g.a = 1 AND g.b = NULL
+0	SELECT SUM(w.j) OVER (), COUNT(*) FROM w WHERE w.id = NULL
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE NOT (v.d IS NOT NULL) AND (v.p = 1 AND v.q = 1 OR v.p = 1 AND v.q = 2) AND v.d IN (1, 2)) SELECT q.e FROM q
+0	SELECT g.a, COUNT(*) FROM g WHERE NOT g.x = 1 AND EXISTS (SELECT 1 FROM v WHERE v.p = g.b) AND g.u IN (1)
+1140	SELECT t.a FROM t WHERE t.b != t.k AND NOT t.k BETWEEN 1 AND 2 AND t.k <=> 1 HAVING COUNT(t.b) > 1
+0	SELECT t.k, COUNT(*) FROM t WHERE 1 = t.a AND t.c IS NULL
+1140	SELECT t.k FROM t WHERE (t.k = 1) = 1 AND 1 = COALESCE(t.k, 1) HAVING COUNT(t.b) > 1
+1140	SELECT t.k, COUNT(*) FROM t WHERE IFNULL(t.k, 0) > 1 AND (t.a = 1 AND t.c = 1 OR t.a = 1 AND t.c = 2)
+1140	SELECT IF(v.p > 1, MIN(v.s), 2) FROM v WHERE v.d <=> v.q
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.b = g.x AND NOT g.x > 1
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.k > t.a) SELECT q.e FROM q
+1140	SELECT g.a, COUNT(*) FROM g WHERE 1 = 1 AND g.b BETWEEN 0 AND 1
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE t.k IN (1, 1) LIMIT 3
+0	SELECT w.id FROM w WHERE w.id = 1 + 1 HAVING COUNT(w.h) > 1
+1140	SELECT t.c FROM t WHERE t.c <> 1 AND t.k BETWEEN 1 AND 1 HAVING COUNT(t.k) > 1
+0	SELECT DISTINCT w.h, SUM(w.j) FROM w WHERE (w.h, w.i) = (1, 2) LIMIT 3
+1140	SELECT w.id, COUNT(*) FROM w WHERE 1 = 1 AND w.j
+1140	SELECT DISTINCT t.b, SUM(t.c) FROM t WHERE t.c LIMIT 3
+1140	SELECT t.c, COUNT(*) FROM t WHERE (t.k = 1 AND t.c = 1 OR t.k = 1 AND t.c = 2)
+1140	SELECT g.u, COUNT(*) FROM g WHERE (g.x = 1 OR g.x = 1 AND g.u = 1) AND g.a IS NOT TRUE
+1140	SELECT t.c FROM t WHERE (t.a = 1 OR 1 = 0) HAVING COUNT(t.b) > 1
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.u) FROM g WHERE g.u IS TRUE) q
+1140	SELECT q.e FROM (SELECT v.q AS e, AVG(v.d) FROM v WHERE TRUE AND v.s NOT IN (1, 2)) q
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.a + 1 = 2) SELECT q.e FROM q
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE (g.a = 1 OR 1 = 0)
+0	SELECT t.k, COUNT(*) FROM t WHERE (t.a, t.b) IN ((1, 2)) AND t.b
+1140	SELECT g.b FROM g WHERE g.b <=> g.a HAVING COUNT(g.a) > 1
+0	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE w.i = 1 AND w.i = NULL) SELECT q.e FROM q
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.a & 1 = 1 AND NOT (t.k IS NOT NULL)
+1140	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE (t.k = 1 OR t.k = 1 AND t.b = 1) AND CASE WHEN t.k > 1 THEN 1 ELSE 0 END = 1 ORDER BY t.b
+1140	SELECT DISTINCT v.q, SUM(v.d) FROM v LIMIT 3
+0	SELECT DISTINCT g.a, SUM(g.b) FROM g WHERE NOT (g.u IS NOT NULL) AND g.a = -1 LIMIT 3
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE t.k LIKE '1%' AND NOT t.k = 1 AND t.b = NULL LIMIT 3
+1140	SELECT w.id FROM w WHERE w.id = (SELECT MAX(p) FROM v) AND RAND() < 2 AND 1 = 0 HAVING COUNT(w.i) > 1
+1140	SELECT w.j, COUNT(*) FROM w WHERE (w.h IS NULL OR w.id > 1) AND w.i > 1 AND w.i = w.id
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE g.b != g.x AND g.a > NULL
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE NOT t.c > 1 AND t.a IN (1, 1)
+1140	SELECT v.s, COUNT(*) FROM v WHERE LENGTH(v.d) > 2
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE t.a REGEXP '1' AND t.k NOT LIKE '1%' AND t.b = t.a + 0 LIMIT 3
+1140	SELECT v.q, COUNT(*) FROM v WHERE v.q XOR v.p AND v.d IN (1)
+1140	SELECT t.k, COUNT(*) FROM t
+1140	SELECT MAX(g.u), g.b + 1 AS e FROM g WHERE g.a = g.b ORDER BY g.u
+1140	SELECT SUM(w.i) OVER (), COUNT(*) FROM w WHERE w.h NOT IN (1) AND NOT NOT w.id
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE g.x AND 1 < g.a
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE v.d != v.q AND 1 = 0) SELECT q.e FROM q
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.a = (SELECT MAX(p) FROM v) AND RAND() < 2
+1140	WITH q AS (SELECT v.s AS e, COUNT(*) FROM v WHERE v.q BETWEEN 1 AND 1) SELECT q.e FROM q
+1140	SELECT IF(t.b > 1, MIN(t.c), 2) FROM t
+1140	SELECT IF(t.a > 1, MIN(t.k), 2) FROM t WHERE NOT (t.a IS NOT NULL) AND t.c BETWEEN 0 AND 1 AND t.c IS NULL
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.k) FROM t) q
+0	SELECT MAX(g.u), g.b + 1 AS e FROM g WHERE g.x = (SELECT MAX(p) FROM v) AND (g.x, g.b) = (1, 2) ORDER BY g.u
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g WHERE g.b > NULL AND g.x > 1 + 1 ORDER BY g.a
+1140	SELECT DISTINCT g.u, SUM(g.x) FROM g WHERE g.a > g.u AND (g.b = 1) = TRUE AND CASE WHEN g.a > 1 THEN 1 ELSE 0 END = 1 LIMIT 3
+1140	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE (g.b IS NULL OR g.x > 1)
+1140	SELECT IF(t.a > 1, MIN(t.k), 2) FROM t WHERE t.c NOT LIKE '1%' AND 1 = t.b
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g
+0	SELECT ANY_VALUE(v.d), COUNT(*) FROM v WHERE v.d
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE (t.b = 1 OR NULL)
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.x) FROM g WHERE g.b NOT IN (1, 2)) q
+1140	SELECT MAX(g.a), g.u + 1 AS e FROM g WHERE g.b != g.x AND g.b IN (1, 2) ORDER BY g.a
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE ABS(g.a) = 1 AND TRUE
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE v.p NOT LIKE '1%') SELECT q.e FROM q
+1140	SELECT w.i, COUNT(*) FROM w WHERE NOT (w.j IS NOT NULL)
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE LENGTH(g.a) > 2
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.i + 1 = 2
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k IN (1, 1) AND t.a = t.k + 0
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE NOT g.a > 1 AND NOT g.b <> 1
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE (t.c = 1 OR FALSE) AND t.a > 1 + 1
+1140	SELECT DISTINCT t.c, SUM(t.b) FROM t WHERE ABS(t.c) = 1 AND RAND() < 2 LIMIT 3
+1140	SELECT DISTINCT g.b, SUM(g.u) FROM g LIMIT 3
+0	SELECT t.k, COUNT(*) FROM t WHERE t.k = NULL AND t.k IN (SELECT p FROM v)
+1140	SELECT SUM(v.p) OVER (), COUNT(*) FROM v WHERE v.p LIKE '1' AND 1 = 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE NOT t.b BETWEEN 1 AND 2 AND t.c != t.a
+0	SELECT ANY_VALUE(v.q), COUNT(*) FROM v WHERE v.p IS NULL AND NOT v.p > 1
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.u <= 1 AND (g.a = 1 OR NULL)) SELECT q.e FROM q
+1140	SELECT g.a, COUNT(*) FROM g
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.x
+1140	SELECT MAX(v.s), v.q + 1 AS e FROM v WHERE 1 = COALESCE(v.s, 1) ORDER BY v.s
+1140	SELECT DISTINCT t.c, SUM(t.k) FROM t WHERE (t.c = 1 OR NULL) AND (t.k = 1) = TRUE AND t.k = 1 LIMIT 3
+1140	SELECT DISTINCT v.d, SUM(v.s) FROM v WHERE v.q LIKE '1%' LIMIT 3
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.u = g.a) SELECT q.e FROM q
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE (t.c IS NULL OR t.k > 1) AND IFNULL(t.a, 0) > 1
+1140	SELECT g.x, COUNT(*) FROM g
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE t.c = t.a AND t.b <= 1 AND t.a <= 1
+1140	SELECT IF(g.u > 1, MIN(g.b), 2) FROM g WHERE NOT g.a BETWEEN 1 AND 2 AND RAND() < 2 AND g.b >= 2
+1140	SELECT v.s, COUNT(*) FROM v
+1140	SELECT v.d, COUNT(*) FROM v WHERE LENGTH(v.s) > 2 AND NOT (v.p IS NOT NULL)
+1140	SELECT w.i, COUNT(*) FROM w WHERE 1 = 1 AND w.j = 1 + 1
+1140	SELECT w.j, COUNT(*) FROM w
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g WHERE g.b > 1 + 1 ORDER BY g.a
+1140	SELECT v.d, COUNT(*) FROM v
+1140	SELECT t.a FROM t HAVING COUNT(t.b) > 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE NOT t.a > 1 AND t.k <> 1
+0	SELECT MAX(t.k), t.c + 1 AS e FROM t WHERE LENGTH(t.c) > 2 AND t.a = NULL AND t.b > 1 ORDER BY t.k
+0	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE NOT (g.u <> 1 OR g.x <> 1) AND (g.x = 1 OR g.b = 1)) SELECT q.e FROM q
+1140	SELECT MAX(g.u), g.a + 1 AS e FROM g WHERE NOT NOT g.u ORDER BY g.u
+1140	SELECT SUM(w.h) OVER (), COUNT(*) FROM w WHERE (w.j = 1 OR FALSE) AND 1 = COALESCE(w.id, 1)
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE NOT (t.b IS NOT NULL) AND NOT (t.a IS NOT NULL)
+1140	SELECT IF(v.p > 1, MIN(v.s), 2) FROM v WHERE v.s = (SELECT MAX(p) FROM v)
+0	WITH q AS (SELECT v.q AS e, COUNT(*) FROM v WHERE NOT v.q <> 1) SELECT q.e FROM q
+1140	SELECT g.a, COUNT(*) FROM g WHERE LENGTH(g.a) > 2
+1140	SELECT t.k FROM t HAVING COUNT(t.a) > 1
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.k NOT IN (1) AND 1 = 0 AND TRUE
+1140	SELECT DISTINCT v.d, SUM(v.p) FROM v WHERE (v.s = 1 OR FALSE) LIMIT 3
+1140	SELECT DISTINCT t.c, SUM(t.b) FROM t LIMIT 3
+1140	SELECT IF(v.s > 1, MIN(v.p), 2) FROM v WHERE (v.d = 1 OR NULL)
+1140	SELECT SUM(v.q) OVER (), COUNT(*) FROM v WHERE v.q NOT IN (1, 2)
+1140	SELECT g.u FROM g WHERE 1 = COALESCE(g.b, 1) HAVING COUNT(g.b) > 1
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.c) FROM t WHERE NOT NOT t.k) q
+1140	SELECT g.x FROM g WHERE NOT (g.a > 1 AND g.b = 1) AND g.b > NULL AND g.b NOT LIKE '1%' HAVING COUNT(g.b) > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE 1 < t.a AND NOT NOT t.c AND t.k IN (1, 2)
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.a <=> 1 AND g.a > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.a BETWEEN 0 AND 1
+1140	SELECT g.x, COUNT(*) FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.a) AND g.b IS NULL
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a REGEXP '1' AND CASE WHEN g.b > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.u != g.a
+0	SELECT w.h, COUNT(*) FROM w WHERE w.h IN (1) AND (w.id, w.h) IN ((1, 2))
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u XOR g.b AND g.x = 1 + 1
+1140	SELECT t.a FROM t WHERE 1 = 0 AND t.a = (SELECT MAX(p) FROM v) HAVING COUNT(t.b) > 1
+1140	SELECT MAX(g.b), g.u + 1 AS e FROM g WHERE 1 = COALESCE(g.a, 1) ORDER BY g.b
+0	SELECT g.x FROM g WHERE RAND() < 2 AND (g.x, g.b) = (1, 2) HAVING COUNT(g.b) > 1
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE g.a & 1 = 1 AND TRUE ORDER BY g.x
+0	SELECT g.a, COUNT(*) FROM g WHERE (g.x = 1) = TRUE AND NOT (g.u <> 1 OR g.b <> 1)
+1140	SELECT DISTINCT v.p, SUM(v.d) FROM v WHERE v.d LIKE '1' AND 1 = v.q LIMIT 3
+1140	SELECT DISTINCT t.k, SUM(t.a) FROM t WHERE t.a > t.c AND t.c <= 1 AND t.a IN (SELECT p FROM v) LIMIT 3
+1140	SELECT w.h, COUNT(*) FROM w WHERE NOT w.id > 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.b BETWEEN 1 AND 1 AND g.u BETWEEN 0 AND 1 AND g.x <> 1
+1140	SELECT DISTINCT g.a, SUM(g.x) FROM g WHERE NOT g.a BETWEEN 1 AND 2 LIMIT 3
+1140	SELECT t.a, COUNT(*) FROM t WHERE (t.b, t.c) = (1, 2) AND t.c = t.a + 0
+1140	SELECT IF(g.a > 1, MIN(g.b), 2) FROM g WHERE NOT NOT g.b AND g.x IS TRUE
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k + 1 = 2 AND (t.c = 1 OR NULL)
+1140	SELECT q.e FROM (SELECT v.s AS e, AVG(v.q) FROM v WHERE (v.p = 1 OR 1 = 0)) q
+1140	SELECT t.c, COUNT(*) FROM t WHERE NOT t.k = 1 AND 1 = 1
+1140	SELECT MAX(v.d), v.p + 1 AS e FROM v WHERE (v.d = 1) = TRUE ORDER BY v.d
+1140	SELECT DISTINCT v.s, SUM(v.p) FROM v WHERE NOT v.d > 1 LIMIT 3
+1140	SELECT t.k FROM t WHERE (t.c = 1 AND t.b = 1 OR t.c = 1 AND t.b = 2) HAVING COUNT(t.b) > 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.a)
+1140	SELECT g.u FROM g WHERE g.b IN (1, 2) AND CASE WHEN g.u > 1 THEN 1 ELSE 0 END = 1 HAVING COUNT(g.b) > 1
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.b) FROM g WHERE g.u > g.x) q
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE v.d = -1) SELECT q.e FROM q
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE NOT (v.s > 1 AND v.d = 1) AND v.q <=> v.p AND LENGTH(v.s) > 2) SELECT q.e FROM q
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.c = (SELECT MAX(p) FROM v) AND (t.k = 1 OR t.k = 1 AND t.a = 1)
+1140	SELECT w.i, COUNT(*) FROM w WHERE 1 < w.i
+1140	SELECT DISTINCT v.q, SUM(v.d) FROM v WHERE NOT (v.s IS NOT NULL) AND NOT (v.q > 1 AND v.d = 1) LIMIT 3
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.b <> 1
+0	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE 1 = 1 AND t.a = 1 AND t.a NOT LIKE '1%' LIMIT 3
+1140	SELECT t.c FROM t WHERE t.a IS TRUE AND t.k NOT IN (1) AND (t.b = 1 OR t.b = 1 AND t.a = 1) HAVING COUNT(t.a) > 1
+1140	SELECT q.e FROM (SELECT v.q AS e, AVG(v.p) FROM v WHERE (v.q = 1) = TRUE) q
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.d > 1 AND NOT v.s <> 1 AND IFNULL(v.q, 0) > 1
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a <> 1
+0	SELECT t.k, COUNT(*) FROM t WHERE 1 < t.a AND (t.a, t.c) IN ((1, 2)) AND (t.b = 1 OR NULL)
+1140	SELECT MAX(g.b), g.u + 1 AS e FROM g WHERE CASE WHEN g.a > 1 THEN 1 ELSE 0 END = 1 AND g.u NOT IN (1, 2) ORDER BY g.b
+1140	SELECT DISTINCT w.i, SUM(w.j) FROM w WHERE 1 = 0 AND (w.h = 1 OR w.h = 1 AND w.i = 1) LIMIT 3
+1140	SELECT g.x, COUNT(*) FROM g WHERE (g.x = 1 OR g.x = 1)
+1140	SELECT q.e FROM (SELECT w.i AS e, AVG(w.j) FROM w WHERE w.id IN (SELECT p FROM v) AND NOT w.j BETWEEN 1 AND 2) q
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.b = @z AND t.k = @z AND NOT t.c <> 1
+1140	SELECT g.x FROM g WHERE g.u <=> g.b AND g.x = g.b HAVING COUNT(g.u) > 1
+1140	SELECT MAX(t.a), t.k + 1 AS e FROM t WHERE t.k IN (1, 1) ORDER BY t.a
+1140	SELECT MAX(g.u), g.x + 1 AS e FROM g WHERE g.x > g.b AND LENGTH(g.x) > 2 ORDER BY g.u
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE g.x NOT LIKE '1%' AND g.b = @z AND g.u LIKE '1') SELECT q.e FROM q
+1140	SELECT v.s, COUNT(*) FROM v WHERE NOT NOT v.d
+1140	SELECT SUM(w.i) OVER (), COUNT(*) FROM w
+0	SELECT g.b, COUNT(*) FROM g WHERE (g.u, g.a) IN ((1, 2))
+1140	SELECT DISTINCT w.i, SUM(w.id) FROM w WHERE 1 < w.id LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE (g.a = 1 AND g.u = 1 OR g.a = 1 AND g.u = 2)
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g
+1140	SELECT t.c, COUNT(*) FROM t WHERE (t.c IS NULL OR t.k > 1)
+1140	SELECT DISTINCT g.x, SUM(g.u) FROM g WHERE g.a BETWEEN 0 AND 1 LIMIT 3
+1140	SELECT t.a FROM t WHERE NOT t.b AND t.k NOT LIKE '1%' HAVING COUNT(t.k) > 1
+1140	SELECT IF(g.u > 1, MIN(g.b), 2) FROM g WHERE g.u <= 1 AND TRUE
+0	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.a = 1 + 1) SELECT q.e FROM q
+1140	SELECT t.k, COUNT(*) FROM t WHERE (t.k = 1 OR t.k = 1)
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a <=> 1 AND g.u > 1 + 1
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t LIMIT 3
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.a) FROM g WHERE g.b <= 1 AND g.u REGEXP '1') q
+1140	SELECT v.q, COUNT(*) FROM v WHERE NOT v.p AND v.p LIKE '1%'
+0	SELECT w.h, COUNT(*) FROM w WHERE (w.i, w.h) IN ((1, 2)) AND w.j <=> w.i
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE t.k LIKE '1' AND (t.a = 1 OR t.a = 1)) SELECT q.e FROM q
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE t.a != t.k AND t.a BETWEEN 1 AND 1
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE NOT t.k
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE g.b > g.a AND (g.b > 1 OR g.u < 1)
+1140	SELECT w.i FROM w WHERE w.id > 1 HAVING COUNT(w.h) > 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE 1 < g.a AND (g.a = 1) = TRUE
+1140	SELECT IF(g.b > 1, MIN(g.u), 2) FROM g WHERE (g.b = 1 OR g.b = 1) AND g.a > g.x
+1140	SELECT v.s, COUNT(*) FROM v WHERE (v.q > 1 OR v.p < 1)
+0	SELECT SUM(v.p) OVER (), COUNT(*) FROM v WHERE v.p = 1 + 1 AND (v.q = 1 OR v.p = 1) AND NOT (v.q > 1 AND v.d = 1)
+0	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE RAND() < 2 AND t.c = 1 ORDER BY t.b
+1140	SELECT DISTINCT v.d, SUM(v.p) FROM v LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x NOT LIKE '1%' AND g.x = 1
+0	SELECT g.u, COUNT(*) FROM g WHERE NOT g.a
+1140	SELECT g.x FROM g WHERE g.a IS NOT NULL AND (g.x = 1) = TRUE HAVING COUNT(g.b) > 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.a >= 2 AND g.x = -1
+1140	SELECT MAX(g.x), g.b + 1 AS e FROM g WHERE 1 = 0 AND (g.b = 1 OR g.b = 1 AND g.a = 1) ORDER BY g.x
+0	SELECT ANY_VALUE(w.j), COUNT(*) FROM w WHERE (w.i = 1 OR w.i = 2) AND CASE WHEN w.j > 1 THEN 1 ELSE 0 END = 1 AND w.i = @z
+1140	SELECT w.id FROM w HAVING COUNT(w.h) > 1
+0	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g WHERE RAND() < 2 AND g.a = NULL) SELECT q.e FROM q
+0	SELECT ANY_VALUE(v.s), COUNT(*) FROM v WHERE NOT v.q <> 1 AND RAND() < 2
+0	SELECT v.p, COUNT(*) FROM v WHERE v.p = NULL
+1140	SELECT IF(t.k > 1, MIN(t.a), 2) FROM t WHERE t.b > NULL
+1140	SELECT MAX(v.s), v.p + 1 AS e FROM v WHERE v.d <> 1 AND v.d <= 1 AND v.p IN (SELECT p FROM v) ORDER BY v.s
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE t.c = t.c AND t.c <=> t.a
+1140	SELECT MAX(w.h), w.id + 1 AS e FROM w WHERE w.j IN (1, 1) ORDER BY w.h
+1140	SELECT DISTINCT g.b, SUM(g.a) FROM g WHERE g.u <= 1 AND NOT g.x LIMIT 3
+1140	SELECT w.id, COUNT(*) FROM w WHERE NOT w.h <> 1
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.c >= 2 AND (t.c = 1 OR FALSE)) SELECT q.e FROM q
+1140	SELECT t.b FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.a) AND (t.a = 1 OR NULL) AND t.k IS NOT NULL HAVING COUNT(t.k) > 1
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.x IS NOT NULL) SELECT q.e FROM q
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.u IS NOT NULL AND g.x IN (SELECT p FROM v) AND (g.a = 1 OR 1 = 0)
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE NOT (t.b > 1 AND t.c = 1)
+1140	SELECT DISTINCT w.h, SUM(w.id) FROM w LIMIT 3
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.b) FROM t WHERE t.a IN (1, 2) AND t.a REGEXP '1') q
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.c IN (SELECT p FROM v) AND LENGTH(t.a) > 2
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE NOT (g.b IS NOT NULL) AND RAND() < 2 AND TRUE
+1140	SELECT IF(v.q > 1, MIN(v.p), 2) FROM v
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE g.a IS TRUE
+1140	SELECT w.h, COUNT(*) FROM w WHERE w.j > NULL AND (w.i > 1 OR w.h < 1) AND w.i = NULL
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.c) FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.c) AND 1 = t.k) q
+1140	SELECT DISTINCT w.h, SUM(w.i) FROM w WHERE w.id IN (1, 1) AND (w.j > 1 OR w.id < 1) AND 1 = 0 LIMIT 3
+1140	SELECT IF(t.b > 1, MIN(t.k), 2) FROM t WHERE ABS(t.k) = 1 AND CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT IF(t.b > 1, MIN(t.k), 2) FROM t WHERE t.a >= 2 AND t.c = t.k + 0
+1140	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g WHERE g.x IS TRUE
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.u > g.a AND NOT (g.b IS NOT NULL) AND g.x = g.b
+1140	SELECT IF(t.a > 1, MIN(t.c), 2) FROM t WHERE 1 < t.b
+1140	SELECT t.c FROM t WHERE (t.b > 1 OR t.k < 1) AND t.k = (SELECT MAX(p) FROM v) HAVING COUNT(t.k) > 1
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE t.k NOT IN (1) AND (t.b = 1) = TRUE
+0	SELECT w.j, COUNT(*) FROM w WHERE w.id = -1 AND NOT NOT w.i
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.b = 1
+0	SELECT IF(g.a > 1, MIN(g.b), 2) FROM g WHERE g.b REGEXP '1' AND (g.a, g.x) IN ((1, 2)) AND (g.b = 1 OR g.b = 1)
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.c) FROM t WHERE t.a >= 2 AND t.a AND t.a + 1 = 2) q
+1140	SELECT t.c, COUNT(*) FROM t WHERE NOT t.k = 1 AND (t.k = 1) = 1 AND 1 = 0
+1140	SELECT IF(t.k > 1, MIN(t.a), 2) FROM t WHERE (t.a = 1 OR t.a = 1) AND t.k BETWEEN 0 AND 1
+1140	SELECT MAX(v.q), v.d + 1 AS e FROM v WHERE v.p <= 1 AND v.s IS NOT TRUE AND v.s = 1 ORDER BY v.q
+1140	SELECT DISTINCT t.a, SUM(t.c) FROM t WHERE t.c IS NOT NULL AND IFNULL(t.b, 0) > 1 AND (t.a = 1) = 1 LIMIT 3
+1140	SELECT g.u FROM g WHERE g.b AND g.x >= 2 HAVING COUNT(g.a) > 1
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u > 1 AND 1 = 0 AND (g.u = 1) = TRUE
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.k) FROM t WHERE t.c IS TRUE) q
+0	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE NOT t.a AND IFNULL(t.a, 0) > 1) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE (t.k = 1 OR t.b = 1) AND NOT NOT t.b
+1140	SELECT t.a FROM t WHERE t.a IS NOT NULL AND t.c <=> 1 HAVING COUNT(t.b) > 1
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE IFNULL(g.x, 0) > 1 AND g.u AND g.a = g.b) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE 1 = t.c
+1140	SELECT IF(v.s > 1, MIN(v.p), 2) FROM v WHERE v.s > NULL
+1140	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE IFNULL(w.h, 0) > 1 AND w.i IN (1, 2) AND w.i != w.id) SELECT q.e FROM q
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.a != g.u AND g.b > 1 + 1
+1140	SELECT w.j, COUNT(*) FROM w WHERE 1 = 1 AND w.h = (SELECT MAX(p) FROM v) AND w.i NOT LIKE '1%'
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.q = (SELECT MAX(p) FROM v) AND (v.q = 1 OR NULL)
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE NOT g.x = 1) q
+1140	SELECT MAX(t.c), t.a + 1 AS e FROM t WHERE (t.a IS NULL OR t.c > 1) ORDER BY t.c
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE 1 = 1 AND (t.a = 1 OR t.a = 2) LIMIT 3
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.x = @z AND NOT g.b > 1
+1140	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE (t.a = 1 OR t.k = 1) AND NOT NOT t.b ORDER BY t.b
+1140	SELECT g.x FROM g HAVING COUNT(g.b) > 1
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE (g.x = 1 OR FALSE) AND g.a > 1 + 1
+0	SELECT DISTINCT g.x, SUM(g.b) FROM g WHERE g.b = 1 LIMIT 3
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE t.b IS NOT NULL AND t.b IS TRUE AND t.b > NULL
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE (g.x = 1 AND g.a = 1 OR g.x = 1 AND g.a = 2)) SELECT q.e FROM q
+1140	SELECT MAX(g.u), g.a + 1 AS e FROM g WHERE (g.u, g.x) IN ((1, 2)) AND RAND() < 2 AND g.a IS NOT NULL ORDER BY g.u
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE NOT t.k AND t.c IS TRUE
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE g.b BETWEEN 1 AND 1 AND (g.b = 1) = TRUE
+1140	SELECT IF(v.p > 1, MIN(v.q), 2) FROM v WHERE (v.s = 1 OR v.s = 2) AND v.p > v.s
+1140	SELECT t.c FROM t WHERE t.c NOT LIKE '1%' HAVING COUNT(t.a) > 1
+1140	SELECT MAX(w.h), w.id + 1 AS e FROM w WHERE w.i IN (1, 1) AND w.i IS NOT NULL AND (w.h, w.i) = (1, 2) ORDER BY w.h
+1140	SELECT g.a FROM g WHERE g.x NOT LIKE '1%' HAVING COUNT(g.x) > 1
+1140	SELECT SUM(v.p) OVER (), COUNT(*) FROM v WHERE v.d > NULL
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.a IS NULL AND RAND() < 2
+1140	SELECT IF(t.b > 1, MIN(t.c), 2) FROM t WHERE 1 = 0 AND (t.b = 1 OR NULL) AND TRUE
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.c <=> t.k
+1140	SELECT g.a FROM g WHERE (g.u IS NULL OR g.b > 1) HAVING COUNT(g.x) > 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.x >= 2
+1140	SELECT DISTINCT g.x, SUM(g.a) FROM g LIMIT 3
+1140	SELECT SUM(v.q) OVER (), COUNT(*) FROM v WHERE v.s IN (1, 1)
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x IS NOT TRUE
+1140	SELECT g.a, COUNT(*) FROM g WHERE NOT g.b <> 1 AND 1 = g.x
+1140	SELECT g.a, COUNT(*) FROM g WHERE IFNULL(g.x, 0) > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.b & 1 = 1 AND (g.b = 1 OR 1 = 0) AND (g.u = 1 OR g.u = 1 AND g.x = 1)
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE NOT t.k BETWEEN 1 AND 2 AND t.k BETWEEN 1 AND 1 LIMIT 3
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.a) FROM t WHERE RAND() < 2 AND t.a <=> 1) q
+1140	SELECT g.a, COUNT(*) FROM g WHERE ABS(g.b) = 1 AND (g.a = 1 OR g.a = 2)
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE NOT (t.a <> 1 OR t.k <> 1) AND t.a NOT IN (1)
+0	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE w.id = NULL AND w.h) SELECT q.e FROM q
+1140	SELECT DISTINCT g.a, SUM(g.u) FROM g WHERE g.b IS NOT NULL AND (g.x IS NULL OR g.a > 1) AND g.u IN (SELECT p FROM v) LIMIT 3
+1140	SELECT IF(g.a > 1, MIN(g.u), 2) FROM g WHERE NOT g.u = 1
+1140	SELECT IF(w.j > 1, MIN(w.h), 2) FROM w WHERE w.h = 1 AND w.h > NULL
+1140	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE g.a NOT LIKE '1%'
+1140	SELECT SUM(v.q) OVER (), COUNT(*) FROM v WHERE v.s + 1 = 2
+1140	SELECT t.c, COUNT(*) FROM t WHERE NOT (t.c IS NOT NULL) AND t.a <> 1
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.u) FROM g WHERE g.x & 1 = 1 AND (g.u = 1) = 1) q
+1140	SELECT DISTINCT v.p, SUM(v.s) FROM v LIMIT 3
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k XOR t.a
+0	SELECT g.x FROM g WHERE NOT g.a <> 1 HAVING COUNT(g.a) > 1
+1140	SELECT DISTINCT g.x, SUM(g.b) FROM g WHERE NOT (g.u > 1 AND g.b = 1) AND g.u & 1 = 1 LIMIT 3
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.k) FROM t WHERE t.a = t.b + 0 AND 1 = 1) q
+1140	SELECT MAX(t.b), t.a + 1 AS e FROM t WHERE NOT t.b BETWEEN 1 AND 2 AND t.a IN (SELECT p FROM v) ORDER BY t.b
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t
+1140	SELECT MAX(v.p), v.d + 1 AS e FROM v WHERE v.p NOT IN (1, 2) ORDER BY v.p
+1140	SELECT DISTINCT v.p, SUM(v.s) FROM v WHERE v.p IS NOT TRUE AND (v.d = 1 OR 1 = 0) AND NOT NOT v.q LIMIT 3
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u > 1 + 1
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.p LIKE '1%'
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.b & 1 = 1 AND (t.b = 1 OR FALSE)
+0	SELECT v.q, COUNT(*) FROM v WHERE NOT v.s AND v.q IN (1)
+1140	SELECT IF(g.a > 1, MIN(g.b), 2) FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.x)
+1140	SELECT v.d, COUNT(*) FROM v WHERE (v.d = 1 OR NULL)
+1140	SELECT t.c FROM t WHERE NOT t.b BETWEEN 1 AND 2 AND t.b BETWEEN 1 AND 1 HAVING COUNT(t.b) > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k NOT IN (1) AND t.a NOT IN (1, 2)
+1140	SELECT IF(t.c > 1, MIN(t.b), 2) FROM t WHERE t.k IN (SELECT p FROM v)
+1140	SELECT SUM(v.s) OVER (), COUNT(*) FROM v WHERE CASE WHEN v.d > 1 THEN 1 ELSE 0 END = 1 AND v.s IS NULL
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.k) FROM t) q
+1140	SELECT MAX(g.b), g.x + 1 AS e FROM g ORDER BY g.b
+1140	SELECT t.b FROM t WHERE t.k IN (1) AND t.a IS NULL HAVING COUNT(t.c) > 1
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t
+0	SELECT MAX(w.h), w.id + 1 AS e FROM w WHERE w.j > NULL AND NOT w.id ORDER BY w.h
+0	SELECT g.u, COUNT(*) FROM g WHERE g.u = 1 + 1
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE t.k LIKE '1'
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.c > 1
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE (g.u = 1 OR FALSE) AND g.a != g.x
+1140	SELECT t.k, COUNT(*) FROM t WHERE (t.a = 1 OR FALSE) AND t.c IN (1, 1) AND t.k = (SELECT MAX(p) FROM v)
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.a IN (1, 2) AND CASE WHEN g.a > 1 THEN 1 ELSE 0 END = 1) SELECT q.e FROM q
+1140	SELECT IF(g.b > 1, MIN(g.u), 2) FROM g WHERE g.x IN (1, 1)
+1140	SELECT DISTINCT t.c, SUM(t.a) FROM t WHERE NOT (t.k IS NOT NULL) LIMIT 3
+1140	SELECT MAX(g.b), g.u + 1 AS e FROM g WHERE g.x = 1 + 1 ORDER BY g.b
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.k) FROM t WHERE 1 = t.k) q
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.c IN (1, 1)
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE NOT t.b > 1 LIMIT 3
+1140	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE (t.b > 1 OR t.a < 1) ORDER BY t.b
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE t.c = 1 + 1 AND RAND() < 2
+1140	SELECT DISTINCT t.a, SUM(t.k) FROM t WHERE (t.b = 1) = 1 AND t.b IN (1, 2) AND t.b LIKE '1' LIMIT 3
+1140	SELECT MAX(t.b), t.a + 1 AS e FROM t WHERE t.b = t.b AND t.b IN (SELECT p FROM v) ORDER BY t.b
+1140	SELECT IF(g.a > 1, MIN(g.x), 2) FROM g WHERE NOT g.b = 1
+1140	SELECT w.id, COUNT(*) FROM w WHERE LENGTH(w.id) > 2
+1140	SELECT w.j, COUNT(*) FROM w WHERE EXISTS (SELECT 1 FROM v WHERE v.p = w.id)
+1140	SELECT IF(t.c > 1, MIN(t.k), 2) FROM t WHERE (t.c = 1 OR 1 = 0)
+1140	SELECT q.e FROM (SELECT v.p AS e, AVG(v.d) FROM v WHERE (v.q = 1) = TRUE AND (v.d = 1 OR v.d = 1 AND v.s = 1) AND NOT v.s <> 1) q
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.k & 1 = 1 AND 1 = t.a
+0	SELECT MAX(t.b), t.k + 1 AS e FROM t WHERE RAND() < 2 AND NOT t.b = 1 AND NOT (t.b <> 1 OR t.k <> 1) ORDER BY t.b
+1140	SELECT w.i FROM w HAVING COUNT(w.id) > 1
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE g.u > 1 + 1 AND g.x = 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE ABS(t.b) = 1 AND (t.k IS NULL OR t.a > 1)
+1140	SELECT MAX(g.b), g.u + 1 AS e FROM g ORDER BY g.b
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.u <> 1) SELECT q.e FROM q
+1140	SELECT g.x, COUNT(*) FROM g WHERE 1 < g.x AND g.u AND g.b IN (SELECT p FROM v)
+1140	SELECT w.h, COUNT(*) FROM w WHERE w.j AND w.h <> 1
+1140	SELECT q.e FROM (SELECT v.q AS e, AVG(v.p) FROM v WHERE v.d & 1 = 1) q
+1140	SELECT MAX(g.u), g.a + 1 AS e FROM g WHERE g.x NOT IN (1) ORDER BY g.u
+0	WITH q AS (SELECT w.j AS e, COUNT(*) FROM w WHERE (w.i, w.j) = (1, 2) AND w.h LIKE '1%') SELECT q.e FROM q
+0	SELECT g.x FROM g WHERE g.u = NULL AND g.x > g.u HAVING COUNT(g.u) > 1
+1140	SELECT q.e FROM (SELECT w.id AS e, AVG(w.j) FROM w WHERE w.i IN (1, 1) AND w.h = -1) q
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k > t.b AND t.b <=> 1
+1140	SELECT q.e FROM (SELECT g.u AS e, AVG(g.b) FROM g WHERE (g.b, g.x) IN ((1, 2))) q
+1140	SELECT v.d, COUNT(*) FROM v WHERE RAND() < 2 AND CASE WHEN v.p > 1 THEN 1 ELSE 0 END = 1 AND v.d BETWEEN 1 AND 1
+1140	SELECT IF(t.b > 1, MIN(t.a), 2) FROM t
+1140	SELECT v.p, COUNT(*) FROM v WHERE (v.p > 1 OR v.q < 1) AND v.p >= 2
+1140	WITH q AS (SELECT v.q AS e, COUNT(*) FROM v WHERE v.q BETWEEN 0 AND 1 AND RAND() < 2) SELECT q.e FROM q
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.x = 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE (g.u = 1 OR NULL) AND (g.u = 1 OR g.u = 2)
+1140	SELECT MAX(t.c), t.a + 1 AS e FROM t WHERE t.k = NULL AND NOT t.b = 1 ORDER BY t.c
+1140	SELECT SUM(w.h) OVER (), COUNT(*) FROM w WHERE w.i != w.h AND EXISTS (SELECT 1 FROM v WHERE v.p = w.h) AND (w.id = 1 OR w.id = 1 AND w.j = 1)
+1140	SELECT DISTINCT v.q, SUM(v.d) FROM v WHERE 1 = v.p LIMIT 3
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.b) FROM g WHERE g.b = @z) q
+0	SELECT g.x, COUNT(*) FROM g WHERE g.b IN (1)
+0	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE g.u LIKE '1%' AND (g.x, g.u) IN ((1, 2))
+0	SELECT ANY_VALUE(v.p), COUNT(*) FROM v WHERE NOT v.q BETWEEN 1 AND 2
+0	SELECT DISTINCT g.x, SUM(g.u) FROM g WHERE 1 = COALESCE(g.x, 1) AND g.b = 1 + 1 LIMIT 3
+1140	SELECT MAX(v.d), v.s + 1 AS e FROM v WHERE RAND() < 2 AND v.p >= 2 ORDER BY v.d
+1140	SELECT g.b FROM g WHERE IFNULL(g.b, 0) > 1 HAVING COUNT(g.x) > 1
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE (g.x = 1 AND g.a = 1 OR g.x = 1 AND g.a = 2)
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE (t.k = 1 OR t.k = 1 AND t.c = 1) LIMIT 3
+0	SELECT DISTINCT t.c, SUM(t.a) FROM t WHERE t.b IS NOT TRUE AND (t.b, t.a) = (1, 2) AND t.a IS NOT TRUE LIMIT 3
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.x <> 1 AND EXISTS (SELECT 1 FROM v WHERE v.p = g.a) AND g.b >= 2
+1140	SELECT DISTINCT g.b, SUM(g.u) FROM g WHERE g.x BETWEEN 0 AND 1 LIMIT 3
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k = 1 AND (t.b = 1 OR 1 = 0)
+0	SELECT g.b, COUNT(*) FROM g WHERE NOT (g.a <> 1 OR g.x <> 1) AND g.a REGEXP '1' AND NOT (g.u IS NOT NULL)
+1140	WITH q AS (SELECT v.s AS e, COUNT(*) FROM v WHERE NOT NOT v.p AND (v.d = 1) = TRUE AND (v.d, v.q) IN ((1, 2))) SELECT q.e FROM q
+1140	SELECT t.c, COUNT(*) FROM t WHERE NOT t.k = 1
+1140	SELECT DISTINCT t.b, SUM(t.k) FROM t LIMIT 3
+1140	SELECT MAX(g.x), g.a + 1 AS e FROM g WHERE NOT (g.a IS NOT NULL) AND NOT g.u = 1 ORDER BY g.x
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.k) FROM t WHERE NOT (t.c <> 1 OR t.b <> 1)) q
+1140	SELECT DISTINCT t.c, SUM(t.b) FROM t WHERE NOT t.k = 1 LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.a IN (1, 1) AND g.b = 1
+0	SELECT IF(v.d > 1, MIN(v.p), 2) FROM v WHERE (v.d, v.p) = (1, 2)
+0	SELECT t.c, COUNT(*) FROM t WHERE t.k > 1 + 1 AND t.a = -1
+1140	SELECT t.k, COUNT(*) FROM t WHERE RAND() < 2 AND (t.k = 1 OR t.c = 1) AND NOT t.a = 1
+1140	SELECT t.b FROM t WHERE t.a > 1 + 1 HAVING COUNT(t.k) > 1
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.a) FROM g) q
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u LIKE '1%'
+0	SELECT IF(g.b > 1, MIN(g.u), 2) FROM g WHERE g.u = -1 AND g.u + 1 = 2 AND g.u = g.x + 0
+1140	SELECT g.x, COUNT(*) FROM g WHERE (g.x > 1 OR g.b < 1)
+1140	SELECT g.x, COUNT(*) FROM g WHERE (g.u = 1 OR FALSE)
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.k) FROM t WHERE t.b IS NOT TRUE) q
+1140	SELECT t.k FROM t WHERE t.c = 1 AND t.a BETWEEN 1 AND 1 HAVING COUNT(t.a) > 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.b = (SELECT MAX(p) FROM v) AND g.u & 1 = 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.a
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.b REGEXP '1' AND ABS(g.u) = 1
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE (g.a > 1 OR g.b < 1) AND 1 = g.u
+0	SELECT MAX(t.c), t.k + 1 AS e FROM t WHERE t.b NOT IN (1, 2) AND NOT (t.a <> 1 OR t.c <> 1) AND LENGTH(t.a) > 2 ORDER BY t.c
+1140	SELECT w.id FROM w WHERE (w.i = 1 OR w.i = 1) HAVING COUNT(w.h) > 1
+1140	SELECT DISTINCT t.c, SUM(t.k) FROM t WHERE (t.a IS NULL OR t.b > 1) LIMIT 3
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.b) FROM t WHERE (t.c = 1 OR t.c = 1 AND t.k = 1) AND EXISTS (SELECT 1 FROM v WHERE v.p = t.a) AND (t.b = 1) = TRUE) q
+0	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE w.id = 1 + 1 AND w.j = -1) SELECT q.e FROM q
+1140	SELECT w.h, COUNT(*) FROM w WHERE w.id = w.i
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE CASE WHEN g.u > 1 THEN 1 ELSE 0 END = 1 AND (g.x = 1 OR 1 = 0)) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE (t.k = 1 OR t.a = 1) AND (t.a = 1 AND t.k = 1 OR t.a = 1 AND t.k = 2)
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.x > 1) SELECT q.e FROM q
+1140	SELECT IF(t.k > 1, MIN(t.b), 2) FROM t
+0	SELECT t.b, COUNT(*) FROM t WHERE (t.c, t.a) IN ((1, 2)) AND t.c IN (1, 1)
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.x REGEXP '1' AND EXISTS (SELECT 1 FROM v WHERE v.p = g.a)
+1140	SELECT MAX(t.k), t.c + 1 AS e FROM t WHERE NOT t.a > 1 AND (t.b = 1) = TRUE ORDER BY t.k
+1140	SELECT v.s, COUNT(*) FROM v WHERE NOT v.d AND 1 = COALESCE(v.q, 1)
+0	SELECT IF(w.i > 1, MIN(w.id), 2) FROM w WHERE w.i = 1
+0	SELECT t.k FROM t WHERE NOT t.k <> 1 AND 1 = COALESCE(t.c, 1) HAVING COUNT(t.b) > 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE (t.k IS NULL OR t.c > 1)
+1140	SELECT g.b FROM g WHERE (g.a = 1 OR g.a = 1) AND g.x != g.b HAVING COUNT(g.a) > 1
+1140	SELECT w.id, COUNT(*) FROM w WHERE EXISTS (SELECT 1 FROM v WHERE v.p = w.j) AND (w.j > 1 OR w.id < 1) AND (w.i = 1 OR FALSE)
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.id LIKE '1%' AND w.id > 1 + 1
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE (g.a = 1) = 1
+1140	SELECT g.x, COUNT(*) FROM g WHERE 1 = 1
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE t.b > NULL AND LENGTH(t.c) > 2) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.c <= 1 AND t.b <> 1
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE (t.c, t.k) = (1, 2) AND t.b > t.c AND t.k XOR t.b LIMIT 3
+1140	SELECT q.e FROM (SELECT v.d AS e, AVG(v.p) FROM v WHERE v.s REGEXP '1' AND v.s != v.d) q
+1140	SELECT t.c, COUNT(*) FROM t WHERE (t.a = 1 OR t.a = 2)
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.k >= 2 AND t.c >= 2
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE LENGTH(g.a) > 2) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.b) FROM t) q
+1140	SELECT t.a, COUNT(*) FROM t WHERE LENGTH(t.a) > 2
+1140	SELECT t.c FROM t WHERE (t.c = 1 OR FALSE) AND t.a IS NULL HAVING COUNT(t.b) > 1
+0	SELECT ANY_VALUE(v.d), COUNT(*) FROM v WHERE (v.d > 1 OR v.q < 1) AND (v.d > 1 OR v.p < 1)
+1140	SELECT w.id, COUNT(*) FROM w WHERE NOT w.h <> 1 AND NOT w.h BETWEEN 1 AND 2 AND (w.id = 1) = TRUE
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE NOT (t.b <> 1 OR t.a <> 1) AND t.k XOR t.c) SELECT q.e FROM q
+1140	SELECT DISTINCT w.j, SUM(w.i) FROM w WHERE w.i LIKE '1%' LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE IFNULL(g.a, 0) > 1
+0	SELECT g.u FROM g WHERE g.u = -1 HAVING COUNT(g.x) > 1
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g WHERE g.x XOR g.b ORDER BY g.a
+0	SELECT IF(g.x > 1, MIN(g.u), 2) FROM g WHERE g.b = NULL
+1140	SELECT DISTINCT w.h, SUM(w.j) FROM w LIMIT 3
+1140	SELECT w.h, COUNT(*) FROM w WHERE w.h + 1 = 2 AND w.j > 1 + 1
+1140	SELECT t.k FROM t WHERE t.c = @z AND (t.b = 1 OR t.k = 1) AND (t.a = 1 AND t.k = 1 OR t.a = 1 AND t.k = 2) HAVING COUNT(t.b) > 1
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.b = 1 + 1 AND t.k = @z AND NOT t.b = 1) SELECT q.e FROM q
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE g.b LIKE '1%' ORDER BY g.x
+1140	SELECT g.x, COUNT(*) FROM g WHERE TRUE
+1140	SELECT q.e FROM (SELECT v.s AS e, AVG(v.q) FROM v WHERE v.s > v.d) q
+0	SELECT t.k, COUNT(*) FROM t WHERE t.c LIKE '1%' AND t.c > t.b AND (t.k, t.a) IN ((1, 2))
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.k >= 2 AND t.b BETWEEN 1 AND 1
+1140	SELECT MAX(g.u), g.b + 1 AS e FROM g WHERE (g.u = 1) = 1 AND g.x = (SELECT MAX(p) FROM v) ORDER BY g.u
+1140	SELECT DISTINCT t.b, SUM(t.c) FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.c) AND (t.k = 1 OR t.k = 1) LIMIT 3
+0	SELECT IF(g.x > 1, MIN(g.u), 2) FROM g WHERE 1 < g.a AND LENGTH(g.u) > 2 AND g.b IN (1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.a = 1 OR 1 = 0) AND t.a IN (SELECT p FROM v)
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE (t.c = 1) = TRUE LIMIT 3
+1140	SELECT t.k FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.a) AND t.c LIKE '1' HAVING COUNT(t.c) > 1
+1140	SELECT t.a FROM t WHERE (t.k IS NULL OR t.a > 1) AND t.b XOR t.a HAVING COUNT(t.b) > 1
+1140	SELECT w.i, COUNT(*) FROM w WHERE (w.id > 1 OR w.h < 1)
+1140	SELECT MAX(g.x), g.b + 1 AS e FROM g ORDER BY g.x
+1140	SELECT IF(w.j > 1, MIN(w.i), 2) FROM w WHERE w.id NOT LIKE '1%' AND (w.id = 1 OR w.id = 2) AND 1 = 0
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k NOT LIKE '1%' AND NOT (t.b IS NOT NULL) AND CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.a > g.u AND g.u > g.b
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.b BETWEEN 0 AND 1
+1140	SELECT t.b FROM t WHERE NOT NOT t.a HAVING COUNT(t.k) > 1
+1140	SELECT IF(t.c > 1, MIN(t.b), 2) FROM t WHERE NOT t.b > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.a NOT LIKE '1%' AND g.x > NULL
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.c <> 1
+0	SELECT q.e FROM (SELECT t.b AS e, AVG(t.a) FROM t WHERE NOT t.a > 1 AND t.k = t.b AND (t.k, t.c) IN ((1, 2))) q
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE t.c XOR t.k AND t.c = 1
+1140	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE g.b REGEXP '1'
+1140	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE (t.k = 1 AND t.b = 1 OR t.k = 1 AND t.b = 2) AND t.b NOT IN (1) AND NOT t.b BETWEEN 1 AND 2 ORDER BY t.b
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.d > 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE 1 = COALESCE(t.b, 1)
+0	SELECT w.i, COUNT(*) FROM w WHERE w.i = 1
+1140	SELECT v.q, COUNT(*) FROM v WHERE 1 = COALESCE(v.p, 1)
+1140	SELECT w.i, COUNT(*) FROM w WHERE NOT w.h <> 1 AND w.j = w.j
+1140	SELECT MAX(t.a), t.c + 1 AS e FROM t WHERE t.b IS NOT TRUE AND (t.a = 1 OR t.a = 1 AND t.c = 1) ORDER BY t.a
+1140	SELECT t.a, COUNT(*) FROM t WHERE IFNULL(t.b, 0) > 1
+1140	SELECT IF(g.u > 1, MIN(g.a), 2) FROM g WHERE g.x IS NULL AND g.a IS TRUE
+1140	SELECT MAX(g.u), g.x + 1 AS e FROM g ORDER BY g.u
+1140	SELECT DISTINCT g.x, SUM(g.u) FROM g WHERE g.b + 1 = 2 AND 1 = 0 LIMIT 3
+1140	SELECT IF(w.j > 1, MIN(w.id), 2) FROM w WHERE RAND() < 2 AND w.j >= 2
+1140	SELECT DISTINCT g.a, SUM(g.b) FROM g WHERE g.u IN (1, 2) AND (g.b = 1 OR g.b = 1 AND g.u = 1) LIMIT 3
+1140	SELECT q.e FROM (SELECT v.p AS e, AVG(v.d) FROM v) q
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.b <> 1 AND NOT t.k AND ABS(t.b) = 1
+1140	SELECT DISTINCT g.u, SUM(g.x) FROM g WHERE g.u = (SELECT MAX(p) FROM v) LIMIT 3
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE (g.u, g.a) IN ((1, 2))
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.a) FROM g WHERE NOT (g.u IS NOT NULL) AND g.x <=> 1) q
+1140	SELECT DISTINCT g.a, SUM(g.b) FROM g WHERE g.a > NULL AND g.x <> 1 AND g.x LIKE '1' LIMIT 3
+1140	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g WHERE (g.b = 1 AND g.a = 1 OR g.b = 1 AND g.a = 2) AND g.x > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE NOT (g.x IS NOT NULL) AND RAND() < 2
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.b > 1 + 1 AND NOT (t.k IS NOT NULL) AND t.c > 1
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE g.u >= 2 AND g.x
+1140	SELECT MAX(g.x), g.b + 1 AS e FROM g WHERE g.x NOT LIKE '1%' AND g.u & 1 = 1 ORDER BY g.x
+1140	SELECT DISTINCT w.i, SUM(w.h) FROM w LIMIT 3
+0	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE 1 = 1 AND g.b IN (1) AND (g.x > 1 OR g.b < 1)
+0	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE (t.b = 1 OR 1 = 0) AND t.a NOT IN (1, 2) AND t.a = 1 LIMIT 3
+1140	SELECT g.u, COUNT(*) FROM g WHERE NOT g.a = 1 AND LENGTH(g.x) > 2
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE g.u LIKE '1'
+1140	SELECT IF(g.u > 1, MIN(g.b), 2) FROM g WHERE NOT (g.b IS NOT NULL) AND 1 = 0
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.a = (SELECT MAX(p) FROM v)
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE t.k XOR t.c) SELECT q.e FROM q
+1140	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g WHERE (g.b = 1) = TRUE AND (g.x = 1 OR g.x = 1 AND g.b = 1)) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT t.b > 1
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE t.c & 1 = 1 AND (t.b IS NULL OR t.a > 1)
+1140	SELECT v.d, COUNT(*) FROM v WHERE NOT v.p > 1 AND (v.q = 1 AND v.p = 1 OR v.q = 1 AND v.p = 2) AND v.s XOR v.p
+1140	SELECT DISTINCT w.i, SUM(w.j) FROM w LIMIT 3
+1140	SELECT IF(v.s > 1, MIN(v.p), 2) FROM v WHERE v.p IS NOT NULL AND 1 = v.q
+1140	SELECT IF(g.a > 1, MIN(g.x), 2) FROM g WHERE NOT g.b > 1
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g) SELECT q.e FROM q
+0	SELECT g.x, COUNT(*) FROM g WHERE g.b >= 2 AND (g.b = 1 AND g.a = 1 OR g.b = 1 AND g.a = 2) AND g.u = 1
+1140	SELECT v.d FROM v WHERE 1 = 1 HAVING COUNT(v.p) > 1
+1140	SELECT MAX(g.x), g.b + 1 AS e FROM g WHERE g.a BETWEEN 1 AND 1 ORDER BY g.x
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE (t.c = 1 OR NULL) AND (t.a = 1 OR t.a = 1) AND t.b BETWEEN 0 AND 1
+1140	SELECT IF(w.id > 1, MIN(w.i), 2) FROM w WHERE w.id <=> w.i
+1140	SELECT w.h, COUNT(*) FROM w
+1140	SELECT q.e FROM (SELECT w.h AS e, AVG(w.i) FROM w WHERE w.id = w.h + 0) q
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.k = @z
+1140	SELECT MAX(t.a), t.c + 1 AS e FROM t ORDER BY t.a
+1140	SELECT v.q, COUNT(*) FROM v WHERE v.p IN (1, 1)
+1140	SELECT SUM(w.i) OVER (), COUNT(*) FROM w WHERE CASE WHEN w.i > 1 THEN 1 ELSE 0 END = 1 AND w.id XOR w.h
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.a <= 1 AND (t.k = 1) = 1
+1140	SELECT g.u FROM g WHERE g.a IS NOT NULL AND g.a <=> 1 HAVING COUNT(g.b) > 1
+0	SELECT DISTINCT g.b, SUM(g.u) FROM g WHERE g.b = 1 LIMIT 3
+1140	SELECT MAX(v.d), v.p + 1 AS e FROM v ORDER BY v.d
+0	SELECT DISTINCT t.a, SUM(t.c) FROM t WHERE (t.a = 1 AND t.b = 1 OR t.a = 1 AND t.b = 2) AND t.a = 1 LIMIT 3
+1140	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g WHERE g.b IN (SELECT p FROM v)) SELECT q.e FROM q
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE (t.c = 1 AND t.a = 1 OR t.c = 1 AND t.a = 2) AND t.a BETWEEN 1 AND 1 LIMIT 3
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE v.q = (SELECT MAX(p) FROM v) AND v.s = v.s AND (v.q = 1 AND v.p = 1 OR v.q = 1 AND v.p = 2)) SELECT q.e FROM q
+1140	SELECT g.b FROM g WHERE g.u = (SELECT MAX(p) FROM v) AND NOT g.x HAVING COUNT(g.u) > 1
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.q LIKE '1%' AND v.s NOT IN (1)
+1140	SELECT t.a FROM t HAVING COUNT(t.k) > 1
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE t.c <=> 1
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE NOT g.x BETWEEN 1 AND 2
+0	SELECT w.j, COUNT(*) FROM w WHERE w.h > 1 AND (w.j, w.i) = (1, 2)
+1140	SELECT g.u FROM g WHERE NOT (g.a > 1 AND g.b = 1) AND (g.b = 1 OR 1 = 0) HAVING COUNT(g.b) > 1
+1140	SELECT g.b FROM g WHERE (g.b IS NULL OR g.x > 1) AND g.b LIKE '1%' HAVING COUNT(g.u) > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE 1 = COALESCE(g.u, 1) AND (g.b = 1) = 1
+1140	SELECT g.u FROM g WHERE ABS(g.x) = 1 AND g.x > 1 HAVING COUNT(g.x) > 1
+1140	WITH q AS (SELECT v.d AS e, COUNT(*) FROM v WHERE v.p = v.s + 0) SELECT q.e FROM q
+1140	SELECT IF(v.s > 1, MIN(v.q), 2) FROM v WHERE 1 < v.d AND v.p = -1
+1140	SELECT t.b, COUNT(*) FROM t WHERE 1 = 1 AND t.c = t.a
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE 1 = 1 AND (t.c = 1 OR NULL)) SELECT q.e FROM q
+0	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE NOT (t.k <> 1 OR t.c <> 1) AND NOT (t.c <> 1 OR t.a <> 1)) SELECT q.e FROM q
+1140	SELECT DISTINCT g.a, SUM(g.u) FROM g WHERE g.x = @z AND g.a IN (1, 1) AND g.a XOR g.b LIMIT 3
+1140	SELECT DISTINCT v.d, SUM(v.p) FROM v WHERE v.q > v.d AND v.d > NULL AND 1 < v.s LIMIT 3
+1140	SELECT v.p, COUNT(*) FROM v
+1140	SELECT MAX(w.h), w.id + 1 AS e FROM w ORDER BY w.h
+0	SELECT g.b, COUNT(*) FROM g WHERE (g.u, g.b) = (1, 2) AND (g.u, g.b) = (1, 2)
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.k IS NULL OR t.a > 1) AND NOT (t.c > 1 AND t.a = 1)
+0	SELECT g.u, COUNT(*) FROM g WHERE NOT g.u <> 1 AND 1 = COALESCE(g.b, 1)
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.u XOR g.x
+1140	SELECT t.k, COUNT(*) FROM t WHERE CASE WHEN t.k > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT MAX(g.x), g.a + 1 AS e FROM g WHERE LENGTH(g.b) > 2 ORDER BY g.x
+1140	SELECT DISTINCT g.a, SUM(g.b) FROM g WHERE g.x NOT IN (1, 2) AND g.a NOT IN (1, 2) AND g.a > 1 + 1 LIMIT 3
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k = NULL AND t.b IN (1, 1)
+0	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE t.k REGEXP '1' AND (t.a, t.c) = (1, 2)) SELECT q.e FROM q
+0	SELECT g.u FROM g WHERE g.u = 1 + 1 AND NOT g.a = 1 HAVING COUNT(g.a) > 1
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g WHERE g.a >= 2 AND g.a IS NOT TRUE ORDER BY g.a
+1140	SELECT IF(v.d > 1, MIN(v.q), 2) FROM v WHERE v.d != v.p
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.a > 1 AND ABS(t.c) = 1) SELECT q.e FROM q
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.h & 1 = 1 AND w.id != w.i
+1140	SELECT IF(t.b > 1, MIN(t.k), 2) FROM t WHERE t.c <= 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.a XOR g.u AND g.x IS NULL
+1140	SELECT v.q, COUNT(*) FROM v WHERE v.d IS NULL AND NOT (v.s > 1 AND v.q = 1)
+1140	SELECT MAX(w.j), w.id + 1 AS e FROM w ORDER BY w.j
+1140	SELECT t.k, COUNT(*) FROM t WHERE 1 = t.c AND 1 < t.b
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.b IN (1) AND t.k XOR t.b AND t.c + 1 = 2) SELECT q.e FROM q
+1140	SELECT g.u FROM g WHERE g.x > g.b AND g.u > 1 + 1 AND (g.x = 1) = 1 HAVING COUNT(g.x) > 1
+0	SELECT DISTINCT t.c, SUM(t.b) FROM t WHERE t.b != t.k AND (t.c, t.a) IN ((1, 2)) LIMIT 3
+0	SELECT g.a, COUNT(*) FROM g WHERE g.a IN (1) AND NOT g.a
+1140	SELECT SUM(v.q) OVER (), COUNT(*) FROM v WHERE v.q IN (SELECT p FROM v) AND v.p IN (1, 1) AND v.d = @z
+1140	SELECT IF(w.j > 1, MIN(w.i), 2) FROM w WHERE w.j IS TRUE
+1140	SELECT IF(w.h > 1, MIN(w.i), 2) FROM w
+1140	SELECT g.u, COUNT(*) FROM g WHERE NOT g.b <> 1 AND (g.x = 1 OR g.u = 1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.b IS NOT NULL AND t.c = t.c
+1140	SELECT v.q, COUNT(*) FROM v WHERE v.s <> 1 AND v.d = v.q + 0
+1140	SELECT t.b FROM t WHERE NOT t.c BETWEEN 1 AND 2 HAVING COUNT(t.c) > 1
+1140	WITH q AS (SELECT v.s AS e, COUNT(*) FROM v WHERE v.d) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.c <> 1
+1140	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE t.k <=> 1 AND t.k IS TRUE AND t.b = t.k LIMIT 3
+1140	SELECT w.j, COUNT(*) FROM w WHERE RAND() < 2
+0	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE (v.q, v.p) = (1, 2)) SELECT q.e FROM q
+1140	SELECT MAX(t.a), t.c + 1 AS e FROM t WHERE (t.b = 1 OR t.b = 2) AND (t.a > 1 OR t.b < 1) ORDER BY t.a
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.c) FROM t WHERE t.k + 1 = 2 AND 1 < t.k AND t.a = @z) q
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.a) FROM t WHERE NOT (t.b > 1 AND t.a = 1) AND (t.c = 1 OR FALSE) AND TRUE) q
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.j BETWEEN 1 AND 1 AND w.h IN (1)
+1140	SELECT MAX(t.k), t.a + 1 AS e FROM t WHERE t.k IS NOT NULL AND EXISTS (SELECT 1 FROM v WHERE v.p = t.b) ORDER BY t.k
+1140	SELECT DISTINCT g.u, SUM(g.a) FROM g LIMIT 3
+0	SELECT IF(g.a > 1, MIN(g.b), 2) FROM g WHERE 1 = g.a AND NOT (g.u > 1 AND g.a = 1)
+0	SELECT ANY_VALUE(v.d), COUNT(*) FROM v WHERE v.q BETWEEN 1 AND 1
+1140	SELECT DISTINCT t.a, SUM(t.c) FROM t WHERE t.a + 1 = 2 AND (t.c > 1 OR t.b < 1) LIMIT 3
+1140	SELECT DISTINCT g.a, SUM(g.b) FROM g WHERE g.b NOT LIKE '1%' AND g.x <=> 1 LIMIT 3
+1140	SELECT DISTINCT t.b, SUM(t.c) FROM t WHERE t.k = t.k LIMIT 3
+1140	SELECT DISTINCT g.u, SUM(g.b) FROM g WHERE (g.x = 1 OR 1 = 0) LIMIT 3
+1140	SELECT MAX(g.b), g.u + 1 AS e FROM g WHERE NOT g.b > 1 ORDER BY g.b
+1140	SELECT g.x FROM g WHERE RAND() < 2 AND ABS(g.b) = 1 HAVING COUNT(g.b) > 1
+0	SELECT g.x, COUNT(*) FROM g WHERE NOT g.b AND EXISTS (SELECT 1 FROM v WHERE v.p = g.a)
+1140	SELECT IF(v.p > 1, MIN(v.s), 2) FROM v
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.c) FROM t WHERE (t.c = 1 OR FALSE) AND t.c <=> 1) q
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.c) FROM t WHERE t.b <=> t.k AND t.k = t.k) q
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.b REGEXP '1' AND g.u IS NULL AND NOT g.x BETWEEN 1 AND 2) SELECT q.e FROM q
+1140	SELECT w.j, COUNT(*) FROM w WHERE w.i = NULL
+1140	SELECT IF(w.j > 1, MIN(w.h), 2) FROM w WHERE (w.j = 1 OR w.j = 1) AND NOT (w.id IS NOT NULL) AND w.id = w.id
+1140	SELECT w.i FROM w WHERE 1 = 0 AND w.i > 1 + 1 HAVING COUNT(w.j) > 1
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.b) FROM t WHERE t.a IS NOT TRUE AND NOT t.c BETWEEN 1 AND 2) q
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.u) FROM g) q
+1140	SELECT q.e FROM (SELECT w.id AS e, AVG(w.j) FROM w WHERE (w.j = 1 OR FALSE)) q
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE NOT g.b AND g.b & 1 = 1 ORDER BY g.x
+1140	SELECT MAX(v.s), v.p + 1 AS e FROM v WHERE v.s = @z ORDER BY v.s
+1140	SELECT IF(g.b > 1, MIN(g.u), 2) FROM g WHERE g.b NOT IN (1) AND g.x BETWEEN 1 AND 1 AND g.u BETWEEN 1 AND 1
+0	SELECT SUM(w.i) OVER (), COUNT(*) FROM w WHERE w.i IN (1)
+0	SELECT g.a FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.b) AND g.a = -1 AND NOT (g.u > 1 AND g.b = 1) HAVING COUNT(g.u) > 1
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.p = 1 AND v.p = v.p AND v.s = NULL
+1140	SELECT IF(w.h > 1, MIN(w.j), 2) FROM w WHERE IFNULL(w.j, 0) > 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE LENGTH(t.b) > 2 AND t.k = -1
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.x IS TRUE AND (g.u = 1 OR FALSE) AND EXISTS (SELECT 1 FROM v WHERE v.p = g.a)
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE t.a NOT LIKE '1%' AND IFNULL(t.k, 0) > 1
+1140	SELECT q.e FROM (SELECT v.s AS e, AVG(v.d) FROM v WHERE v.s LIKE '1' AND v.q LIKE '1%') q
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u > 1 + 1 AND (g.u = 1) = 1
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE NOT t.b = 1
+1140	SELECT MAX(g.a), g.x + 1 AS e FROM g WHERE g.a IS NULL AND g.b BETWEEN 0 AND 1 AND g.x != g.a ORDER BY g.a
+1140	SELECT t.a, COUNT(*) FROM t WHERE 1 = 0 AND TRUE
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.b <> 1 AND (t.k, t.b) = (1, 2)
+1140	SELECT IF(t.c > 1, MIN(t.b), 2) FROM t WHERE t.k <= 1
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE g.a NOT IN (1, 2) AND (g.a = 1 OR g.a = 2)
+1140	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE w.i = @z AND NOT w.id > 1 AND w.id <> 1) SELECT q.e FROM q
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE NOT g.a > 1 AND g.x + 1 = 2 AND (g.x = 1 OR 1 = 0)
+1140	SELECT IF(t.b > 1, MIN(t.c), 2) FROM t WHERE NOT t.k = 1 AND t.a REGEXP '1'
+1140	SELECT IF(t.c > 1, MIN(t.b), 2) FROM t
+1140	SELECT g.u, COUNT(*) FROM g WHERE 1 = 1
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE (g.x = 1 OR NULL)
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.b IS NULL AND g.a BETWEEN 0 AND 1 AND g.u IS NOT NULL
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE NOT (g.u IS NOT NULL) AND g.b = 1 + 1 AND 1 = 0
+1140	SELECT IF(v.s > 1, MIN(v.q), 2) FROM v WHERE (v.q = 1 OR v.q = 1) AND (v.s = 1) = TRUE
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.b + 1 = 2
+1140	SELECT MAX(g.u), g.a + 1 AS e FROM g WHERE (g.x = 1) = TRUE AND 1 = 0 ORDER BY g.u
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE g.b <=> 1 AND g.b IS NULL AND 1 = 0
+1140	SELECT SUM(w.j) OVER (), COUNT(*) FROM w WHERE 1 = COALESCE(w.id, 1)
+1140	SELECT v.s FROM v HAVING COUNT(v.p) > 1
+1140	SELECT MAX(t.c), t.a + 1 AS e FROM t ORDER BY t.c
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE LENGTH(t.b) > 2) SELECT q.e FROM q
+1140	SELECT DISTINCT v.s, SUM(v.d) FROM v WHERE v.s > 1 + 1 LIMIT 3
+0	SELECT q.e FROM (SELECT g.a AS e, AVG(g.x) FROM g WHERE g.a = -1) q
+1140	SELECT DISTINCT t.a, SUM(t.c) FROM t WHERE (t.k IS NULL OR t.b > 1) LIMIT 3
+1140	SELECT v.p FROM v WHERE (v.p > 1 OR v.q < 1) AND v.q IS NOT TRUE HAVING COUNT(v.s) > 1
+1140	SELECT v.q, COUNT(*) FROM v WHERE 1 = 1
+1140	SELECT MAX(g.b), g.a + 1 AS e FROM g WHERE NOT g.u = 1 ORDER BY g.b
+1140	SELECT DISTINCT g.x, SUM(g.u) FROM g WHERE g.a = g.u + 0 AND ABS(g.a) = 1 LIMIT 3
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE (t.c = 1 OR 1 = 0) AND t.c BETWEEN 0 AND 1
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE 1 = 1) SELECT q.e FROM q
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.k NOT IN (1, 2)) SELECT q.e FROM q
+1140	SELECT t.c, COUNT(*) FROM t WHERE (t.a = 1 OR t.c = 1) AND t.a = @z AND 1 = 0
+1140	SELECT MAX(v.q), v.s + 1 AS e FROM v WHERE v.d <=> v.s AND v.s BETWEEN 1 AND 1 AND v.p = v.d + 0 ORDER BY v.q
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.a IS NULL AND NOT t.c <> 1) SELECT q.e FROM q
+1140	SELECT g.x, COUNT(*) FROM g WHERE NOT (g.a IS NOT NULL) AND NOT g.x = 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k = t.a
+1140	SELECT g.u FROM g HAVING COUNT(g.b) > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT (t.k > 1 AND t.b = 1)
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE IFNULL(g.a, 0) > 1
+1140	SELECT t.b FROM t WHERE t.c = 1 HAVING COUNT(t.a) > 1
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE TRUE
+1140	SELECT t.k, COUNT(*) FROM t WHERE 1 = COALESCE(t.k, 1) AND t.k XOR t.a AND t.c = t.c
+0	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE NOT g.a <> 1
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE t.k > NULL AND t.k IS NOT NULL
+1140	SELECT MAX(g.x), g.a + 1 AS e FROM g WHERE NOT g.b ORDER BY g.x
+1140	SELECT t.a FROM t WHERE t.c NOT IN (1) AND t.a <= 1 HAVING COUNT(t.k) > 1
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE t.k BETWEEN 0 AND 1 AND t.k = t.k
+1140	SELECT IF(v.s > 1, MIN(v.p), 2) FROM v WHERE CASE WHEN v.q > 1 THEN 1 ELSE 0 END = 1 AND (v.p = 1 OR v.p = 1 AND v.q = 1)
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.k <> 1) SELECT q.e FROM q
+1140	SELECT v.q, COUNT(*) FROM v WHERE IFNULL(v.p, 0) > 1 AND v.p LIKE '1'
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE (g.x = 1 OR 1 = 0)) SELECT q.e FROM q
+0	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE (g.b, g.a) = (1, 2)
+1140	SELECT IF(g.u > 1, MIN(g.x), 2) FROM g
+1140	SELECT IF(g.a > 1, MIN(g.b), 2) FROM g WHERE g.b = 1 + 1 AND EXISTS (SELECT 1 FROM v WHERE v.p = g.a) AND g.b LIKE '1%'
+1140	SELECT g.x, COUNT(*) FROM g WHERE (g.a = 1 OR g.a = 1 AND g.x = 1)
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT t.k BETWEEN 1 AND 2 AND t.a REGEXP '1'
+1140	SELECT IF(v.s > 1, MIN(v.q), 2) FROM v WHERE 1 = 1
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.q > NULL
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE (g.x = 1 OR g.b = 1)
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE g.a NOT LIKE '1%' AND (g.b = 1 OR FALSE) AND (g.b = 1 OR g.x = 1)) SELECT q.e FROM q
+1140	SELECT IF(w.j > 1, MIN(w.i), 2) FROM w
+1140	SELECT MAX(t.c), t.a + 1 AS e FROM t WHERE t.c REGEXP '1' AND t.c = t.c ORDER BY t.c
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.c) FROM t WHERE t.a IS TRUE AND t.c IS TRUE AND t.b <> 1) q
+0	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.b + 1 = 2 AND t.a = 1 + 1) SELECT q.e FROM q
+0	SELECT ANY_VALUE(w.j), COUNT(*) FROM w WHERE w.i > w.j AND NOT w.j <> 1
+0	SELECT q.e FROM (SELECT g.a AS e, AVG(g.x) FROM g WHERE NOT g.u AND g.x != g.a AND g.b IN (SELECT p FROM v)) q
+1140	SELECT SUM(g.b) OVER (), COUNT(*) FROM g
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.b = t.b AND t.c = t.b + 0
+0	SELECT DISTINCT g.x, SUM(g.a) FROM g WHERE g.x IN (1, 1) AND (g.x, g.u) IN ((1, 2)) LIMIT 3
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE 1 = COALESCE(g.x, 1) AND (g.b = 1) = 1
+0	SELECT g.u, COUNT(*) FROM g WHERE g.u IN (1)
+0	SELECT g.b, COUNT(*) FROM g WHERE g.b IN (1) AND g.u IS TRUE
+1140	WITH q AS (SELECT w.h AS e, COUNT(*) FROM w WHERE w.i = w.i AND 1 = COALESCE(w.j, 1)) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.b) FROM g WHERE LENGTH(g.u) > 2) q
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE NOT (t.a IS NOT NULL)
+0	SELECT ANY_VALUE(w.id), COUNT(*) FROM w
+1140	SELECT v.p FROM v WHERE v.q IN (1, 1) AND NOT (v.q > 1 AND v.s = 1) HAVING COUNT(v.d) > 1
+1140	SELECT MAX(v.q), v.p + 1 AS e FROM v WHERE NOT v.s <> 1 AND (v.q = 1 OR FALSE) ORDER BY v.q
+0	SELECT t.a, COUNT(*) FROM t WHERE t.a = 1 + 1 AND NOT (t.k <> 1 OR t.b <> 1)
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g ORDER BY g.x
+1140	SELECT MAX(v.s), v.d + 1 AS e FROM v WHERE v.d NOT LIKE '1%' AND v.p BETWEEN 0 AND 1 ORDER BY v.s
+1140	SELECT MAX(t.a), t.c + 1 AS e FROM t WHERE 1 = 0 AND t.b > t.c ORDER BY t.a
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.u) FROM g) q
+0	SELECT DISTINCT g.b, SUM(g.a) FROM g WHERE g.x + 1 = 2 AND NOT (g.b IS NOT NULL) AND g.u = 1 LIMIT 3
+1140	SELECT g.x, COUNT(*) FROM g WHERE (g.x = 1) = 1 AND g.a <=> g.b AND g.a LIKE '1%'
+1140	SELECT t.b, COUNT(*) FROM t WHERE NOT t.a BETWEEN 1 AND 2 AND t.a >= 2
+1140	SELECT g.u FROM g WHERE (g.b = 1) = TRUE HAVING COUNT(g.a) > 1
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.j != w.id
+0	SELECT IF(g.u > 1, MIN(g.a), 2) FROM g WHERE g.a NOT LIKE '1%' AND 1 = g.u AND g.x NOT LIKE '1%'
+1140	SELECT IF(g.u > 1, MIN(g.x), 2) FROM g WHERE g.b <= 1 AND g.u BETWEEN 1 AND 1
+1140	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g) SELECT q.e FROM q
+0	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.u = -1) SELECT q.e FROM q
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u IS NOT NULL AND TRUE AND g.x = @z
+0	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE (g.a = 1 OR g.a = 1) AND 1 = g.a) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.x) FROM g WHERE g.b + 1 = 2 AND g.b XOR g.a) q
+1140	SELECT w.h FROM w WHERE (w.j = 1 OR w.j = 1) HAVING COUNT(w.i) > 1
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE g.x NOT IN (1, 2)
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u > g.a
+1140	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE t.k > 1 LIMIT 3
+1140	SELECT DISTINCT v.p, SUM(v.q) FROM v WHERE (v.p = 1 OR NULL) AND v.d = 1 AND NOT v.q = 1 LIMIT 3
+1140	SELECT MAX(t.k), t.b + 1 AS e FROM t WHERE t.b IS TRUE AND t.c = (SELECT MAX(p) FROM v) AND t.b BETWEEN 0 AND 1 ORDER BY t.k
+1140	SELECT DISTINCT v.q, SUM(v.d) FROM v WHERE v.q > 1 + 1 LIMIT 3
+1140	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE NOT g.a BETWEEN 1 AND 2 AND IFNULL(g.b, 0) > 1 AND NOT g.u = 1) SELECT q.e FROM q
+1140	SELECT v.s, COUNT(*) FROM v WHERE v.s + 1 = 2
+1140	SELECT IF(g.b > 1, MIN(g.u), 2) FROM g WHERE g.b NOT IN (1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.b > 1 OR t.k < 1) AND t.b > 1 AND NOT NOT t.b
+1140	SELECT t.c FROM t WHERE t.c > NULL AND t.b = 1 HAVING COUNT(t.b) > 1
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.d > 1 + 1 AND v.p >= 2
+1140	SELECT DISTINCT g.u, SUM(g.x) FROM g WHERE (g.a = 1) = 1 LIMIT 3
+1140	SELECT w.id, COUNT(*) FROM w
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.c = (SELECT MAX(p) FROM v)) SELECT q.e FROM q
+1140	SELECT MAX(t.b), t.a + 1 AS e FROM t WHERE t.a REGEXP '1' AND (t.a = 1 OR FALSE) ORDER BY t.b
+0	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE (v.p, v.q) IN ((1, 2)) AND v.d IS NULL) SELECT q.e FROM q
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.d = NULL
+1140	SELECT v.q, COUNT(*) FROM v WHERE TRUE
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.b <> 1 AND g.a > g.u
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.a = (SELECT MAX(p) FROM v)
+1140	SELECT g.b FROM g WHERE 1 < g.u HAVING COUNT(g.a) > 1
+1140	SELECT DISTINCT g.x, SUM(g.a) FROM g WHERE g.u = g.x + 0 AND 1 = COALESCE(g.a, 1) LIMIT 3
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k IS TRUE AND t.c > 1
+1140	SELECT MAX(t.b), t.a + 1 AS e FROM t WHERE t.b BETWEEN 0 AND 1 ORDER BY t.b
+1140	SELECT q.e FROM (SELECT w.j AS e, AVG(w.id) FROM w WHERE 1 = 1 AND w.id <= 1) q
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t) SELECT q.e FROM q
+1140	SELECT IF(t.k > 1, MIN(t.a), 2) FROM t WHERE t.a LIKE '1%' AND t.c IS NOT TRUE
+0	SELECT g.u, COUNT(*) FROM g WHERE g.b != g.x AND g.x != g.u AND g.u = NULL
+1140	SELECT g.b FROM g WHERE g.u NOT IN (1, 2) AND g.b + 1 = 2 HAVING COUNT(g.u) > 1
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.a IS TRUE
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.x) FROM g) q
+1140	SELECT IF(t.k > 1, MIN(t.c), 2) FROM t WHERE (t.c = 1 AND t.b = 1 OR t.c = 1 AND t.b = 2)
+1140	SELECT SUM(v.d) OVER (), COUNT(*) FROM v WHERE LENGTH(v.q) > 2 AND (v.p > 1 OR v.q < 1)
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.b IN (1, 2) AND t.k IS TRUE
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.id IS NOT NULL AND w.id REGEXP '1'
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT g.x > 1 AND g.x IN (1, 2) AND g.b <=> 1
+0	SELECT SUM(w.j) OVER (), COUNT(*) FROM w WHERE w.j = -1 AND w.j <= 1
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE (g.a = 1 OR NULL)
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE NOT g.u BETWEEN 1 AND 2
+1140	SELECT v.d, COUNT(*) FROM v WHERE IFNULL(v.s, 0) > 1 AND EXISTS (SELECT 1 FROM v WHERE v.p = v.p)
+1140	SELECT MAX(w.i), w.id + 1 AS e FROM w WHERE w.i != w.h ORDER BY w.i
+1140	SELECT IF(g.u > 1, MIN(g.x), 2) FROM g WHERE g.b >= 2
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.a)
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE g.b = g.b
+1140	SELECT DISTINCT g.x, SUM(g.b) FROM g WHERE 1 < g.x LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE RAND() < 2 AND g.u <= 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE 1 = COALESCE(t.b, 1)
+1140	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE t.b IS NOT TRUE AND t.k IN (SELECT p FROM v) AND (t.b = 1 AND t.k = 1 OR t.b = 1 AND t.k = 2) ORDER BY t.b
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT (g.b > 1 AND g.u = 1) AND g.x IS TRUE
+1140	SELECT g.a, COUNT(*) FROM g WHERE NOT NOT g.b AND (g.x = 1) = 1
+1140	SELECT t.b FROM t WHERE t.k XOR t.a AND NOT (t.c <> 1 OR t.b <> 1) HAVING COUNT(t.a) > 1
+1140	SELECT IF(g.b > 1, MIN(g.a), 2) FROM g WHERE 1 = 0
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g) q
+0	SELECT g.b, COUNT(*) FROM g WHERE g.a + 1 = 2 AND NOT g.b <> 1 AND g.x REGEXP '1'
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.u XOR g.b
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.k IN (1, 2)) SELECT q.e FROM q
+1140	SELECT IF(g.a > 1, MIN(g.b), 2) FROM g WHERE (g.a = 1 OR g.a = 2) AND IFNULL(g.u, 0) > 1
+0	SELECT t.a, COUNT(*) FROM t WHERE NOT t.a AND 1 = 1 AND 1 = 1
+1140	SELECT v.d FROM v WHERE (v.s = 1 OR 1 = 0) AND 1 = COALESCE(v.s, 1) AND 1 = 1 HAVING COUNT(v.p) > 1
+1140	SELECT q.e FROM (SELECT w.i AS e, AVG(w.h) FROM w) q
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE (t.b = 1 OR 1 = 0) AND t.c != t.a
+1140	SELECT IF(t.k > 1, MIN(t.b), 2) FROM t WHERE t.k != t.b
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.x = g.a + 0
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.c <=> t.a AND NOT t.c = 1 AND t.k IS NOT NULL
+0	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE (g.a = 1 OR FALSE) AND NOT g.a <> 1 AND g.x <=> 1
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE t.k = @z AND (t.a = 1 OR t.k = 1) AND t.c > 1 + 1
+0	SELECT t.a FROM t WHERE t.k IS NULL AND 1 = t.a AND NOT (t.c IS NOT NULL) HAVING COUNT(t.c) > 1
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.a BETWEEN 1 AND 1
+0	SELECT ANY_VALUE(v.d), COUNT(*) FROM v WHERE IFNULL(v.s, 0) > 1
+1140	SELECT v.d FROM v WHERE v.s & 1 = 1 AND v.d REGEXP '1' AND NOT (v.q > 1 AND v.d = 1) HAVING COUNT(v.q) > 1
+1140	SELECT DISTINCT g.u, SUM(g.a) FROM g WHERE g.a LIKE '1%' AND g.x = g.a + 0 LIMIT 3
+1140	SELECT DISTINCT w.i, SUM(w.j) FROM w WHERE w.i > 1 + 1 LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE LENGTH(g.u) > 2 AND EXISTS (SELECT 1 FROM v WHERE v.p = g.b)
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE CASE WHEN g.u > 1 THEN 1 ELSE 0 END = 1 AND NOT (g.x IS NOT NULL)
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE v.p = v.s AND RAND() < 2) SELECT q.e FROM q
+1140	SELECT DISTINCT v.s, SUM(v.q) FROM v WHERE v.s BETWEEN 0 AND 1 LIMIT 3
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.c > t.b AND LENGTH(t.c) > 2
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.a & 1 = 1 AND t.c NOT LIKE '1%'
+1140	SELECT g.x FROM g WHERE g.b = g.b AND g.u NOT IN (1, 2) HAVING COUNT(g.b) > 1
+1140	SELECT IF(t.a > 1, MIN(t.c), 2) FROM t WHERE t.c + 1 = 2 AND t.c = @z
+1140	SELECT DISTINCT g.a, SUM(g.u) FROM g LIMIT 3
+1140	SELECT DISTINCT v.q, SUM(v.s) FROM v LIMIT 3
+1140	SELECT MAX(v.p), v.q + 1 AS e FROM v WHERE CASE WHEN v.q > 1 THEN 1 ELSE 0 END = 1 AND (v.s = 1 OR v.s = 1) ORDER BY v.p
+1140	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g WHERE g.u LIKE '1' AND g.b = NULL AND NOT (g.a IS NOT NULL)) SELECT q.e FROM q
+1140	SELECT DISTINCT t.c, SUM(t.b) FROM t WHERE IFNULL(t.k, 0) > 1 AND t.c LIKE '1%' LIMIT 3
+1140	SELECT t.b FROM t WHERE t.a != t.k AND NOT t.a = 1 HAVING COUNT(t.k) > 1
+1140	SELECT DISTINCT g.b, SUM(g.x) FROM g WHERE (g.u = 1 OR FALSE) AND IFNULL(g.x, 0) > 1 LIMIT 3
+0	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g WHERE (g.x, g.a) IN ((1, 2)) AND CASE WHEN g.x > 1 THEN 1 ELSE 0 END = 1 AND g.a IN (1, 2)) SELECT q.e FROM q
+1140	SELECT MAX(g.x), g.a + 1 AS e FROM g ORDER BY g.x
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE t.b = 1) SELECT q.e FROM q
+1140	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE g.b
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE (g.a = 1) = TRUE
+0	SELECT SUM(w.h) OVER (), COUNT(*) FROM w WHERE w.h & 1 = 1 AND w.h <= 1 AND 1 = w.id
+1140	SELECT IF(t.a > 1, MIN(t.b), 2) FROM t
+1140	SELECT IF(v.p > 1, MIN(v.q), 2) FROM v WHERE v.q IN (1)
+0	SELECT MAX(g.u), g.b + 1 AS e FROM g WHERE (g.u = 1 OR g.u = 1) AND (g.b, g.x) = (1, 2) ORDER BY g.u
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE g.b > 1 + 1
+1140	SELECT DISTINCT g.u, SUM(g.x) FROM g WHERE g.b >= 2 LIMIT 3
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k IN (SELECT p FROM v) AND (t.k = 1 OR 1 = 0)
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g ORDER BY g.a
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT t.k AND EXISTS (SELECT 1 FROM v WHERE v.p = t.a) AND t.b
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE t.b IN (1, 2) LIMIT 3
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE g.u = g.b + 0 AND g.a & 1 = 1 AND IFNULL(g.b, 0) > 1) SELECT q.e FROM q
+1140	SELECT DISTINCT t.a, SUM(t.k) FROM t WHERE (t.b = 1 OR t.b = 2) LIMIT 3
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE g.x IS NOT TRUE AND g.b BETWEEN 1 AND 1 ORDER BY g.x
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.k >= 2
+1140	SELECT w.j FROM w WHERE w.id & 1 = 1 AND w.h = 1 + 1 HAVING COUNT(w.i) > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k BETWEEN 0 AND 1 AND LENGTH(t.a) > 2
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.a = 1) = TRUE AND t.b IS NOT NULL AND NOT NOT t.a
+1140	SELECT IF(t.a > 1, MIN(t.c), 2) FROM t WHERE (t.k > 1 OR t.a < 1) AND t.a BETWEEN 0 AND 1
+0	SELECT w.h, COUNT(*) FROM w WHERE w.j IN (1) AND NOT w.i
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.h BETWEEN 0 AND 1 AND w.j IN (1, 2)
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.id BETWEEN 0 AND 1 AND w.j IS NULL
+0	SELECT q.e FROM (SELECT g.x AS e, AVG(g.b) FROM g WHERE g.b = 1) q
+1140	SELECT g.x FROM g WHERE g.a > NULL AND NOT g.x > 1 AND g.x NOT LIKE '1%' HAVING COUNT(g.b) > 1
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE TRUE AND 1 = COALESCE(g.b, 1)
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE 1 = COALESCE(g.x, 1) AND (g.x = 1) = TRUE
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT NOT t.b AND TRUE AND NOT t.k = 1
+1140	SELECT DISTINCT t.c, SUM(t.a) FROM t LIMIT 3
+1140	SELECT SUM(v.d) OVER (), COUNT(*) FROM v
+0	SELECT IF(g.b > 1, MIN(g.a), 2) FROM g WHERE NOT g.u
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.p <=> v.s
+0	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE NOT g.a BETWEEN 1 AND 2 AND 1 = g.b
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.u IS NULL AND g.b != g.u
+1140	SELECT DISTINCT g.x, SUM(g.b) FROM g WHERE g.b + 1 = 2 LIMIT 3
+1140	WITH q AS (SELECT v.q AS e, COUNT(*) FROM v) SELECT q.e FROM q
+1140	SELECT v.s FROM v WHERE v.p = (SELECT MAX(p) FROM v) HAVING COUNT(v.d) > 1
+0	SELECT t.b, COUNT(*) FROM t WHERE (t.c = 1 AND t.a = 1 OR t.c = 1 AND t.a = 2) AND t.b = NULL
+0	SELECT g.x, COUNT(*) FROM g WHERE g.a IN (1)
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.a = NULL AND g.b XOR g.a AND 1 = g.b
+0	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE g.u IN (SELECT p FROM v) AND NOT g.u
+1140	SELECT DISTINCT t.b, SUM(t.c) FROM t WHERE t.a IN (1, 1) LIMIT 3
+1140	SELECT IF(t.c > 1, MIN(t.a), 2) FROM t WHERE IFNULL(t.c, 0) > 1 AND NOT t.b = 1
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.a) FROM g WHERE TRUE AND RAND() < 2) q
+0	SELECT MAX(g.a), g.x + 1 AS e FROM g WHERE g.a = 1 + 1 ORDER BY g.a
+0	SELECT g.a, COUNT(*) FROM g WHERE (g.u, g.a) IN ((1, 2)) AND g.x BETWEEN 1 AND 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x IN (SELECT p FROM v)
+1140	SELECT g.x, COUNT(*) FROM g WHERE NOT (g.a > 1 AND g.x = 1) AND g.x = g.b AND (g.a IS NULL OR g.u > 1)
+1140	SELECT DISTINCT w.i, SUM(w.j) FROM w WHERE w.i NOT IN (1, 2) LIMIT 3
+1140	SELECT IF(t.c > 1, MIN(t.a), 2) FROM t WHERE t.b = t.k + 0 AND t.a <=> t.c
+1140	SELECT w.id, COUNT(*) FROM w WHERE NOT (w.j > 1 AND w.id = 1)
+1140	SELECT g.b FROM g WHERE g.b LIKE '1%' HAVING COUNT(g.x) > 1
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE t.c = (SELECT MAX(p) FROM v) AND t.c NOT IN (1)) SELECT q.e FROM q
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE (t.a = 1) = TRUE AND (t.b = 1) = 1) SELECT q.e FROM q
+0	SELECT ANY_VALUE(w.id), COUNT(*) FROM w WHERE w.i LIKE '1'
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.k) FROM t WHERE NOT (t.k > 1 AND t.a = 1)) q
+1140	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE t.b IS TRUE AND CASE WHEN t.k > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x IN (1, 2) AND g.x > g.b
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE (t.a = 1) = 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE LENGTH(g.u) > 2 AND g.a > 1
+1140	SELECT g.x FROM g WHERE g.a & 1 = 1 HAVING COUNT(g.a) > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.a = (SELECT MAX(p) FROM v) AND g.a IS NOT TRUE
+1140	SELECT g.x FROM g WHERE NOT NOT g.a AND g.b = g.u HAVING COUNT(g.u) > 1
+1140	SELECT g.x, COUNT(*) FROM g WHERE (g.a = 1) = TRUE AND (g.u > 1 OR g.b < 1)
+0	SELECT ANY_VALUE(w.h), COUNT(*) FROM w WHERE w.h <=> w.i AND NOT (w.i <> 1 OR w.j <> 1)
+1140	SELECT g.u FROM g WHERE g.x > g.u AND (g.x IS NULL OR g.a > 1) HAVING COUNT(g.a) > 1
+1140	SELECT w.j FROM w WHERE 1 < w.h AND w.id = w.id AND 1 = 1 HAVING COUNT(w.h) > 1
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE t.b LIKE '1'
+1140	SELECT MAX(g.b), g.a + 1 AS e FROM g WHERE g.a > 1 + 1 AND g.a > 1 ORDER BY g.b
+1140	SELECT g.a, COUNT(*) FROM g WHERE NOT g.b = 1
+0	SELECT DISTINCT g.u, SUM(g.x) FROM g WHERE g.u IN (1) LIMIT 3
+0	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE 1 = t.a ORDER BY t.b
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.a) FROM g WHERE g.u <> 1 AND g.x NOT LIKE '1%' AND NOT g.x > 1) q
+1140	SELECT g.u FROM g WHERE g.x != g.a AND g.b = g.a + 0 HAVING COUNT(g.x) > 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE NOT (g.u > 1 AND g.x = 1) AND 1 = COALESCE(g.b, 1) AND 1 = 1
+0	SELECT SUM(v.d) OVER (), COUNT(*) FROM v WHERE v.d IS NOT TRUE AND NOT (v.d <> 1 OR v.p <> 1)
+1140	SELECT q.e FROM (SELECT v.p AS e, AVG(v.q) FROM v WHERE v.d NOT IN (1)) q
+0	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.x IS NULL AND (g.b, g.a) = (1, 2)) SELECT q.e FROM q
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k BETWEEN 0 AND 1 AND NOT (t.c > 1 AND t.k = 1)
+1140	SELECT IF(g.u > 1, MIN(g.b), 2) FROM g WHERE 1 = g.b
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE NOT g.u BETWEEN 1 AND 2
+1140	SELECT SUM(w.h) OVER (), COUNT(*) FROM w
+1140	SELECT g.b, COUNT(*) FROM g WHERE (g.b = 1 OR g.b = 2) AND g.a REGEXP '1'
+1140	SELECT g.a FROM g WHERE g.x = g.x HAVING COUNT(g.u) > 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k IN (SELECT p FROM v)
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.b) FROM t WHERE (t.a = 1 OR 1 = 0) AND t.c IN (1) AND t.a <> 1) q
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.k LIKE '1%' AND (t.a = 1 OR t.a = 1 AND t.k = 1) AND (t.c = 1 OR t.k = 1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE NOT t.k > 1
+1140	SELECT v.p, COUNT(*) FROM v WHERE NOT v.s > 1 AND LENGTH(v.s) > 2
+1140	SELECT g.a FROM g HAVING COUNT(g.u) > 1
+1140	SELECT MAX(w.i), w.h + 1 AS e FROM w WHERE LENGTH(w.j) > 2 AND w.h XOR w.id AND w.j = (SELECT MAX(p) FROM v) ORDER BY w.i
+0	SELECT IF(g.b > 1, MIN(g.a), 2) FROM g WHERE g.u <=> g.b AND (g.b = 1 OR NULL) AND NOT g.b
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.a = @z AND g.x IS NOT NULL
+1140	SELECT MAX(g.b), g.x + 1 AS e FROM g WHERE g.b IN (1, 1) ORDER BY g.b
+1140	SELECT IF(t.a > 1, MIN(t.c), 2) FROM t WHERE t.k <=> 1 AND (t.k, t.b) = (1, 2) AND t.b NOT IN (1)
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a != g.x
+1140	WITH q AS (SELECT w.h AS e, COUNT(*) FROM w WHERE w.h) SELECT q.e FROM q
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.c > NULL AND t.a IN (1, 2) AND t.b = t.c
+1140	SELECT MAX(g.x), g.b + 1 AS e FROM g WHERE g.x LIKE '1' AND NOT g.b = 1 ORDER BY g.x
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE v.d = v.s) SELECT q.e FROM q
+0	SELECT MAX(t.b), t.c + 1 AS e FROM t WHERE t.a IN (1) AND t.c BETWEEN 0 AND 1 ORDER BY t.b
+1140	SELECT t.c, COUNT(*) FROM t WHERE 1 = COALESCE(t.k, 1) AND (t.k > 1 OR t.b < 1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE (t.a = 1 OR 1 = 0)
+0	SELECT IF(t.b > 1, MIN(t.c), 2) FROM t WHERE t.b IN (1) AND t.a NOT LIKE '1%'
+1140	SELECT g.x, COUNT(*) FROM g WHERE ABS(g.x) = 1 AND (g.u > 1 OR g.x < 1) AND (g.u = 1 OR g.x = 1)
+1140	SELECT DISTINCT g.u, SUM(g.a) FROM g WHERE (g.a = 1 OR NULL) AND g.b NOT IN (1, 2) AND g.b IN (SELECT p FROM v) LIMIT 3
+0	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE (t.c, t.k) = (1, 2) AND (t.c, t.k) IN ((1, 2))
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.b) FROM t WHERE t.b IS TRUE AND (t.k > 1 OR t.b < 1)) q
+1140	SELECT g.x, COUNT(*) FROM g WHERE ABS(g.b) = 1 AND g.x > 1 + 1 AND (g.b > 1 OR g.x < 1)
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.a <=> t.k AND t.a XOR t.k AND t.b IN (1)
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE g.a = @z AND g.x = 1 + 1
+1140	SELECT g.a FROM g WHERE g.b AND NOT g.b <> 1 HAVING COUNT(g.b) > 1
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE g.b & 1 = 1 AND 1 = 0
+0	SELECT g.x, COUNT(*) FROM g WHERE (g.u = 1 AND g.x = 1 OR g.u = 1 AND g.x = 2) AND g.x = NULL AND g.u
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k & 1 = 1 AND NOT (t.a IS NOT NULL) AND (t.k = 1 OR t.a = 1)
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE t.a IS NOT NULL AND (t.c = 1 OR 1 = 0)
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE t.k XOR t.c AND NOT t.a = 1
+1140	SELECT g.a FROM g WHERE g.u IN (1, 2) AND g.u IS TRUE HAVING COUNT(g.u) > 1
+1140	SELECT t.a FROM t WHERE t.k XOR t.b AND t.k IS NULL HAVING COUNT(t.k) > 1
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE g.b AND g.b <> 1 AND 1 = COALESCE(g.u, 1)
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.u) FROM g WHERE 1 = 0 AND g.b IN (1, 2) AND g.u <> 1) q
+0	SELECT SUM(t.b) OVER (), COUNT(*) FROM t WHERE t.b = 1 + 1 AND (t.c = 1 OR 1 = 0) AND t.c IS NOT NULL
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.b) FROM t WHERE t.c NOT IN (1) AND RAND() < 2) q
+0	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g WHERE g.b = 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE 1 = COALESCE(g.u, 1)
+1140	SELECT MAX(t.c), t.k + 1 AS e FROM t ORDER BY t.c
+1140	SELECT g.a, COUNT(*) FROM g WHERE (g.u = 1 OR g.u = 1 AND g.x = 1)
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.u IS NOT TRUE
+0	SELECT DISTINCT g.a, SUM(g.b) FROM g WHERE (g.b IS NULL OR g.x > 1) AND 1 = g.a LIMIT 3
+1140	SELECT IF(t.c > 1, MIN(t.a), 2) FROM t
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE RAND() < 2 AND g.a + 1 = 2 AND g.a > g.b
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE TRUE) SELECT q.e FROM q
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.c LIKE '1%' AND (t.a = 1 OR FALSE) AND NOT t.c
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.x <> 1
+1140	SELECT MAX(w.j), w.i + 1 AS e FROM w WHERE w.id BETWEEN 1 AND 1 ORDER BY w.j
+1140	SELECT MAX(g.a), g.x + 1 AS e FROM g WHERE g.x IS TRUE AND g.x != g.a ORDER BY g.a
+1140	SELECT MAX(v.d), v.s + 1 AS e FROM v WHERE LENGTH(v.s) > 2 ORDER BY v.d
+1140	SELECT MAX(g.b), g.a + 1 AS e FROM g WHERE g.x = (SELECT MAX(p) FROM v) AND g.a <=> g.b ORDER BY g.b
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.c NOT IN (1, 2)
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE 1 = 0 ORDER BY g.x
+0	SELECT t.c, COUNT(*) FROM t WHERE 1 < t.k AND NOT t.a <> 1
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE (t.a = 1 OR NULL)
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.j <= 1
+0	SELECT w.j, COUNT(*) FROM w WHERE (w.i = 1 AND w.h = 1 OR w.i = 1 AND w.h = 2) AND w.id = 1 AND w.id IS NULL
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.a = @z AND t.c > 1) SELECT q.e FROM q
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE g.b BETWEEN 1 AND 1 AND g.x IN (1)
+1140	SELECT g.u FROM g WHERE LENGTH(g.a) > 2 AND g.x NOT LIKE '1%' HAVING COUNT(g.a) > 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE 1 = 0
+1140	SELECT DISTINCT t.k, SUM(t.a) FROM t WHERE CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1 LIMIT 3
+1140	SELECT t.k, COUNT(*) FROM t WHERE t.a IN (SELECT p FROM v)
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.c) FROM t WHERE t.c = 1 AND t.k BETWEEN 1 AND 1) q
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE g.a NOT IN (1)) q
+1140	SELECT t.c FROM t WHERE t.a AND t.b IS TRUE HAVING COUNT(t.k) > 1
+1140	SELECT g.b FROM g WHERE (g.a = 1 OR g.u = 1) HAVING COUNT(g.u) > 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE 1 = 0 AND g.u IS NULL
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE t.c = 1 AND t.a & 1 = 1
+1140	SELECT DISTINCT g.a, SUM(g.u) FROM g WHERE g.u > NULL AND g.a IN (SELECT p FROM v) LIMIT 3
+1140	SELECT q.e FROM (SELECT w.h AS e, AVG(w.j) FROM w WHERE w.id > 1 + 1) q
+0	SELECT w.j FROM w WHERE w.h <> 1 AND 1 = COALESCE(w.i, 1) AND NOT (w.id <> 1 OR w.j <> 1) HAVING COUNT(w.h) > 1
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.b = @z AND t.a > 1 + 1 AND t.b = t.c + 0) SELECT q.e FROM q
+1140	SELECT t.k FROM t WHERE t.a XOR t.c HAVING COUNT(t.a) > 1
+1140	SELECT IF(v.q > 1, MIN(v.p), 2) FROM v WHERE NOT v.d
+1140	SELECT MAX(g.x), g.u + 1 AS e FROM g WHERE TRUE AND g.u <> 1 AND g.u NOT IN (1, 2) ORDER BY g.x
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.b) AND g.x = @z AND 1 = COALESCE(g.x, 1)
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE RAND() < 2
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT t.a > 1
+1140	SELECT w.i, COUNT(*) FROM w WHERE w.j != w.h AND (w.h = 1 OR 1 = 0)
+1140	SELECT IF(g.x > 1, MIN(g.u), 2) FROM g WHERE g.u IN (1, 2) AND (g.u = 1 OR g.x = 1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.c XOR t.a AND NOT NOT t.c
+1140	SELECT DISTINCT g.x, SUM(g.b) FROM g LIMIT 3
+1140	SELECT MAX(g.a), g.u + 1 AS e FROM g WHERE g.x + 1 = 2 AND g.b IS TRUE ORDER BY g.a
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE g.b = -1
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE NOT t.c <> 1) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.b) FROM t WHERE (t.c = 1 OR t.a = 1) AND 1 < t.k) q
+1140	WITH q AS (SELECT t.b AS e, COUNT(*) FROM t WHERE t.k <= 1 AND t.a = @z AND NOT t.k > 1) SELECT q.e FROM q
+1140	SELECT v.q, COUNT(*) FROM v WHERE (v.p = 1 OR FALSE)
+1140	SELECT MAX(w.h), w.i + 1 AS e FROM w WHERE w.h IN (SELECT p FROM v) AND ABS(w.id) = 1 ORDER BY w.h
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t) SELECT q.e FROM q
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE EXISTS (SELECT 1 FROM v WHERE v.p = t.c) AND t.b = t.a
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.s & 1 = 1 AND v.p != v.d
+1140	SELECT t.a, COUNT(*) FROM t WHERE CASE WHEN t.k > 1 THEN 1 ELSE 0 END = 1 AND NOT t.k = 1
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.c <=> t.a AND t.c IS TRUE) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT g.a AS e, AVG(g.b) FROM g WHERE (g.a = 1 OR FALSE) AND (g.x = 1 OR FALSE)) q
+1140	SELECT DISTINCT w.id, SUM(w.h) FROM w WHERE w.id > NULL LIMIT 3
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.a IN (1, 2)
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.k IS NOT TRUE
+1140	SELECT t.a, COUNT(*) FROM t WHERE 1 < t.c AND 1 = 0
+1140	SELECT IF(v.q > 1, MIN(v.p), 2) FROM v WHERE CASE WHEN v.s > 1 THEN 1 ELSE 0 END = 1 AND v.s = v.q
+1140	SELECT MAX(g.a), g.b + 1 AS e FROM g WHERE g.b = g.b ORDER BY g.a
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.a) FROM g WHERE 1 = COALESCE(g.u, 1)) q
+0	SELECT DISTINCT g.u, SUM(g.b) FROM g WHERE NOT (g.u <> 1 OR g.b <> 1) AND ABS(g.b) = 1 LIMIT 3
+1140	SELECT IF(t.b > 1, MIN(t.k), 2) FROM t WHERE t.k IS NOT TRUE
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u != g.b AND g.x NOT IN (1, 2)
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.a = (SELECT MAX(p) FROM v) AND NOT g.b = 1
+1140	SELECT q.e FROM (SELECT w.j AS e, AVG(w.h) FROM w WHERE w.h LIKE '1') q
+1140	SELECT g.u, COUNT(*) FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.u)
+1140	SELECT MAX(t.k), t.c + 1 AS e FROM t WHERE t.a IN (1, 1) ORDER BY t.k
+0	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE t.k = 1 AND (t.c = 1) = 1
+0	SELECT ANY_VALUE(g.x), COUNT(*) FROM g WHERE g.a = g.a AND g.b > NULL AND g.a > NULL
+0	SELECT g.a, COUNT(*) FROM g WHERE g.u BETWEEN 0 AND 1 AND 1 = g.u
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.a) FROM t WHERE t.c = t.c) q
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE t.k IN (1, 1)
+1140	SELECT t.b, COUNT(*) FROM t WHERE CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1 AND t.a <=> 1 AND (t.b = 1 AND t.a = 1 OR t.b = 1 AND t.a = 2)
+1140	SELECT t.k, COUNT(*) FROM t WHERE NOT t.k BETWEEN 1 AND 2 AND CASE WHEN t.a > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE NOT NOT g.a
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.h NOT IN (1, 2)
+1140	SELECT DISTINCT w.i, SUM(w.j) FROM w WHERE w.id LIKE '1%' AND w.j = 1 LIMIT 3
+0	SELECT ANY_VALUE(v.d), COUNT(*) FROM v WHERE (v.q = 1) = 1 AND NOT v.d BETWEEN 1 AND 2 AND LENGTH(v.q) > 2
+1140	SELECT DISTINCT v.p, SUM(v.s) FROM v WHERE v.s IN (SELECT p FROM v) LIMIT 3
+0	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g WHERE g.b = NULL
+1140	SELECT DISTINCT t.c, SUM(t.a) FROM t WHERE t.b IS TRUE AND t.c <> 1 LIMIT 3
+0	SELECT IF(t.c > 1, MIN(t.k), 2) FROM t WHERE (t.k = 1 AND t.b = 1 OR t.k = 1 AND t.b = 2) AND (t.k, t.a) = (1, 2) AND t.a = @z
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.b = @z AND (t.c IS NULL OR t.b > 1) AND t.a IN (1, 1)
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.u IS NULL
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.a) FROM t WHERE 1 < t.b AND NOT (t.b > 1 AND t.k = 1)) q
+1140	SELECT MAX(t.a), t.c + 1 AS e FROM t WHERE t.a > t.b ORDER BY t.a
+1140	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE (g.u > 1 OR g.b < 1)
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE 1 = t.b AND NOT t.a <> 1 AND t.a > NULL
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.a) FROM t WHERE t.k IN (SELECT p FROM v) AND (t.k > 1 OR t.b < 1)) q
+1140	SELECT t.b FROM t WHERE t.c XOR t.b AND NOT (t.a > 1 AND t.b = 1) HAVING COUNT(t.c) > 1
+1140	SELECT g.a FROM g WHERE (g.b = 1 OR 1 = 0) AND LENGTH(g.b) > 2 HAVING COUNT(g.x) > 1
+0	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE 1 < g.b AND NOT (g.x <> 1 OR g.a <> 1)) SELECT q.e FROM q
+0	SELECT ANY_VALUE(t.a), COUNT(*) FROM t WHERE t.a > 1
+1140	SELECT MAX(g.a), g.u + 1 AS e FROM g WHERE (g.b > 1 OR g.u < 1) ORDER BY g.a
+1140	SELECT SUM(t.a) OVER (), COUNT(*) FROM t WHERE NOT NOT t.c AND CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE (t.b = 1 OR t.b = 1 AND t.c = 1) AND t.k = 1 AND CASE WHEN t.k > 1 THEN 1 ELSE 0 END = 1
+1140	SELECT MAX(g.b), g.u + 1 AS e FROM g WHERE EXISTS (SELECT 1 FROM v WHERE v.p = g.b) ORDER BY g.b
+0	SELECT g.x, COUNT(*) FROM g WHERE (g.u, g.b) IN ((1, 2))
+1140	SELECT DISTINCT w.j, SUM(w.i) FROM w WHERE w.i <=> w.j LIMIT 3
+1140	SELECT w.id, COUNT(*) FROM w WHERE NOT (w.i > 1 AND w.h = 1) AND RAND() < 2
+0	SELECT IF(g.x > 1, MIN(g.b), 2) FROM g WHERE g.u <= 1 AND (g.x, g.b) = (1, 2)
+1140	SELECT q.e FROM (SELECT t.a AS e, AVG(t.c) FROM t WHERE t.b BETWEEN 1 AND 1) q
+1140	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE t.k >= 2) SELECT q.e FROM q
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.b > 1 + 1
+1140	SELECT IF(w.id > 1, MIN(w.i), 2) FROM w WHERE NOT w.i <> 1 AND (w.h = 1 AND w.i = 1 OR w.h = 1 AND w.i = 2)
+0	SELECT ANY_VALUE(v.s), COUNT(*) FROM v WHERE v.q IN (1)
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE g.b > 1 AND NOT g.x = 1) q
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.b) FROM t WHERE (t.c = 1 OR 1 = 0)) q
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE g.b = NULL
+0	SELECT SUM(g.x) OVER (), COUNT(*) FROM g WHERE NOT g.a > 1 AND g.x = 1 + 1
+1140	SELECT DISTINCT g.b, SUM(g.x) FROM g WHERE g.u XOR g.x AND (g.u = 1 OR NULL) LIMIT 3
+1140	SELECT SUM(v.s) OVER (), COUNT(*) FROM v
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT NOT t.c AND (t.c = 1 OR FALSE) AND t.c <=> t.b
+0	SELECT DISTINCT g.x, SUM(g.b) FROM g WHERE g.b = (SELECT MAX(p) FROM v) AND g.u IN (1) LIMIT 3
+0	SELECT ANY_VALUE(g.b), COUNT(*) FROM g WHERE NOT (g.b <> 1 OR g.a <> 1)
+1140	SELECT g.b FROM g WHERE g.u >= 2 HAVING COUNT(g.a) > 1
+1140	SELECT MAX(g.u), g.a + 1 AS e FROM g WHERE NOT NOT g.b ORDER BY g.u
+1140	SELECT MAX(t.b), t.k + 1 AS e FROM t ORDER BY t.b
+1140	WITH q AS (SELECT g.a AS e, COUNT(*) FROM g WHERE g.a >= 2 AND g.x IS NULL) SELECT q.e FROM q
+0	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE g.u = NULL AND g.b = @z AND ABS(g.x) = 1) q
+0	SELECT g.a, COUNT(*) FROM g WHERE g.b = NULL AND g.u IN (1)
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.d REGEXP '1' AND (v.d = 1) = 1 AND v.s = 1 + 1
+1140	SELECT DISTINCT w.j, SUM(w.i) FROM w WHERE (w.id > 1 OR w.h < 1) AND w.id >= 2 AND (w.i = 1 OR w.i = 2) LIMIT 3
+1140	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE w.h IN (1, 2) AND w.j IS TRUE) SELECT q.e FROM q
+0	SELECT SUM(g.b) OVER (), COUNT(*) FROM g WHERE ABS(g.u) = 1 AND NOT g.u AND g.b IN (1, 2)
+1140	SELECT w.id, COUNT(*) FROM w WHERE w.j IS NOT NULL AND 1 = 1
+1140	SELECT DISTINCT g.u, SUM(g.x) FROM g WHERE (g.u = 1 OR NULL) AND g.x XOR g.u LIMIT 3
+1140	SELECT g.x FROM g WHERE g.u = (SELECT MAX(p) FROM v) HAVING COUNT(g.a) > 1
+1140	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE t.k LIKE '1' LIMIT 3
+1140	SELECT g.a FROM g WHERE RAND() < 2 AND LENGTH(g.a) > 2 HAVING COUNT(g.u) > 1
+1140	WITH q AS (SELECT v.s AS e, COUNT(*) FROM v WHERE 1 = v.d) SELECT q.e FROM q
+1140	SELECT DISTINCT g.x, SUM(g.a) FROM g WHERE CASE WHEN g.u > 1 THEN 1 ELSE 0 END = 1 AND g.u IS NULL AND 1 = 1 LIMIT 3
+0	SELECT ANY_VALUE(t.b), COUNT(*) FROM t WHERE (t.c IS NULL OR t.b > 1)
+1140	SELECT IF(g.b > 1, MIN(g.a), 2) FROM g WHERE g.b = @z AND EXISTS (SELECT 1 FROM v WHERE v.p = g.x)
+1140	WITH q AS (SELECT v.q AS e, COUNT(*) FROM v WHERE (v.p = 1 OR v.p = 1 AND v.q = 1)) SELECT q.e FROM q
+1140	SELECT IF(g.u > 1, MIN(g.a), 2) FROM g
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.a IS NOT TRUE
+1140	SELECT v.p, COUNT(*) FROM v WHERE v.d = v.p + 0
+1140	SELECT g.x FROM g WHERE g.x > g.a AND LENGTH(g.b) > 2 HAVING COUNT(g.b) > 1
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE g.x IS NOT NULL
+1140	SELECT g.a, COUNT(*) FROM g WHERE NOT (g.a IS NOT NULL) AND (g.u, g.b) IN ((1, 2)) AND g.x
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.k = t.c AND TRUE AND t.c REGEXP '1'
+1140	SELECT MAX(t.k), t.a + 1 AS e FROM t WHERE 1 = 1 AND t.c LIKE '1' AND t.b BETWEEN 0 AND 1 ORDER BY t.k
+0	SELECT DISTINCT t.b, SUM(t.k) FROM t WHERE t.a = NULL LIMIT 3
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE (t.a = 1) = 1) SELECT q.e FROM q
+1140	SELECT IF(g.b > 1, MIN(g.a), 2) FROM g WHERE g.u >= 2
+1140	SELECT SUM(t.k) OVER (), COUNT(*) FROM t WHERE LENGTH(t.k) > 2 AND t.c NOT LIKE '1%'
+1140	SELECT w.h, COUNT(*) FROM w WHERE w.j = w.h
+1140	SELECT IF(t.k > 1, MIN(t.c), 2) FROM t WHERE t.k > t.b AND 1 = COALESCE(t.k, 1)
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE t.k = -1 AND t.c IS NULL
+0	SELECT MAX(w.id), w.i + 1 AS e FROM w WHERE w.i IN (1) AND (w.id IS NULL OR w.h > 1) ORDER BY w.id
+1140	SELECT MAX(g.u), g.a + 1 AS e FROM g ORDER BY g.u
+1140	SELECT MAX(w.h), w.id + 1 AS e FROM w WHERE EXISTS (SELECT 1 FROM v WHERE v.p = w.j) AND CASE WHEN w.j > 1 THEN 1 ELSE 0 END = 1 AND CASE WHEN w.j > 1 THEN 1 ELSE 0 END = 1 ORDER BY w.h
+1140	SELECT v.s FROM v HAVING COUNT(v.d) > 1
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE NOT (g.a <> 1 OR g.b <> 1)
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x >= 2
+1140	SELECT w.i, COUNT(*) FROM w WHERE NOT w.h = 1 AND (w.id = 1) = 1
+1140	SELECT w.j, COUNT(*) FROM w WHERE w.j & 1 = 1 AND w.j <=> 1
+1140	SELECT IF(w.h > 1, MIN(w.j), 2) FROM w WHERE ABS(w.id) = 1 AND w.i = 1 + 1
+1140	SELECT t.b FROM t WHERE NOT (t.c IS NOT NULL) AND t.a = t.b HAVING COUNT(t.c) > 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.a
+1140	SELECT g.b, COUNT(*) FROM g WHERE g.u IS NULL
+0	SELECT w.h, COUNT(*) FROM w WHERE (w.h, w.i) IN ((1, 2)) AND w.i <=> w.j
+1140	SELECT g.x FROM g WHERE g.x > 1 HAVING COUNT(g.a) > 1
+1140	SELECT v.q FROM v WHERE (v.p = 1 OR v.s = 1) HAVING COUNT(v.d) > 1
+1140	SELECT IF(g.u > 1, MIN(g.b), 2) FROM g WHERE 1 = 0
+1140	SELECT g.a FROM g WHERE g.a LIKE '1%' HAVING COUNT(g.x) > 1
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t
+0	SELECT t.c FROM t WHERE (t.k = 1 AND t.b = 1 OR t.k = 1 AND t.b = 2) AND NOT t.c HAVING COUNT(t.b) > 1
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE t.a = -1 AND NOT t.k <> 1
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE RAND() < 2
+1140	SELECT MAX(t.c), t.b + 1 AS e FROM t WHERE NOT t.b BETWEEN 1 AND 2 ORDER BY t.c
+0	SELECT ANY_VALUE(w.id), COUNT(*) FROM w WHERE w.j IS TRUE AND IFNULL(w.id, 0) > 1 AND RAND() < 2
+1140	SELECT IF(t.c > 1, MIN(t.b), 2) FROM t WHERE (t.a = 1 OR FALSE) AND t.k NOT IN (1, 2) AND t.c NOT IN (1, 2)
+0	SELECT g.u, COUNT(*) FROM g WHERE NOT g.u
+0	SELECT ANY_VALUE(w.i), COUNT(*) FROM w WHERE (w.h = 1 OR w.h = 1 AND w.i = 1) AND w.h BETWEEN 1 AND 1
+1140	SELECT DISTINCT w.j, SUM(w.i) FROM w WHERE RAND() < 2 AND NOT (w.id > 1 AND w.j = 1) LIMIT 3
+1140	SELECT MAX(t.k), t.b + 1 AS e FROM t WHERE t.k > t.b ORDER BY t.k
+0	SELECT MAX(t.a), t.b + 1 AS e FROM t WHERE NOT (t.c <> 1 OR t.b <> 1) AND t.a NOT LIKE '1%' ORDER BY t.a
+0	SELECT ANY_VALUE(v.q), COUNT(*) FROM v WHERE NOT v.p = 1
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.x > g.a AND g.x IN (1) AND (g.x = 1 OR FALSE)
+1140	SELECT MAX(g.a), g.u + 1 AS e FROM g WHERE g.b <> 1 AND g.u XOR g.b ORDER BY g.a
+0	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE NOT (g.x IS NOT NULL) AND g.a & 1 = 1 AND NOT g.u) q
+1140	WITH q AS (SELECT t.c AS e, COUNT(*) FROM t WHERE CASE WHEN t.c > 1 THEN 1 ELSE 0 END = 1) SELECT q.e FROM q
+1140	SELECT IF(g.a > 1, MIN(g.u), 2) FROM g WHERE g.u BETWEEN 0 AND 1
+1140	SELECT g.x FROM g WHERE IFNULL(g.x, 0) > 1 HAVING COUNT(g.u) > 1
+0	SELECT ANY_VALUE(w.h), COUNT(*) FROM w WHERE (w.i = 1 AND w.j = 1 OR w.i = 1 AND w.j = 2) AND w.h = w.h
+1140	SELECT w.i FROM w WHERE 1 < w.i AND w.h REGEXP '1' HAVING COUNT(w.id) > 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT g.b BETWEEN 1 AND 2 AND LENGTH(g.x) > 2
+0	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w WHERE (w.j, w.id) = (1, 2)) SELECT q.e FROM q
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT (g.u IS NOT NULL) AND g.x = NULL
+0	WITH q AS (SELECT t.k AS e, COUNT(*) FROM t WHERE t.k = 1 + 1 AND NOT (t.b <> 1 OR t.c <> 1)) SELECT q.e FROM q
+1140	SELECT g.b FROM g HAVING COUNT(g.a) > 1
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.b BETWEEN 1 AND 1 AND (g.x = 1 OR g.x = 1) AND g.a XOR g.x) SELECT q.e FROM q
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE g.x IN (SELECT p FROM v)) SELECT q.e FROM q
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.k) FROM t WHERE t.a IS NOT TRUE) q
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE NOT t.b <> 1) SELECT q.e FROM q
+1140	WITH q AS (SELECT v.p AS e, COUNT(*) FROM v WHERE NOT v.d <> 1) SELECT q.e FROM q
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.b LIKE '1%'
+1140	SELECT g.a FROM g WHERE g.u != g.a AND g.x NOT IN (1, 2) HAVING COUNT(g.b) > 1
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE t.c IN (1, 1)
+1140	SELECT v.q, COUNT(*) FROM v WHERE v.s LIKE '1%'
+1140	SELECT g.a, COUNT(*) FROM g WHERE g.b BETWEEN 0 AND 1 AND NOT NOT g.a
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.k NOT IN (1) AND t.c IN (1, 1)
+1140	SELECT q.e FROM (SELECT t.b AS e, AVG(t.c) FROM t WHERE t.c IN (1, 1)) q
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.a <> 1
+1140	SELECT t.k FROM t WHERE t.k != t.b AND 1 = COALESCE(t.b, 1) AND (t.b = 1 OR t.b = 1 AND t.c = 1) HAVING COUNT(t.b) > 1
+0	SELECT ANY_VALUE(w.id), COUNT(*) FROM w WHERE NOT w.h > 1
+0	SELECT q.e FROM (SELECT t.k AS e, AVG(t.b) FROM t WHERE t.c AND NOT t.c BETWEEN 1 AND 2 AND t.a = 1) q
+1140	SELECT MAX(g.b), g.x + 1 AS e FROM g WHERE NOT g.b BETWEEN 1 AND 2 AND g.u & 1 = 1 ORDER BY g.b
+1140	SELECT q.e FROM (SELECT v.s AS e, AVG(v.q) FROM v WHERE (v.p = 1 OR NULL)) q
+1140	SELECT SUM(v.q) OVER (), COUNT(*) FROM v WHERE 1 < v.p AND v.d <=> 1
+0	SELECT ANY_VALUE(g.a), COUNT(*) FROM g WHERE NOT (g.a IS NOT NULL) AND g.a IS NOT NULL AND (g.x = 1 OR g.x = 1 AND g.b = 1)
+1140	SELECT DISTINCT g.b, SUM(g.x) FROM g WHERE g.b IS TRUE LIMIT 3
+1140	SELECT t.a, COUNT(*) FROM t WHERE NOT t.b > 1 AND IFNULL(t.k, 0) > 1
+1140	SELECT t.a FROM t WHERE 1 = 1 AND (t.k = 1 OR FALSE) HAVING COUNT(t.b) > 1
+1140	WITH q AS (SELECT g.u AS e, COUNT(*) FROM g WHERE NOT g.x > 1 AND g.u BETWEEN 1 AND 1) SELECT q.e FROM q
+1140	SELECT v.s, COUNT(*) FROM v WHERE IFNULL(v.p, 0) > 1 AND v.s + 1 = 2
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE 1 = 1 AND (t.a = 1 OR 1 = 0)
+0	SELECT ANY_VALUE(v.s), COUNT(*) FROM v WHERE NOT v.d = 1
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.a = g.b AND g.b BETWEEN 1 AND 1
+1140	SELECT t.b, COUNT(*) FROM t WHERE t.b > NULL
+1140	WITH q AS (SELECT w.i AS e, COUNT(*) FROM w) SELECT q.e FROM q
+1140	SELECT w.h, COUNT(*) FROM w WHERE w.i NOT LIKE '1%'
+1140	SELECT DISTINCT t.b, SUM(t.c) FROM t WHERE t.a <> 1 AND t.k != t.a AND 1 = 0 LIMIT 3
+1140	SELECT DISTINCT g.u, SUM(g.b) FROM g WHERE g.a LIKE '1%' AND g.u = @z AND g.b LIMIT 3
+1140	SELECT g.a, COUNT(*) FROM g WHERE (g.b = 1 AND g.u = 1 OR g.b = 1 AND g.u = 2) AND g.a IN (1, 1) AND EXISTS (SELECT 1 FROM v WHERE v.p = g.b)
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.c > 1 AND t.c = t.b + 0
+1140	SELECT w.i FROM w WHERE w.id REGEXP '1' AND w.id IS NULL HAVING COUNT(w.j) > 1
+1140	SELECT DISTINCT g.u, SUM(g.b) FROM g WHERE g.b <> 1 LIMIT 3
+0	SELECT ANY_VALUE(w.j), COUNT(*) FROM w WHERE TRUE
+1140	SELECT SUM(g.u) OVER (), COUNT(*) FROM g WHERE g.x = (SELECT MAX(p) FROM v) AND g.x LIKE '1' AND (g.b = 1 OR NULL)
+1140	SELECT MAX(v.q), v.d + 1 AS e FROM v WHERE v.p IS NULL AND v.q AND (v.p = 1 AND v.q = 1 OR v.p = 1 AND v.q = 2) ORDER BY v.q
+1140	SELECT DISTINCT g.b, SUM(g.x) FROM g WHERE g.u LIKE '1' LIMIT 3
+1140	WITH q AS (SELECT w.h AS e, COUNT(*) FROM w WHERE (w.i = 1 OR NULL) AND w.i XOR w.id) SELECT q.e FROM q
+1140	SELECT t.a, COUNT(*) FROM t WHERE 1 = t.k
+1140	SELECT DISTINCT g.x, SUM(g.a) FROM g WHERE LENGTH(g.a) > 2 AND (g.a, g.u) = (1, 2) AND g.u XOR g.x LIMIT 3
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.c) FROM t WHERE t.a IN (1, 1) AND t.c > NULL) q
+1140	SELECT v.d FROM v WHERE v.q IN (SELECT p FROM v) AND v.s <= 1 AND NOT (v.d IS NOT NULL) HAVING COUNT(v.p) > 1
+1140	WITH q AS (SELECT v.q AS e, COUNT(*) FROM v WHERE NOT v.d = 1 AND v.q = v.d) SELECT q.e FROM q
+0	SELECT ANY_VALUE(g.u), COUNT(*) FROM g WHERE g.b IN (1, 2) AND NOT NOT g.u
+1140	WITH q AS (SELECT g.b AS e, COUNT(*) FROM g WHERE g.b = g.b) SELECT q.e FROM q
+0	SELECT g.x, COUNT(*) FROM g WHERE 1 = g.a
+1140	SELECT g.u, COUNT(*) FROM g WHERE (g.b = 1) = TRUE
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.b = t.c + 0
+1140	SELECT q.e FROM (SELECT t.k AS e, AVG(t.b) FROM t WHERE t.k <=> t.a AND t.c > 1 + 1 AND IFNULL(t.c, 0) > 1) q
+0	SELECT g.a, COUNT(*) FROM g WHERE (g.u, g.x) = (1, 2)
+0	SELECT ANY_VALUE(t.c), COUNT(*) FROM t WHERE 1 = 1 AND t.k = t.k AND 1 = 1
+1140	SELECT SUM(g.a) OVER (), COUNT(*) FROM g WHERE (g.a IS NULL OR g.b > 1) AND 1 = 1
+1140	SELECT t.k, COUNT(*) FROM t WHERE (t.b = 1 OR NULL) AND t.a = @z
+1140	SELECT SUM(t.c) OVER (), COUNT(*) FROM t WHERE t.k BETWEEN 1 AND 1 AND t.a IN (1, 2) AND t.k NOT IN (1, 2)
+1140	WITH q AS (SELECT t.a AS e, COUNT(*) FROM t WHERE t.a XOR t.b AND NOT (t.k > 1 AND t.c = 1) AND t.a NOT IN (1, 2)) SELECT q.e FROM q
+0	SELECT w.i, COUNT(*) FROM w WHERE NOT w.i AND w.id = w.id
+1140	SELECT DISTINCT t.k, SUM(t.b) FROM t WHERE t.c = t.a AND t.b XOR t.a LIMIT 3
+1140	SELECT q.e FROM (SELECT g.b AS e, AVG(g.a) FROM g WHERE g.a & 1 = 1) q
+1140	WITH q AS (SELECT v.s AS e, COUNT(*) FROM v) SELECT q.e FROM q
+1140	SELECT g.u, COUNT(*) FROM g WHERE g.a & 1 = 1 AND LENGTH(g.u) > 2
+1140	SELECT q.e FROM (SELECT t.c AS e, AVG(t.b) FROM t WHERE RAND() < 2) q
+0	SELECT g.b, COUNT(*) FROM g WHERE g.x LIKE '1' AND 1 < g.x AND 1 = g.u
+1140	SELECT DISTINCT v.p, SUM(v.d) FROM v WHERE v.p NOT IN (1) LIMIT 3
+0	SELECT IF(g.b > 1, MIN(g.x), 2) FROM g WHERE g.a AND g.u = NULL
+1140	SELECT DISTINCT g.x, SUM(g.u) FROM g WHERE RAND() < 2 AND g.u REGEXP '1' LIMIT 3
+1140	SELECT DISTINCT g.a, SUM(g.u) FROM g WHERE (g.a = 1 OR NULL) AND g.x = (SELECT MAX(p) FROM v) LIMIT 3
+1140	SELECT v.q FROM v WHERE v.s = NULL AND NOT v.d = 1 AND v.d XOR v.p HAVING COUNT(v.d) > 1
+1140	SELECT t.c, COUNT(*) FROM t WHERE t.b BETWEEN 1 AND 1 AND NOT (t.a IS NOT NULL)
+1140	SELECT t.a FROM t WHERE t.a > 1 + 1 HAVING COUNT(t.k) > 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE (t.a IS NULL OR t.k > 1) AND ABS(t.b) = 1
+1140	SELECT IF(t.b > 1, MIN(t.a), 2) FROM t WHERE t.b = (SELECT MAX(p) FROM v) AND t.b != t.c
+0	SELECT t.b, COUNT(*) FROM t WHERE t.b = 1 + 1
+1140	SELECT g.a FROM g WHERE NOT (g.a > 1 AND g.b = 1) AND CASE WHEN g.u > 1 THEN 1 ELSE 0 END = 1 AND ABS(g.b) = 1 HAVING COUNT(g.b) > 1
+1140	SELECT g.b FROM g WHERE g.x = 1 AND 1 = 1 HAVING COUNT(g.x) > 1
+0	SELECT IF(v.s > 1, MIN(v.p), 2) FROM v WHERE (v.p, v.s) IN ((1, 2)) AND v.d <=> 1
+1140	SELECT t.a, COUNT(*) FROM t WHERE t.b > t.a
+1140	SELECT t.a, COUNT(*) FROM t WHERE (t.a = 1 OR NULL) AND (t.k IS NULL OR t.c > 1) AND t.k NOT LIKE '1%'
+1140	SELECT IF(g.x > 1, MIN(g.a), 2) FROM g WHERE NOT g.b = 1 AND g.u & 1 = 1
+1140	SELECT g.b, COUNT(*) FROM g WHERE NOT (g.b <> 1 OR g.u <> 1) AND 1 = 0
+0	SELECT ANY_VALUE(t.k), COUNT(*) FROM t WHERE t.c <= 1 AND t.c = @z AND t.k = -1
+0	WITH q AS (SELECT g.x AS e, COUNT(*) FROM g WHERE g.u > 1 + 1 AND g.a = -1 AND NOT (g.a <> 1 OR g.u <> 1)) SELECT q.e FROM q
+1140	SELECT t.c FROM t HAVING COUNT(t.b) > 1
+1140	SELECT MAX(w.h), w.id + 1 AS e FROM w WHERE w.id LIKE '1%' AND IFNULL(w.h, 0) > 1 ORDER BY w.h
+1140	SELECT g.x, COUNT(*) FROM g WHERE g.u & 1 = 1 AND g.b LIKE '1%'
+1140	SELECT DISTINCT t.a, SUM(t.b) FROM t WHERE t.a BETWEEN 0 AND 1 AND t.k <= 1 LIMIT 3
+1140	SELECT q.e FROM (SELECT g.x AS e, AVG(g.a) FROM g WHERE g.a = g.a AND NOT g.x = 1 AND g.b LIKE '1%') q
+1140	SELECT v.d, COUNT(*) FROM v WHERE v.p = 1 AND (v.s > 1 OR v.q < 1)
+0	SELECT ANY_VALUE(w.j), COUNT(*) FROM w
+1140	SELECT v.q, COUNT(*) FROM v WHERE v.d IS NOT TRUE AND EXISTS (SELECT 1 FROM v WHERE v.p = v.s)
+0	SELECT ANY_VALUE(v.q), COUNT(*) FROM v WHERE v.s IN (SELECT p FROM v) AND v.d NOT IN (1, 2)
+0	SELECT ANY_VALUE(w.i), COUNT(*) FROM w WHERE NOT w.i BETWEEN 1 AND 2

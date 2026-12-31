@@ -1,0 +1,11 @@
+include LICENSE README.md CONTRIBUTING.md SECURITY.md
+recursive-include docs *.md *.svg
+recursive-include examples *.py
+recursive-include proofs *.lean *.md *.toml lean-toolchain lake-manifest.json check.py layers.py
+prune experiments
+global-exclude *.csv
+prune proofs/Kernel/.lake
+prune proofs/Acceptance/.lake
+recursive-include tests *.py *.tsv *.yaml
+global-exclude *.py[cod] *.log *.sqlite *.db .env
+prune .github

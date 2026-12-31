@@ -1,0 +1,330 @@
+# diagnostics/dialect/configs/mysql.yaml
+
+dialect_name: "MySQL"
+sqlglot_dialect: "mysql"
+identifier_quote: '`'
+
+# Generated histories are evidence, not an extension of the trusted dialect.
+# Reviewed files may add advisory function entries only, never replace built-ins.
+approved_learned_files: []
+
+# Native calls where whitespace can trigger ER_FUNC_INEXISTENT_NAME_COLLISION.
+# Only an observed 1630 for this name permits closing the gap.
+native_call_spacing: [COUNT, SUM, MAX, MIN, STD, STDDEV, STDDEV_POP, STDDEV_SAMP, VARIANCE, VAR_POP, VAR_SAMP]
+native_call_arity: {IFNULL: 2}
+
+structural_rules:
+  typed_receipts: false
+  lift_grouped_metric: false
+  joint_properties: false
+  check_duplicate_exports: true
+  trim_cte_column_list: true
+  unused_cte_diagnostics_only: false
+  repair_recursive_qualifier: true
+  check_recursive_union: true
+  window_restrictions: true
+  close_rank_frame: false
+  close_qualify: false
+  aggregate_context: true
+  check_having_inputs: true
+  scalar_projection_arity: true
+  reject_rollup_function: true
+  rewrite_rollup_columns: false
+  only_full_group_by: false
+  close_profiled_lookup: false
+  close_group_inputs: false
+  close_scoped_group: false
+  canonical_mysql: false
+  source_extensions: false
+  close_lookup_group: false
+  close_aggregate_filter: false
+  close_window_expression: false
+  close_window_stage: false
+  close_window_input: false
+  close_row_total: false
+  close_window_distinct: false
+  close_binding_export: false
+  retry_selected_export: false
+  compact_missing_table_prompt: false
+  compact_fk_prompt: false
+  fk_retry_examples: false
+  fk_plan_recovery: false
+  profile_table_candidates: false
+  close_grouped_window: false
+  close_group_metric: false
+  close_scalar_key: false
+  preserve_set_order: false
+  peer_count_window: false
+  follow_group_diagnostics: false
+  shared_binding_scope: false
+  close_source_export: false
+  close_export_path: false
+  quote_reserved_identifiers: true
+  global_set_order: true
+  reject_full_join: true
+  reject_limit_membership: true
+
+incompatible_functions:
+  STRING_AGG:
+    repair: group_concat
+    alternative: "GROUP_CONCAT(column ORDER BY ... SEPARATOR ',')"
+    example: "GROUP_CONCAT(name ORDER BY name SEPARATOR ', ')"
+    severity: "error"
+
+  GENERATE_SERIES:
+    alternative: "Use recursive CTE or numbers table"
+    severity: "error"
+
+  # PostgreSQL Date Functions (incompatible with MySQL)
+  TO_CHAR:
+    repair: format_date
+    alternative: "DATE_FORMAT(date, format)"
+    example: "DATE_FORMAT(created_at, '%Y-%m-%d')"
+    severity: "error"
+    note: "MySQL uses % format codes, PostgreSQL uses different codes"
+
+  TO_DATE:
+    repair: parse_date
+    alternative: "STR_TO_DATE(string, format)"
+    example: "STR_TO_DATE('2024-01-01', '%Y-%m-%d')"
+    severity: "error"
+
+  TO_TIMESTAMP:
+    repair: epoch_seconds
+    alternative: "FROM_UNIXTIME(unix_timestamp) or STR_TO_DATE()"
+    example: "FROM_UNIXTIME(1609459200)"
+    severity: "error"
+
+  DATE_TRUNC:
+    repair: truncate_date
+    alternative: "DATE_FORMAT() or DATE() depending on precision"
+    example: "DATE(created_at) for day precision"
+    severity: "error"
+
+  AGE:
+    alternative: "TIMESTAMPDIFF() or DATEDIFF()"
+    example: "TIMESTAMPDIFF(YEAR, start_date, end_date)"
+    severity: "error"
+
+  DATE_PART:
+    repair: extract_part
+    alternative: "Use YEAR(), MONTH(), DAY(), etc."
+    example: "YEAR(created_at)"
+    severity: "error"
+
+compatible_functions:
+  EXTRACT:
+    syntax: "EXTRACT(unit FROM date)"
+  CONCAT:
+    syntax: "CONCAT(str1, str2, ...)"
+  GROUP_CONCAT:
+    syntax: "GROUP_CONCAT(expr ORDER BY ... SEPARATOR sep)"
+  IFNULL:
+    syntax: "IFNULL(expr, default)"
+
+  # MySQL Date/Time Functions
+  NOW:
+    note: "Returns current datetime"
+    syntax: "NOW()"
+
+  CURDATE:
+    note: "Returns current date"
+    syntax: "CURDATE()"
+
+  CURTIME:
+    note: "Returns current time"
+    syntax: "CURTIME()"
+
+  DATE:
+    note: "Extract date part"
+    syntax: "DATE(datetime)"
+
+  TIME:
+    note: "Extract time part"
+    syntax: "TIME(datetime)"
+
+  YEAR:
+    note: "Extract year"
+    syntax: "YEAR(date)"
+
+  MONTH:
+    note: "Extract month (1-12)"
+    syntax: "MONTH(date)"
+
+  DAY:
+    note: "Extract day of month"
+    syntax: "DAY(date)"
+
+  HOUR:
+    note: "Extract hour"
+    syntax: "HOUR(time)"
+
+  MINUTE:
+    note: "Extract minute"
+    syntax: "MINUTE(time)"
+
+  SECOND:
+    note: "Extract second"
+    syntax: "SECOND(time)"
+
+  DATE_FORMAT:
+    note: "Format date/time"
+    syntax: "DATE_FORMAT(date, format)"
+    example: "DATE_FORMAT(NOW(), '%Y-%m-%d')"
+
+  STR_TO_DATE:
+    note: "Parse string to date"
+    syntax: "STR_TO_DATE(string, format)"
+    example: "STR_TO_DATE('2024-01-01', '%Y-%m-%d')"
+
+  DATE_ADD:
+    note: "Add interval to date"
+    syntax: "DATE_ADD(date, INTERVAL value unit)"
+    example: "DATE_ADD(NOW(), INTERVAL 7 DAY)"
+
+  DATE_SUB:
+    note: "Subtract interval from date"
+    syntax: "DATE_SUB(date, INTERVAL value unit)"
+    example: "DATE_SUB(NOW(), INTERVAL 1 MONTH)"
+
+  DATEDIFF:
+    note: "Days between two dates"
+    syntax: "DATEDIFF(date1, date2)"
+    example: "DATEDIFF(end_date, start_date)"
+
+  TIMESTAMPDIFF:
+    note: "Difference in specified units"
+    syntax: "TIMESTAMPDIFF(unit, start, end)"
+    example: "TIMESTAMPDIFF(HOUR, start_time, end_time)"
+
+  UNIX_TIMESTAMP:
+    note: "Convert to unix timestamp"
+    syntax: "UNIX_TIMESTAMP(datetime)"
+
+  FROM_UNIXTIME:
+    note: "Convert unix timestamp to datetime"
+    syntax: "FROM_UNIXTIME(unix_timestamp)"
+
+  DAYOFWEEK:
+    note: "Day of week (1=Sunday)"
+    syntax: "DAYOFWEEK(date)"
+
+  WEEKDAY:
+    note: "Weekday index (0=Monday)"
+    syntax: "WEEKDAY(date)"
+
+  DAYNAME:
+    note: "Name of weekday"
+    syntax: "DAYNAME(date)"
+
+  MONTHNAME:
+    note: "Name of month"
+    syntax: "MONTHNAME(date)"
+
+  LAST_DAY:
+    note: "Last day of month"
+    syntax: "LAST_DAY(date)"
+
+reserved_keywords:
+  - 'RANK'
+  - 'DENSE_RANK'
+  - 'ROW_NUMBER'
+  - 'RANGE'
+  - 'ROWS'
+  - 'WINDOW'
+  - 'PERCENT_RANK'
+  - 'CUME_DIST'
+  - 'FIRST_VALUE'
+  - 'LAST_VALUE'
+  - 'LAG'
+  - 'LEAD'
+  - 'NTH_VALUE'
+  - 'NTILE'
+  - 'ADD'
+  - 'ALL'
+  - 'ALTER'
+  - 'AND'
+  - 'AS'
+  - 'ASC'
+  - 'BOTH'
+  - 'BETWEEN'
+  - 'BY'
+  - 'CASE'
+  - 'CHECK'
+  - 'COLUMN'
+  - 'CREATE'
+  - 'DATABASE'
+  - 'DEFAULT'
+  - 'DELETE'
+  - 'DESC'
+  - 'DISTINCT'
+  - 'DROP'
+  - 'EXISTS'
+  - 'FROM'
+  - 'GROUP'
+  - 'GROUPS'
+  - 'HAVING'
+  - 'IN'
+  - 'INDEX'
+  - 'INSERT'
+  - 'INTO'
+  - 'IS'
+  - 'JOIN'
+  - 'KEY'
+  - 'LEFT'
+  - 'LIKE'
+  - 'LIMIT'
+  - 'MATCH'
+  - 'MOD'
+  - 'NOT'
+  - 'NULL'
+  - 'OF'
+  - 'ON'
+  - 'OR'
+  - 'ORDER'
+  - 'PRIMARY'
+  - 'RIGHT'
+  - 'SELECT'
+  - 'SET'
+  - 'TABLE'
+  - 'TO'
+  - 'UNION'
+  - 'UNIQUE'
+  - 'UPDATE'
+  - 'VALUES'
+  - 'WHERE'
+
+type_casts:
+  SIGNED:
+    description: "Integer type"
+    substitute_for: [INT, INTEGER]
+  UNSIGNED:
+    description: "Unsigned integer"
+  DECIMAL:
+    description: "Decimal type"
+  CHAR:
+    description: "String type"
+    substitute_for: [VARCHAR]
+  DATE:
+    description: "Date type"
+  DATETIME:
+    description: "Datetime type"
+  TIME:
+    description: "Time type"
+  BINARY:
+    description: "Binary type"
+
+# Input signatures for native calls. No implicit cast from arbitrary text.
+operand_casts:
+  JSON:
+    from: [TINYINT, SMALLINT, MEDIUMINT, INT, INTEGER, BIGINT]
+    calls:
+      JSON_TYPE: []
+      JSON_LENGTH: []
+      JSON_DEPTH: []
+      JSON_EXTRACT: [path]
+
+special_rules:
+  round_on_integer:
+    enabled: true
+    severity: "warning"

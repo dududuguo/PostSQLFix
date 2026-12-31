@@ -1,0 +1,313 @@
+# diagnostics/dialect/configs/sqlite.yaml
+
+dialect_name: "SQLite"
+sqlglot_dialect: "sqlite"
+division_risk_policy: warn
+identifier_quote: '"'
+
+incompatible_functions:
+  CONCAT:
+    alternative: "Use || operator"
+    example: "column1 || ' ' || column2"
+    severity: "error"
+    
+  SUBSTRING:
+    alternative: "SUBSTR(string, start, length)"
+    example: "SUBSTR(text, 1, 10)"
+    severity: "error"
+    
+  STRING_AGG:
+    alternative: "GROUP_CONCAT(column, separator)"
+    example: "GROUP_CONCAT(name, ', ')"
+    severity: "error"
+    
+  YEAR:
+    alternative: "strftime('%Y', date_column)"
+    example: "strftime('%Y', ClosedDate)"
+    severity: "error"
+    
+  MONTH:
+    alternative: "strftime('%m', date_column)"
+    example: "strftime('%m', ClosedDate)"
+    severity: "error"
+    
+  DAY:
+    alternative: "strftime('%d', date_column)"
+    example: "strftime('%d', ClosedDate)"
+    severity: "error"
+    
+  DATEDIFF:
+    alternative: "julianday(date2) - julianday(date1)"
+    example: "julianday(Examination.`Examination Date`) - julianday(Patient.`First Date`)"
+    severity: "error"
+    
+  EXTRACT:
+    alternative: "strftime() function with appropriate format"
+    example: "strftime('%Y', Patient.Birthday) for EXTRACT(YEAR FROM Patient.Birthday)"
+    severity: "error"
+
+  DATE_FORMAT:
+    alternative: "strftime(format, date_column)"
+    example: "strftime('%Y-%m', OpenDate) for DATE_FORMAT(OpenDate, '%Y-%m')"
+    severity: "error"
+
+  TIME_TO_SEC:
+    alternative: "CAST(time_expr AS REAL) when the expression is already a seconds fragment, or compute seconds manually with arithmetic"
+    example: "CAST(SUBSTR(lapTimes.time, 4) AS REAL)"
+    severity: "error"
+
+  CURDATE:
+    alternative: "CURRENT_DATE"
+    example: "CURRENT_DATE"
+    severity: "error"
+
+  TIMESTAMPDIFF:
+    alternative: "Use strftime/julianday arithmetic depending on the requested unit"
+    example: "CAST(strftime('%Y', end_date) AS INTEGER) - CAST(strftime('%Y', start_date) AS INTEGER) for TIMESTAMPDIFF(YEAR, start_date, end_date)"
+    severity: "error"
+
+compatible_functions:
+  LENGTH: {}
+  SUBSTR: {}
+  UPPER: {}
+  LOWER: {}
+  ROUND: {}
+  GROUP_CONCAT: {}
+
+reserved_keywords:
+  - ABORT
+  - ACTION
+  - ADD
+  - AFTER
+  - ALL
+  - ALTER
+  - AND
+  - AS
+  - ASC
+  - ATTACH
+  - AUTOINCREMENT
+  - BEFORE
+  - BEGIN
+  - BETWEEN
+  - BY
+  - CASCADE
+  - CASE
+  - CAST
+  - CHECK
+  - COLLATE
+  - COLUMN
+  - COMMIT
+  - CONFLICT
+  - CONSTRAINT
+  - CREATE
+  - CROSS
+  - DATABASE
+  - DEFAULT
+  - DEFERRABLE
+  - DELETE
+  - DESC
+  - DETACH
+  - DISTINCT
+  - DROP
+  - EACH
+  - ELSE
+  - END
+  - ESCAPE
+  - EXCEPT
+  - EXISTS
+  - FOREIGN
+  - FROM
+  - FULL
+  - GROUP
+  - HAVING
+  - IF
+  - IN
+  - INDEX
+  - INNER
+  - INSERT
+  - INTERSECT
+  - INTO
+  - IS
+  - ISNULL
+  - JOIN
+  - KEY
+  - LEFT
+  - LIKE
+  - LIMIT
+  - NATURAL
+  - NOT
+  - NOTNULL
+  - 'NULL'
+  - OF
+  - 'ON'
+  - OR
+  - ORDER
+  - OUTER
+  - PRIMARY
+  - REFERENCES
+  - RIGHT
+  - ROLLBACK
+  - SELECT
+  - SET
+  - TABLE
+  - TEMPORARY
+  - THEN
+  - TO
+  - TRANSACTION
+  - UNION
+  - UNIQUE
+  - UPDATE
+  - USING
+  - VALUES
+  - WHEN
+  - WHERE
+  - WITH
+
+type_casts:
+  INTEGER:
+    description: "Integer type"
+    aliases: [INT]
+  REAL:
+    description: "Floating point"
+  TEXT:
+    description: "Text type"
+  BLOB:
+    description: "Binary data"
+  NUMERIC:
+    description: "Numeric type"
+
+special_rules:
+  round_on_integer:
+    enabled: true
+    severity: "warning"
+
+function_validation_rules:
+  # YEAR function - not supported in SQLite
+  - rule_id: "year_function"
+    function_name: "YEAR"
+    condition:
+      type: "function_name_match"
+      value: "YEAR"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "YEAR() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace YEAR({arg}) with strftime('%Y', {arg})"
+    note: "SQLite uses strftime() for date extraction"
+
+  # MONTH function - not supported in SQLite
+  - rule_id: "month_function"
+    function_name: "MONTH"
+    condition:
+      type: "function_name_match"
+      value: "MONTH"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "MONTH() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace MONTH({arg}) with strftime('%m', {arg})"
+    note: "SQLite uses strftime() for date extraction"
+
+  # DAY function - not supported in SQLite
+  - rule_id: "day_function"
+    function_name: "DAY"
+    condition:
+      type: "function_name_match"
+      value: "DAY"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "DAY() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace DAY({arg}) with strftime('%d', {arg})"
+    note: "SQLite uses strftime() for date extraction"
+
+  # DATEDIFF function - not supported in SQLite
+  - rule_id: "datediff_function"
+    function_name: "DATEDIFF"
+    condition:
+      type: "function_name_match"
+      value: "DATEDIFF"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "DATEDIFF() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace DATEDIFF(date1, date2) with julianday(date1) - julianday(date2)"
+    note: "SQLite uses julianday() for date differences"
+
+  # CONCAT function - not supported in SQLite
+  - rule_id: "concat_function"
+    function_name: "CONCAT"
+    condition:
+      type: "function_name_match"
+      value: "CONCAT"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "CONCAT() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Use || operator instead: column1 || column2"
+    note: "SQLite uses || operator for string concatenation"
+
+  # STRING_AGG function - not supported in SQLite
+  - rule_id: "string_agg_function"
+    function_name: "STRING_AGG"
+    condition:
+      type: "function_name_match"
+      value: "STRING_AGG"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "STRING_AGG() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace STRING_AGG(column, separator) with GROUP_CONCAT(column, separator)"
+    note: "SQLite uses GROUP_CONCAT instead of STRING_AGG"
+
+  # DATE_FORMAT function - not supported in SQLite
+  - rule_id: "date_format_function"
+    function_name: "DATE_FORMAT"
+    condition:
+      type: "function_name_match"
+      value: "DATE_FORMAT"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "DATE_FORMAT() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace DATE_FORMAT(date, format) with strftime(format, date). Note: format strings differ between MySQL and SQLite"
+    note: "SQLite uses strftime() for date formatting. MySQL format '%Y-%m' becomes SQLite format '%Y-%m'"
+
+  # TIME_TO_SEC function - not supported in SQLite
+  - rule_id: "time_to_sec_function"
+    function_name: "TIME_TO_SEC"
+    condition:
+      type: "function_name_match"
+      value: "TIME_TO_SEC"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "TIME_TO_SEC() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace TIME_TO_SEC(expr) with CAST(expr AS REAL) when expr is already a seconds fragment, otherwise rewrite to explicit arithmetic on time components"
+    note: "SQLite has no TIME_TO_SEC() built-in"
+
+  # CURDATE function - not supported in SQLite
+  - rule_id: "curdate_function"
+    function_name: "CURDATE"
+    condition:
+      type: "function_name_match"
+      value: "CURDATE"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "CURDATE() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Replace CURDATE() with CURRENT_DATE"
+    note: "SQLite uses CURRENT_DATE"
+
+  # TIMESTAMPDIFF function - not supported in SQLite
+  - rule_id: "timestampdiff_function"
+    function_name: "TIMESTAMPDIFF"
+    condition:
+      type: "function_name_match"
+      value: "TIMESTAMPDIFF"
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "TIMESTAMPDIFF() function is not supported in SQLite: '{expr}'"
+    suggestion_template: "Rewrite TIMESTAMPDIFF(unit, start, end) using strftime/julianday arithmetic in SQLite"
+    note: "SQLite has no TIMESTAMPDIFF() built-in"

@@ -1,0 +1,4 @@
+incompatible_functions:
+  STRING_AGG:
+    severity: error
+    alternative: "synthetic test"

@@ -1,0 +1,4 @@
+incompatible_functions:
+  IFNULL:
+    severity: error
+    alternative: "synthetic test"

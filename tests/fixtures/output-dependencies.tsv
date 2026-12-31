@@ -1,0 +1,1277 @@
+0	plain	a b c	-33 0-0 00- 0-- -3- --3
+0	plain	a b succ	-33 0-3 00- 0-- -3- --3
+0	plain	a b coalesce	-33 0-1 00- 0-- -3- --3
+0	plain	a b sum	-33 0-0 00- 0-- -3- --3
+0	plain	a b window	-33 0-0 00- 0-- -3- --3
+0	plain	a b one	-33 0-2 00- 0-- -3- --3
+0	plain	a c succ	-33 0-0 00- 0-- -3- --3
+0	plain	a c coalesce	-33 0-0 00- 0-- -3- --3
+0	plain	a c sum	-33 0-0 00- 0-- -3- --3
+0	plain	a c window	-33 0-0 00- 0-- -3- --3
+0	plain	a c one	-33 0-2 00- 0-- -3- --3
+0	plain	a succ coalesce	-33 0-0 00- 0-- -3- --3
+0	plain	a succ sum	-33 0-0 00- 0-- -3- --3
+0	plain	a succ window	-33 0-0 00- 0-- -3- --3
+0	plain	a succ one	-33 0-2 00- 0-- -3- --3
+0	plain	a coalesce sum	-33 0-0 00- 0-- -3- --3
+0	plain	a coalesce window	-33 0-0 00- 0-- -3- --3
+0	plain	a coalesce one	-33 0-3 00- 0-- -3- --3
+0	plain	a sum window	-33 0-0 00- 0-- -3- --3
+0	plain	a sum one	-33 0-2 00- 0-- -3- --3
+0	plain	a window one	-33 0-1 00- 0-- -3- --3
+0	plain	b c succ	-03 0-0 00- 0-- -0- --3
+0	plain	b c coalesce	-01 0-0 00- 0-- -0- --1
+0	plain	b c sum	-00 0-0 00- 0-- -0- --3
+0	plain	b c window	-00 0-0 00- 0-- -0- --1
+0	plain	b c one	-02 0-2 00- 0-- -0- --2
+0	plain	b succ coalesce	-31 0-0 00- 0-- -3- --1
+0	plain	b succ sum	-30 0-0 00- 0-- -3- --0
+0	plain	b succ window	-10 0-0 00- 0-- -1- --0
+0	plain	b succ one	-32 0-2 00- 0-- -3- --2
+0	plain	b coalesce sum	-10 0-0 00- 0-- -1- --0
+0	plain	b coalesce window	-10 0-0 00- 0-- -1- --0
+0	plain	b coalesce one	-12 0-3 00- 0-- -1- --3
+0	plain	b sum window	-00 0-0 00- 0-- -0- --0
+0	plain	b sum one	-02 0-2 00- 0-- -0- --2
+0	plain	b window one	-01 0-1 00- 0-- -0- --1
+0	plain	c succ coalesce	-00 0-0 00- 0-- -0- --0
+0	plain	c succ sum	-00 0-0 00- 0-- -0- --0
+0	plain	c succ window	-00 0-0 00- 0-- -0- --0
+0	plain	c succ one	-02 0-2 00- 0-- -0- --2
+0	plain	c coalesce sum	-00 0-0 00- 0-- -0- --0
+0	plain	c coalesce window	-00 0-0 00- 0-- -0- --0
+0	plain	c coalesce one	-02 0-3 00- 0-- -0- --3
+0	plain	c sum window	-00 0-0 00- 0-- -0- --0
+0	plain	c sum one	-02 0-2 00- 0-- -0- --2
+0	plain	c window one	-01 0-1 00- 0-- -0- --1
+0	plain	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+0	plain	succ coalesce window	-00 0-0 00- 0-- -0- --0
+0	plain	succ coalesce one	-02 0-3 00- 0-- -0- --3
+0	plain	succ sum window	-00 0-0 00- 0-- -0- --0
+0	plain	succ sum one	-02 0-2 00- 0-- -0- --2
+0	plain	succ window one	-01 0-1 00- 0-- -0- --1
+0	plain	coalesce sum window	-00 0-0 00- 0-- -0- --0
+0	plain	coalesce sum one	-03 0-2 00- 0-- -0- --3
+0	plain	coalesce window one	-03 0-1 00- 0-- -0- --3
+0	plain	sum window one	-01 0-1 00- 0-- -0- --1
+0	plain	a b total	-33 0-1 00- 0-- -3- --3
+0	plain	a b rank	-33 0-1 00- 0-- -3- --3
+0	plain	a b sub	-33 0-2 00- 0-- -3- --3
+0	plain	a b corr	-33 0-1 00- 0-- -3- --3
+0	plain	a coalesce total	-33 0-3 00- 0-- -3- --3
+0	plain	a coalesce rank	-33 0-0 00- 0-- -3- --3
+0	plain	a coalesce sub	-33 0-3 00- 0-- -3- --3
+0	plain	a coalesce corr	-33 0-0 00- 0-- -3- --3
+0	plain	b coalesce total	-11 0-3 00- 0-- -3- --3
+0	plain	b coalesce rank	-11 0-0 00- 0-- -3- --3
+0	plain	b coalesce sub	-12 0-3 00- 0-- -1- --3
+0	plain	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	plain	b c total	-01 0-1 00- 0-- -0- --1
+0	plain	b c rank	-01 0-0 00- 0-- -0- --1
+0	plain	b c sub	-02 0-2 00- 0-- -0- --2
+0	plain	b c corr	-01 0-0 00- 0-- -0- --1
+0	plain	b one total	-11 0-3 03- 0-- -3- --3
+0	plain	b one rank	-11 0-0 03- 0-- -3- --3
+0	plain	b one sub	-22 0-3 02- 0-- -2- --3
+0	plain	b one corr	-11 0-0 01- 0-- -1- --3
+0	plain	b succ total	-11 0-1 00- 0-- -3- --1
+0	plain	b succ rank	-11 0-0 00- 0-- -3- --1
+0	plain	b succ sub	-32 0-2 00- 0-- -3- --2
+0	plain	b succ corr	-11 0-0 00- 0-- -1- --1
+0	plain	c sum total	-01 0-1 00- 0-- -0- --1
+0	plain	c sum rank	-00 0-0 00- 0-- -0- --0
+0	plain	c sum sub	-02 0-2 00- 0-- -0- --2
+0	plain	c sum corr	-00 0-0 00- 0-- -0- --0
+0	distinct	a b c	-33 0-0 00- 0-- -3- --3
+0	distinct	a b succ	-33 0-1 00- 0-- -3- --3
+0	distinct	a b coalesce	-33 0-1 00- 0-- -3- --3
+0	distinct	a b sum	-33 0-0 00- 0-- -3- --3
+0	distinct	a b window	-33 0-0 00- 0-- -3- --3
+0	distinct	a b one	-33 0-1 00- 0-- -3- --3
+0	distinct	a c succ	-33 0-0 00- 0-- -3- --3
+0	distinct	a c coalesce	-33 0-0 00- 0-- -3- --3
+0	distinct	a c sum	-33 0-0 00- 0-- -3- --3
+0	distinct	a c window	-33 0-0 00- 0-- -3- --3
+0	distinct	a c one	-33 0-1 00- 0-- -3- --3
+0	distinct	a succ coalesce	-33 0-0 00- 0-- -3- --3
+0	distinct	a succ sum	-33 0-0 00- 0-- -3- --3
+0	distinct	a succ window	-33 0-0 00- 0-- -3- --3
+0	distinct	a succ one	-33 0-1 00- 0-- -3- --3
+0	distinct	a coalesce sum	-33 0-0 00- 0-- -3- --3
+0	distinct	a coalesce window	-33 0-0 00- 0-- -3- --3
+0	distinct	a coalesce one	-33 0-3 00- 0-- -3- --3
+0	distinct	a sum window	-33 0-0 00- 0-- -3- --3
+0	distinct	a sum one	-33 0-1 00- 0-- -3- --3
+0	distinct	a window one	-33 0-1 00- 0-- -3- --3
+0	distinct	b c succ	-01 0-0 00- 0-- -0- --1
+0	distinct	b c coalesce	-01 0-0 00- 0-- -0- --1
+0	distinct	b c sum	-00 0-0 00- 0-- -0- --1
+0	distinct	b c window	-00 0-0 00- 0-- -0- --1
+0	distinct	b c one	-01 0-1 00- 0-- -0- --1
+0	distinct	b succ coalesce	-11 0-0 00- 0-- -3- --1
+0	distinct	b succ sum	-10 0-0 00- 0-- -1- --0
+0	distinct	b succ window	-10 0-0 00- 0-- -1- --0
+0	distinct	b succ one	-11 0-1 00- 0-- -3- --1
+0	distinct	b coalesce sum	-10 0-0 00- 0-- -1- --0
+0	distinct	b coalesce window	-10 0-0 00- 0-- -1- --0
+0	distinct	b coalesce one	-11 0-3 00- 0-- -3- --3
+0	distinct	b sum window	-00 0-0 00- 0-- -0- --0
+0	distinct	b sum one	-01 0-1 00- 0-- -0- --1
+0	distinct	b window one	-01 0-1 00- 0-- -0- --1
+0	distinct	c succ coalesce	-00 0-0 00- 0-- -0- --0
+0	distinct	c succ sum	-00 0-0 00- 0-- -0- --0
+0	distinct	c succ window	-00 0-0 00- 0-- -0- --0
+0	distinct	c succ one	-01 0-1 00- 0-- -0- --1
+0	distinct	c coalesce sum	-00 0-0 00- 0-- -0- --0
+0	distinct	c coalesce window	-00 0-0 00- 0-- -0- --0
+0	distinct	c coalesce one	-01 0-3 00- 0-- -0- --3
+0	distinct	c sum window	-00 0-0 00- 0-- -0- --0
+0	distinct	c sum one	-01 0-1 00- 0-- -0- --1
+0	distinct	c window one	-01 0-1 00- 0-- -0- --1
+0	distinct	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+0	distinct	succ coalesce window	-00 0-0 00- 0-- -0- --0
+0	distinct	succ coalesce one	-01 0-3 00- 0-- -0- --3
+0	distinct	succ sum window	-00 0-0 00- 0-- -0- --0
+0	distinct	succ sum one	-01 0-1 00- 0-- -0- --1
+0	distinct	succ window one	-01 0-1 00- 0-- -0- --1
+0	distinct	coalesce sum window	-00 0-0 00- 0-- -0- --0
+0	distinct	coalesce sum one	-03 0-1 00- 0-- -0- --3
+0	distinct	coalesce window one	-03 0-1 00- 0-- -0- --3
+0	distinct	sum window one	-01 0-1 00- 0-- -0- --1
+0	distinct	a b total	-33 0-1 00- 0-- -3- --3
+0	distinct	a b rank	-33 0-1 00- 0-- -3- --3
+0	distinct	a b sub	-33 0-1 00- 0-- -3- --3
+0	distinct	a b corr	-33 0-1 00- 0-- -3- --3
+0	distinct	a coalesce total	-33 0-3 00- 0-- -3- --3
+0	distinct	a coalesce rank	-33 0-0 00- 0-- -3- --3
+0	distinct	a coalesce sub	-33 0-3 00- 0-- -3- --3
+0	distinct	a coalesce corr	-33 0-0 00- 0-- -3- --3
+0	distinct	b coalesce total	-11 0-3 00- 0-- -3- --3
+0	distinct	b coalesce rank	-11 0-0 00- 0-- -3- --3
+0	distinct	b coalesce sub	-11 0-3 00- 0-- -1- --3
+0	distinct	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	distinct	b c total	-01 0-1 00- 0-- -0- --1
+0	distinct	b c rank	-01 0-0 00- 0-- -0- --1
+0	distinct	b c sub	-01 0-1 00- 0-- -0- --1
+0	distinct	b c corr	-01 0-0 00- 0-- -0- --1
+0	distinct	b one total	-11 0-3 03- 0-- -3- --3
+0	distinct	b one rank	-11 0-0 03- 0-- -3- --3
+0	distinct	b one sub	-11 0-3 01- 0-- -1- --3
+0	distinct	b one corr	-11 0-0 01- 0-- -1- --3
+0	distinct	b succ total	-11 0-1 00- 0-- -3- --1
+0	distinct	b succ rank	-11 0-0 00- 0-- -3- --1
+0	distinct	b succ sub	-11 0-1 00- 0-- -1- --1
+0	distinct	b succ corr	-11 0-0 00- 0-- -1- --1
+0	distinct	c sum total	-01 0-1 00- 0-- -0- --1
+0	distinct	c sum rank	-00 0-0 00- 0-- -0- --0
+0	distinct	c sum sub	-01 0-1 00- 0-- -0- --1
+0	distinct	c sum corr	-00 0-0 00- 0-- -0- --0
+0	group a	a b c	-33 0-0 00- 0-- -3- --3
+0	group a	a b succ	-33 0-1 00- 0-- -3- --3
+0	group a	a b coalesce	-33 0-1 00- 0-- -3- --3
+0	group a	a b sum	-33 0-0 00- 0-- -3- --3
+0	group a	a b agg	-33 0-0 00- 0-- -3- --3
+0	group a	a b one	-33 0-1 00- 0-- -3- --3
+0	group a	a c succ	-33 0-0 00- 0-- -3- --3
+0	group a	a c coalesce	-33 0-0 00- 0-- -3- --3
+0	group a	a c sum	-33 0-0 00- 0-- -3- --3
+0	group a	a c agg	-33 0-0 00- 0-- -3- --3
+0	group a	a c one	-33 0-1 00- 0-- -3- --3
+0	group a	a succ coalesce	-33 0-0 00- 0-- -3- --3
+0	group a	a succ sum	-33 0-0 00- 0-- -3- --3
+0	group a	a succ agg	-33 0-0 00- 0-- -3- --3
+0	group a	a succ one	-33 0-1 00- 0-- -3- --3
+0	group a	a coalesce sum	-33 0-0 00- 0-- -3- --3
+0	group a	a coalesce agg	-33 0-0 00- 0-- -3- --3
+0	group a	a coalesce one	-33 0-3 00- 0-- -3- --3
+0	group a	a sum agg	-33 0-0 00- 0-- -3- --3
+0	group a	a sum one	-33 0-1 00- 0-- -3- --3
+0	group a	a agg one	-33 0-1 00- 0-- -3- --3
+0	group a	b c succ	-01 0-0 00- 0-- -0- --1
+0	group a	b c coalesce	-01 0-0 00- 0-- -0- --1
+0	group a	b c sum	-00 0-0 00- 0-- -0- --1
+0	group a	b c agg	-00 0-0 00- 0-- -0- --0
+0	group a	b c one	-01 0-1 00- 0-- -0- --1
+0	group a	b succ coalesce	-11 0-0 00- 0-- -3- --1
+0	group a	b succ sum	-10 0-0 00- 0-- -1- --0
+0	group a	b succ agg	-10 0-0 00- 0-- -1- --0
+0	group a	b succ one	-11 0-1 00- 0-- -3- --1
+0	group a	b coalesce sum	-10 0-0 00- 0-- -1- --0
+0	group a	b coalesce agg	-10 0-0 00- 0-- -1- --0
+0	group a	b coalesce one	-11 0-3 00- 0-- -3- --3
+0	group a	b sum agg	-00 0-0 00- 0-- -0- --0
+0	group a	b sum one	-01 0-1 00- 0-- -0- --1
+0	group a	b agg one	-01 0-1 00- 0-- -0- --1
+0	group a	c succ coalesce	-00 0-0 00- 0-- -0- --0
+0	group a	c succ sum	-00 0-0 00- 0-- -0- --0
+0	group a	c succ agg	-00 0-0 00- 0-- -0- --0
+0	group a	c succ one	-01 0-1 00- 0-- -0- --1
+0	group a	c coalesce sum	-00 0-0 00- 0-- -0- --0
+0	group a	c coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group a	c coalesce one	-01 0-3 00- 0-- -0- --3
+0	group a	c sum agg	-00 0-0 00- 0-- -0- --0
+0	group a	c sum one	-01 0-1 00- 0-- -0- --1
+0	group a	c agg one	-01 0-1 00- 0-- -0- --1
+0	group a	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+0	group a	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group a	succ coalesce one	-01 0-3 00- 0-- -0- --3
+0	group a	succ sum agg	-00 0-0 00- 0-- -0- --0
+0	group a	succ sum one	-01 0-1 00- 0-- -0- --1
+0	group a	succ agg one	-01 0-1 00- 0-- -0- --1
+0	group a	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+0	group a	coalesce sum one	-03 0-1 00- 0-- -0- --3
+0	group a	coalesce agg one	-03 0-1 00- 0-- -0- --3
+0	group a	sum agg one	-01 0-1 00- 0-- -0- --1
+0	group a	a b sub	-33 0-1 00- 0-- -3- --3
+0	group a	a b corr	-33 0-1 00- 0-- -3- --3
+0	group a	a coalesce sub	-33 0-3 00- 0-- -3- --3
+0	group a	a coalesce corr	-33 0-0 00- 0-- -3- --3
+0	group a	b coalesce sub	-11 0-3 00- 0-- -1- --3
+0	group a	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	group a	b c sub	-01 0-1 00- 0-- -0- --1
+0	group a	b c corr	-01 0-0 00- 0-- -0- --1
+0	group a	b one sub	-11 0-3 01- 0-- -1- --3
+0	group a	b one corr	-11 0-0 01- 0-- -1- --3
+0	group a	b succ sub	-11 0-1 00- 0-- -1- --1
+0	group a	b succ corr	-11 0-0 00- 0-- -1- --1
+0	group a	c sum sub	-01 0-1 00- 0-- -0- --1
+0	group a	c sum corr	-00 0-0 00- 0-- -0- --0
+0	group b	b succ coalesce	-11 0-0 00- 0-- -3- --1
+0	group b	b succ agg	-11 0-0 00- 0-- -1- --1
+0	group b	b succ one	-11 0-1 00- 0-- -3- --1
+0	group b	b coalesce agg	-11 0-0 00- 0-- -1- --3
+0	group b	b coalesce one	-11 0-3 00- 0-- -3- --3
+0	group b	b agg one	-11 0-1 00- 0-- -3- --1
+0	group b	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group b	succ coalesce one	-01 0-3 00- 0-- -0- --3
+0	group b	succ agg one	-01 0-1 00- 0-- -0- --1
+0	group b	coalesce agg one	-03 0-1 00- 0-- -0- --3
+0	group b	b coalesce sub	-11 0-3 00- 0-- -1- --3
+0	group b	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	group b	b one sub	-11 0-3 01- 0-- -1- --3
+0	group b	b one corr	-11 0-0 01- 0-- -1- --3
+0	group b	b succ sub	-11 0-1 00- 0-- -1- --1
+0	group b	b succ corr	-11 0-0 00- 0-- -1- --1
+0	group b c	b c succ	-01 0-0 00- 0-- -0- --1
+0	group b c	b c coalesce	-01 0-0 00- 0-- -0- --1
+0	group b c	b c sum	-00 0-0 00- 0-- -0- --1
+0	group b c	b c agg	-00 0-0 00- 0-- -0- --1
+0	group b c	b c one	-01 0-1 00- 0-- -0- --1
+0	group b c	b succ coalesce	-11 0-0 00- 0-- -3- --1
+0	group b c	b succ sum	-10 0-0 00- 0-- -1- --0
+0	group b c	b succ agg	-10 0-0 00- 0-- -1- --0
+0	group b c	b succ one	-11 0-1 00- 0-- -3- --1
+0	group b c	b coalesce sum	-10 0-0 00- 0-- -1- --0
+0	group b c	b coalesce agg	-10 0-0 00- 0-- -1- --0
+0	group b c	b coalesce one	-11 0-3 00- 0-- -3- --3
+0	group b c	b sum agg	-00 0-0 00- 0-- -0- --0
+0	group b c	b sum one	-01 0-1 00- 0-- -0- --1
+0	group b c	b agg one	-01 0-1 00- 0-- -0- --1
+0	group b c	c succ coalesce	-00 0-0 00- 0-- -0- --0
+0	group b c	c succ sum	-00 0-0 00- 0-- -0- --0
+0	group b c	c succ agg	-00 0-0 00- 0-- -0- --0
+0	group b c	c succ one	-01 0-1 00- 0-- -0- --1
+0	group b c	c coalesce sum	-00 0-0 00- 0-- -0- --0
+0	group b c	c coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group b c	c coalesce one	-01 0-3 00- 0-- -0- --3
+0	group b c	c sum agg	-00 0-0 00- 0-- -0- --0
+0	group b c	c sum one	-01 0-1 00- 0-- -0- --1
+0	group b c	c agg one	-01 0-1 00- 0-- -0- --1
+0	group b c	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+0	group b c	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group b c	succ coalesce one	-01 0-3 00- 0-- -0- --3
+0	group b c	succ sum agg	-00 0-0 00- 0-- -0- --0
+0	group b c	succ sum one	-01 0-1 00- 0-- -0- --1
+0	group b c	succ agg one	-01 0-1 00- 0-- -0- --1
+0	group b c	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+0	group b c	coalesce sum one	-03 0-1 00- 0-- -0- --3
+0	group b c	coalesce agg one	-03 0-1 00- 0-- -0- --3
+0	group b c	sum agg one	-01 0-1 00- 0-- -0- --1
+0	group b c	b coalesce sub	-11 0-3 00- 0-- -1- --3
+0	group b c	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	group b c	b c sub	-01 0-1 00- 0-- -0- --1
+0	group b c	b c corr	-01 0-0 00- 0-- -0- --1
+0	group b c	b one sub	-11 0-3 01- 0-- -1- --3
+0	group b c	b one corr	-11 0-0 01- 0-- -1- --3
+0	group b c	b succ sub	-11 0-1 00- 0-- -1- --1
+0	group b c	b succ corr	-11 0-0 00- 0-- -1- --1
+0	group b c	c sum sub	-01 0-1 00- 0-- -0- --1
+0	group b c	c sum corr	-00 0-0 00- 0-- -0- --0
+0	group a b	a b c	-33 0-0 00- 0-- -3- --3
+0	group a b	a b succ	-33 0-1 00- 0-- -3- --3
+0	group a b	a b coalesce	-33 0-1 00- 0-- -3- --3
+0	group a b	a b sum	-33 0-0 00- 0-- -3- --3
+0	group a b	a b agg	-33 0-0 00- 0-- -3- --3
+0	group a b	a b one	-33 0-1 00- 0-- -3- --3
+0	group a b	a c succ	-33 0-0 00- 0-- -3- --3
+0	group a b	a c coalesce	-33 0-0 00- 0-- -3- --3
+0	group a b	a c sum	-33 0-0 00- 0-- -3- --3
+0	group a b	a c agg	-33 0-0 00- 0-- -3- --3
+0	group a b	a c one	-33 0-1 00- 0-- -3- --3
+0	group a b	a succ coalesce	-33 0-0 00- 0-- -3- --3
+0	group a b	a succ sum	-33 0-0 00- 0-- -3- --3
+0	group a b	a succ agg	-33 0-0 00- 0-- -3- --3
+0	group a b	a succ one	-33 0-1 00- 0-- -3- --3
+0	group a b	a coalesce sum	-33 0-0 00- 0-- -3- --3
+0	group a b	a coalesce agg	-33 0-0 00- 0-- -3- --3
+0	group a b	a coalesce one	-33 0-3 00- 0-- -3- --3
+0	group a b	a sum agg	-33 0-0 00- 0-- -3- --3
+0	group a b	a sum one	-33 0-1 00- 0-- -3- --3
+0	group a b	a agg one	-33 0-1 00- 0-- -3- --3
+0	group a b	b c succ	-01 0-0 00- 0-- -0- --1
+0	group a b	b c coalesce	-01 0-0 00- 0-- -0- --1
+0	group a b	b c sum	-00 0-0 00- 0-- -0- --1
+0	group a b	b c agg	-00 0-0 00- 0-- -0- --0
+0	group a b	b c one	-01 0-1 00- 0-- -0- --1
+0	group a b	b succ coalesce	-11 0-0 00- 0-- -3- --1
+0	group a b	b succ sum	-10 0-0 00- 0-- -1- --0
+0	group a b	b succ agg	-10 0-0 00- 0-- -1- --0
+0	group a b	b succ one	-11 0-1 00- 0-- -3- --1
+0	group a b	b coalesce sum	-10 0-0 00- 0-- -1- --0
+0	group a b	b coalesce agg	-10 0-0 00- 0-- -1- --0
+0	group a b	b coalesce one	-11 0-3 00- 0-- -3- --3
+0	group a b	b sum agg	-00 0-0 00- 0-- -0- --0
+0	group a b	b sum one	-01 0-1 00- 0-- -0- --1
+0	group a b	b agg one	-01 0-1 00- 0-- -0- --1
+0	group a b	c succ coalesce	-00 0-0 00- 0-- -0- --0
+0	group a b	c succ sum	-00 0-0 00- 0-- -0- --0
+0	group a b	c succ agg	-00 0-0 00- 0-- -0- --0
+0	group a b	c succ one	-01 0-1 00- 0-- -0- --1
+0	group a b	c coalesce sum	-00 0-0 00- 0-- -0- --0
+0	group a b	c coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group a b	c coalesce one	-01 0-3 00- 0-- -0- --3
+0	group a b	c sum agg	-00 0-0 00- 0-- -0- --0
+0	group a b	c sum one	-01 0-1 00- 0-- -0- --1
+0	group a b	c agg one	-01 0-1 00- 0-- -0- --1
+0	group a b	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+0	group a b	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group a b	succ coalesce one	-01 0-3 00- 0-- -0- --3
+0	group a b	succ sum agg	-00 0-0 00- 0-- -0- --0
+0	group a b	succ sum one	-01 0-1 00- 0-- -0- --1
+0	group a b	succ agg one	-01 0-1 00- 0-- -0- --1
+0	group a b	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+0	group a b	coalesce sum one	-03 0-1 00- 0-- -0- --3
+0	group a b	coalesce agg one	-03 0-1 00- 0-- -0- --3
+0	group a b	sum agg one	-01 0-1 00- 0-- -0- --1
+0	group a b	a b sub	-33 0-1 00- 0-- -3- --3
+0	group a b	a b corr	-33 0-1 00- 0-- -3- --3
+0	group a b	a coalesce sub	-33 0-3 00- 0-- -3- --3
+0	group a b	a coalesce corr	-33 0-0 00- 0-- -3- --3
+0	group a b	b coalesce sub	-11 0-3 00- 0-- -1- --3
+0	group a b	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	group a b	b c sub	-01 0-1 00- 0-- -0- --1
+0	group a b	b c corr	-01 0-0 00- 0-- -0- --1
+0	group a b	b one sub	-11 0-3 01- 0-- -1- --3
+0	group a b	b one corr	-11 0-0 01- 0-- -1- --3
+0	group a b	b succ sub	-11 0-1 00- 0-- -1- --1
+0	group a b	b succ corr	-11 0-0 00- 0-- -1- --1
+0	group a b	c sum sub	-01 0-1 00- 0-- -0- --1
+0	group a b	c sum corr	-00 0-0 00- 0-- -0- --0
+0	group succ	succ agg one	-11 0-1 00- 0-- -3- --1
+0	group b succ	b succ coalesce	-01 0-0 00- 0-- -0- --1
+0	group b succ	b succ agg	-00 0-0 00- 0-- -0- --1
+0	group b succ	b succ one	-01 0-1 00- 0-- -0- --1
+0	group b succ	b coalesce agg	-10 0-0 00- 0-- -1- --0
+0	group b succ	b coalesce one	-11 0-3 00- 0-- -3- --3
+0	group b succ	b agg one	-01 0-1 00- 0-- -0- --1
+0	group b succ	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+0	group b succ	succ coalesce one	-01 0-3 00- 0-- -0- --3
+0	group b succ	succ agg one	-01 0-1 00- 0-- -0- --1
+0	group b succ	coalesce agg one	-03 0-1 00- 0-- -0- --3
+0	group b succ	b coalesce sub	-11 0-3 00- 0-- -1- --3
+0	group b succ	b coalesce corr	-11 0-0 00- 0-- -1- --3
+0	group b succ	b one sub	-11 0-3 01- 0-- -1- --3
+0	group b succ	b one corr	-11 0-0 01- 0-- -1- --3
+0	group b succ	b succ sub	-01 0-1 00- 0-- -0- --1
+0	group b succ	b succ corr	-01 0-0 00- 0-- -0- --1
+1	plain	a b c	-33 0-2 00- 0-- -3- --3
+1	plain	a b succ	-33 0-3 00- 0-- -3- --3
+1	plain	a b coalesce	-33 0-1 00- 0-- -3- --3
+1	plain	a b sum	-33 0-2 00- 0-- -3- --3
+1	plain	a b window	-33 0-1 00- 0-- -3- --3
+1	plain	a b one	-33 0-2 00- 0-- -3- --3
+1	plain	a c succ	-33 0-0 02- 0-- -3- --3
+1	plain	a c coalesce	-33 0-0 02- 0-- -3- --3
+1	plain	a c sum	-33 0-0 02- 0-- -3- --3
+1	plain	a c window	-33 0-0 01- 0-- -3- --3
+1	plain	a c one	-33 0-2 02- 0-- -3- --3
+1	plain	a succ coalesce	-33 0-0 00- 0-- -3- --3
+1	plain	a succ sum	-33 0-0 00- 0-- -3- --3
+1	plain	a succ window	-33 0-0 00- 0-- -3- --3
+1	plain	a succ one	-33 0-2 00- 0-- -3- --3
+1	plain	a coalesce sum	-33 0-0 00- 0-- -3- --3
+1	plain	a coalesce window	-33 0-0 00- 0-- -3- --3
+1	plain	a coalesce one	-33 0-3 00- 0-- -3- --3
+1	plain	a sum window	-33 0-0 00- 0-- -3- --3
+1	plain	a sum one	-33 0-2 00- 0-- -3- --3
+1	plain	a window one	-33 0-1 00- 0-- -3- --3
+1	plain	b c succ	-23 0-0 02- 0-- -2- --3
+1	plain	b c coalesce	-21 0-0 02- 0-- -2- --1
+1	plain	b c sum	-22 0-0 02- 0-- -2- --2
+1	plain	b c window	-11 0-0 01- 0-- -1- --1
+1	plain	b c one	-22 0-2 02- 0-- -2- --2
+1	plain	b succ coalesce	-31 0-0 00- 0-- -3- --1
+1	plain	b succ sum	-32 0-0 00- 0-- -3- --2
+1	plain	b succ window	-11 0-0 00- 0-- -1- --1
+1	plain	b succ one	-32 0-2 00- 0-- -3- --2
+1	plain	b coalesce sum	-12 0-0 00- 0-- -1- --2
+1	plain	b coalesce window	-11 0-0 00- 0-- -1- --3
+1	plain	b coalesce one	-12 0-3 00- 0-- -1- --3
+1	plain	b sum window	-11 0-0 00- 0-- -1- --1
+1	plain	b sum one	-22 0-2 00- 0-- -2- --2
+1	plain	b window one	-11 0-1 00- 0-- -3- --1
+1	plain	c succ coalesce	-00 2-0 20- 2-- -0- --0
+1	plain	c succ sum	-00 2-0 20- 2-- -0- --0
+1	plain	c succ window	-00 1-0 10- 1-- -0- --0
+1	plain	c succ one	-02 2-2 20- 2-- -0- --2
+1	plain	c coalesce sum	-00 2-0 20- 2-- -0- --0
+1	plain	c coalesce window	-00 3-0 10- 3-- -0- --0
+1	plain	c coalesce one	-02 2-3 20- 2-- -0- --3
+1	plain	c sum window	-00 1-0 10- 1-- -0- --0
+1	plain	c sum one	-02 2-2 20- 2-- -0- --2
+1	plain	c window one	-01 1-1 30- 3-- -0- --1
+1	plain	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	plain	succ coalesce window	-00 0-0 00- 0-- -0- --0
+1	plain	succ coalesce one	-02 0-3 00- 0-- -0- --3
+1	plain	succ sum window	-00 0-0 00- 0-- -0- --0
+1	plain	succ sum one	-02 0-2 00- 0-- -0- --2
+1	plain	succ window one	-01 0-1 00- 0-- -0- --1
+1	plain	coalesce sum window	-00 0-0 00- 0-- -0- --0
+1	plain	coalesce sum one	-03 0-2 00- 0-- -0- --3
+1	plain	coalesce window one	-03 0-1 00- 0-- -0- --3
+1	plain	sum window one	-01 0-1 00- 0-- -0- --1
+1	plain	a b total	-33 0-1 00- 0-- -3- --3
+1	plain	a b rank	-33 0-1 00- 0-- -3- --3
+1	plain	a b sub	-33 0-2 00- 0-- -3- --3
+1	plain	a b corr	-33 0-1 00- 0-- -3- --3
+1	plain	a coalesce total	-33 0-3 00- 0-- -3- --3
+1	plain	a coalesce rank	-33 0-0 00- 0-- -3- --3
+1	plain	a coalesce sub	-33 0-3 00- 0-- -3- --3
+1	plain	a coalesce corr	-33 0-0 00- 0-- -3- --3
+1	plain	b coalesce total	-11 0-3 00- 0-- -3- --3
+1	plain	b coalesce rank	-11 0-0 00- 0-- -3- --3
+1	plain	b coalesce sub	-12 0-3 00- 0-- -1- --3
+1	plain	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	plain	b c total	-11 0-1 03- 0-- -3- --1
+1	plain	b c rank	-11 0-0 03- 0-- -3- --1
+1	plain	b c sub	-22 0-2 02- 0-- -2- --2
+1	plain	b c corr	-11 0-0 01- 0-- -1- --1
+1	plain	b one total	-11 0-3 03- 0-- -3- --3
+1	plain	b one rank	-11 0-0 03- 0-- -3- --3
+1	plain	b one sub	-22 0-3 02- 0-- -2- --3
+1	plain	b one corr	-11 0-0 01- 0-- -1- --3
+1	plain	b succ total	-11 0-1 00- 0-- -3- --1
+1	plain	b succ rank	-11 0-0 00- 0-- -3- --1
+1	plain	b succ sub	-32 0-2 00- 0-- -3- --2
+1	plain	b succ corr	-11 0-0 00- 0-- -1- --1
+1	plain	c sum total	-01 1-1 30- 3-- -0- --1
+1	plain	c sum rank	-00 1-0 30- 3-- -0- --0
+1	plain	c sum sub	-02 2-2 20- 2-- -0- --2
+1	plain	c sum corr	-00 1-0 10- 1-- -0- --0
+1	distinct	a b c	-33 0-1 00- 0-- -3- --3
+1	distinct	a b succ	-33 0-1 00- 0-- -3- --3
+1	distinct	a b coalesce	-33 0-1 00- 0-- -3- --3
+1	distinct	a b sum	-33 0-1 00- 0-- -3- --3
+1	distinct	a b window	-33 0-1 00- 0-- -3- --3
+1	distinct	a b one	-33 0-1 00- 0-- -3- --3
+1	distinct	a c succ	-33 0-0 01- 0-- -3- --3
+1	distinct	a c coalesce	-33 0-0 03- 0-- -3- --3
+1	distinct	a c sum	-33 0-0 01- 0-- -3- --3
+1	distinct	a c window	-33 0-0 01- 0-- -3- --3
+1	distinct	a c one	-33 0-1 03- 0-- -3- --3
+1	distinct	a succ coalesce	-33 0-0 00- 0-- -3- --3
+1	distinct	a succ sum	-33 0-0 00- 0-- -3- --3
+1	distinct	a succ window	-33 0-0 00- 0-- -3- --3
+1	distinct	a succ one	-33 0-1 00- 0-- -3- --3
+1	distinct	a coalesce sum	-33 0-0 00- 0-- -3- --3
+1	distinct	a coalesce window	-33 0-0 00- 0-- -3- --3
+1	distinct	a coalesce one	-33 0-3 00- 0-- -3- --3
+1	distinct	a sum window	-33 0-0 00- 0-- -3- --3
+1	distinct	a sum one	-33 0-1 00- 0-- -3- --3
+1	distinct	a window one	-33 0-1 00- 0-- -3- --3
+1	distinct	b c succ	-11 0-0 01- 0-- -1- --1
+1	distinct	b c coalesce	-11 0-0 03- 0-- -3- --1
+1	distinct	b c sum	-11 0-0 01- 0-- -1- --1
+1	distinct	b c window	-11 0-0 01- 0-- -1- --1
+1	distinct	b c one	-11 0-1 03- 0-- -3- --1
+1	distinct	b succ coalesce	-11 0-0 00- 0-- -3- --1
+1	distinct	b succ sum	-11 0-0 00- 0-- -1- --1
+1	distinct	b succ window	-11 0-0 00- 0-- -1- --1
+1	distinct	b succ one	-11 0-1 00- 0-- -3- --1
+1	distinct	b coalesce sum	-11 0-0 00- 0-- -1- --3
+1	distinct	b coalesce window	-11 0-0 00- 0-- -1- --3
+1	distinct	b coalesce one	-11 0-3 00- 0-- -3- --3
+1	distinct	b sum window	-11 0-0 00- 0-- -1- --1
+1	distinct	b sum one	-11 0-1 00- 0-- -3- --1
+1	distinct	b window one	-11 0-1 00- 0-- -3- --1
+1	distinct	c succ coalesce	-00 1-0 30- 3-- -0- --0
+1	distinct	c succ sum	-00 1-0 10- 1-- -0- --0
+1	distinct	c succ window	-00 1-0 10- 1-- -0- --0
+1	distinct	c succ one	-01 1-1 30- 3-- -0- --1
+1	distinct	c coalesce sum	-00 3-0 10- 3-- -0- --0
+1	distinct	c coalesce window	-00 3-0 10- 3-- -0- --0
+1	distinct	c coalesce one	-01 3-3 30- 3-- -0- --3
+1	distinct	c sum window	-00 1-0 10- 1-- -0- --0
+1	distinct	c sum one	-01 1-1 30- 3-- -0- --1
+1	distinct	c window one	-01 1-1 30- 3-- -0- --1
+1	distinct	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	distinct	succ coalesce window	-00 0-0 00- 0-- -0- --0
+1	distinct	succ coalesce one	-01 0-3 00- 0-- -0- --3
+1	distinct	succ sum window	-00 0-0 00- 0-- -0- --0
+1	distinct	succ sum one	-01 0-1 00- 0-- -0- --1
+1	distinct	succ window one	-01 0-1 00- 0-- -0- --1
+1	distinct	coalesce sum window	-00 0-0 00- 0-- -0- --0
+1	distinct	coalesce sum one	-03 0-1 00- 0-- -0- --3
+1	distinct	coalesce window one	-03 0-1 00- 0-- -0- --3
+1	distinct	sum window one	-01 0-1 00- 0-- -0- --1
+1	distinct	a b total	-33 0-1 00- 0-- -3- --3
+1	distinct	a b rank	-33 0-1 00- 0-- -3- --3
+1	distinct	a b sub	-33 0-1 00- 0-- -3- --3
+1	distinct	a b corr	-33 0-1 00- 0-- -3- --3
+1	distinct	a coalesce total	-33 0-3 00- 0-- -3- --3
+1	distinct	a coalesce rank	-33 0-0 00- 0-- -3- --3
+1	distinct	a coalesce sub	-33 0-3 00- 0-- -3- --3
+1	distinct	a coalesce corr	-33 0-0 00- 0-- -3- --3
+1	distinct	b coalesce total	-11 0-3 00- 0-- -3- --3
+1	distinct	b coalesce rank	-11 0-0 00- 0-- -3- --3
+1	distinct	b coalesce sub	-11 0-3 00- 0-- -1- --3
+1	distinct	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	distinct	b c total	-11 0-1 03- 0-- -3- --1
+1	distinct	b c rank	-11 0-0 03- 0-- -3- --1
+1	distinct	b c sub	-11 0-1 01- 0-- -1- --1
+1	distinct	b c corr	-11 0-0 01- 0-- -1- --1
+1	distinct	b one total	-11 0-3 03- 0-- -3- --3
+1	distinct	b one rank	-11 0-0 03- 0-- -3- --3
+1	distinct	b one sub	-11 0-3 01- 0-- -1- --3
+1	distinct	b one corr	-11 0-0 01- 0-- -1- --3
+1	distinct	b succ total	-11 0-1 00- 0-- -3- --1
+1	distinct	b succ rank	-11 0-0 00- 0-- -3- --1
+1	distinct	b succ sub	-11 0-1 00- 0-- -1- --1
+1	distinct	b succ corr	-11 0-0 00- 0-- -1- --1
+1	distinct	c sum total	-01 1-1 30- 3-- -0- --1
+1	distinct	c sum rank	-00 1-0 30- 3-- -0- --0
+1	distinct	c sum sub	-01 1-1 10- 1-- -0- --1
+1	distinct	c sum corr	-00 1-0 10- 1-- -0- --0
+1	group a	a b c	-33 0-1 00- 0-- -3- --3
+1	group a	a b succ	-33 0-1 00- 0-- -3- --3
+1	group a	a b coalesce	-33 0-1 00- 0-- -3- --3
+1	group a	a b sum	-33 0-1 00- 0-- -3- --3
+1	group a	a b agg	-33 0-0 00- 0-- -3- --3
+1	group a	a b one	-33 0-1 00- 0-- -3- --3
+1	group a	a c succ	-33 0-0 01- 0-- -3- --3
+1	group a	a c coalesce	-33 0-0 03- 0-- -3- --3
+1	group a	a c sum	-33 0-0 01- 0-- -3- --3
+1	group a	a c agg	-33 0-0 01- 0-- -3- --3
+1	group a	a c one	-33 0-1 03- 0-- -3- --3
+1	group a	a succ coalesce	-33 0-0 00- 0-- -3- --3
+1	group a	a succ sum	-33 0-0 00- 0-- -3- --3
+1	group a	a succ agg	-33 0-0 00- 0-- -3- --3
+1	group a	a succ one	-33 0-1 00- 0-- -3- --3
+1	group a	a coalesce sum	-33 0-0 00- 0-- -3- --3
+1	group a	a coalesce agg	-33 0-0 00- 0-- -3- --3
+1	group a	a coalesce one	-33 0-3 00- 0-- -3- --3
+1	group a	a sum agg	-33 0-0 00- 0-- -3- --3
+1	group a	a sum one	-33 0-1 00- 0-- -3- --3
+1	group a	a agg one	-33 0-1 00- 0-- -3- --3
+1	group a	b c succ	-11 0-0 01- 0-- -1- --1
+1	group a	b c coalesce	-11 0-0 03- 0-- -3- --1
+1	group a	b c sum	-11 0-0 01- 0-- -1- --1
+1	group a	b c agg	-10 0-0 01- 0-- -1- --0
+1	group a	b c one	-11 0-1 03- 0-- -3- --1
+1	group a	b succ coalesce	-11 0-0 00- 0-- -3- --1
+1	group a	b succ sum	-11 0-0 00- 0-- -1- --1
+1	group a	b succ agg	-10 0-0 00- 0-- -1- --0
+1	group a	b succ one	-11 0-1 00- 0-- -3- --1
+1	group a	b coalesce sum	-11 0-0 00- 0-- -1- --3
+1	group a	b coalesce agg	-10 0-0 00- 0-- -1- --0
+1	group a	b coalesce one	-11 0-3 00- 0-- -3- --3
+1	group a	b sum agg	-10 0-0 00- 0-- -1- --0
+1	group a	b sum one	-11 0-1 00- 0-- -3- --1
+1	group a	b agg one	-01 0-1 00- 0-- -0- --1
+1	group a	c succ coalesce	-00 1-0 30- 3-- -0- --0
+1	group a	c succ sum	-00 1-0 10- 1-- -0- --0
+1	group a	c succ agg	-00 1-0 10- 1-- -0- --0
+1	group a	c succ one	-01 1-1 30- 3-- -0- --1
+1	group a	c coalesce sum	-00 3-0 10- 3-- -0- --0
+1	group a	c coalesce agg	-00 3-0 10- 3-- -0- --0
+1	group a	c coalesce one	-01 3-3 30- 3-- -0- --3
+1	group a	c sum agg	-00 1-0 10- 1-- -0- --0
+1	group a	c sum one	-01 1-1 30- 3-- -0- --1
+1	group a	c agg one	-01 1-1 30- 3-- -0- --1
+1	group a	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	group a	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+1	group a	succ coalesce one	-01 0-3 00- 0-- -0- --3
+1	group a	succ sum agg	-00 0-0 00- 0-- -0- --0
+1	group a	succ sum one	-01 0-1 00- 0-- -0- --1
+1	group a	succ agg one	-01 0-1 00- 0-- -0- --1
+1	group a	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+1	group a	coalesce sum one	-03 0-1 00- 0-- -0- --3
+1	group a	coalesce agg one	-03 0-1 00- 0-- -0- --3
+1	group a	sum agg one	-01 0-1 00- 0-- -0- --1
+1	group a	a b sub	-33 0-1 00- 0-- -3- --3
+1	group a	a b corr	-33 0-1 00- 0-- -3- --3
+1	group a	a coalesce sub	-33 0-3 00- 0-- -3- --3
+1	group a	a coalesce corr	-33 0-0 00- 0-- -3- --3
+1	group a	b coalesce sub	-11 0-3 00- 0-- -1- --3
+1	group a	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	group a	b c sub	-11 0-1 01- 0-- -1- --1
+1	group a	b c corr	-11 0-0 01- 0-- -1- --1
+1	group a	b one sub	-11 0-3 01- 0-- -1- --3
+1	group a	b one corr	-11 0-0 01- 0-- -1- --3
+1	group a	b succ sub	-11 0-1 00- 0-- -1- --1
+1	group a	b succ corr	-11 0-0 00- 0-- -1- --1
+1	group a	c sum sub	-01 1-1 10- 1-- -0- --1
+1	group a	c sum corr	-00 1-0 10- 1-- -0- --0
+1	group b	b c succ	-11 0-0 01- 0-- -1- --1
+1	group b	b c coalesce	-11 0-0 03- 0-- -3- --1
+1	group b	b c sum	-11 0-0 01- 0-- -1- --1
+1	group b	b c agg	-11 0-0 01- 0-- -1- --1
+1	group b	b c one	-11 0-1 03- 0-- -3- --1
+1	group b	b succ coalesce	-11 0-0 00- 0-- -3- --1
+1	group b	b succ sum	-11 0-0 00- 0-- -1- --1
+1	group b	b succ agg	-11 0-0 00- 0-- -1- --1
+1	group b	b succ one	-11 0-1 00- 0-- -3- --1
+1	group b	b coalesce sum	-11 0-0 00- 0-- -1- --3
+1	group b	b coalesce agg	-11 0-0 00- 0-- -1- --3
+1	group b	b coalesce one	-11 0-3 00- 0-- -3- --3
+1	group b	b sum agg	-11 0-0 00- 0-- -1- --1
+1	group b	b sum one	-11 0-1 00- 0-- -3- --1
+1	group b	b agg one	-11 0-1 00- 0-- -3- --1
+1	group b	c succ coalesce	-00 1-0 30- 3-- -0- --0
+1	group b	c succ sum	-00 1-0 10- 1-- -0- --0
+1	group b	c succ agg	-00 1-0 10- 1-- -0- --0
+1	group b	c succ one	-01 1-1 30- 3-- -0- --1
+1	group b	c coalesce sum	-00 3-0 10- 3-- -0- --0
+1	group b	c coalesce agg	-00 3-0 10- 3-- -0- --0
+1	group b	c coalesce one	-01 3-3 30- 3-- -0- --3
+1	group b	c sum agg	-00 1-0 10- 1-- -0- --0
+1	group b	c sum one	-01 1-1 30- 3-- -0- --1
+1	group b	c agg one	-01 1-1 30- 3-- -0- --1
+1	group b	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	group b	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+1	group b	succ coalesce one	-01 0-3 00- 0-- -0- --3
+1	group b	succ sum agg	-00 0-0 00- 0-- -0- --0
+1	group b	succ sum one	-01 0-1 00- 0-- -0- --1
+1	group b	succ agg one	-01 0-1 00- 0-- -0- --1
+1	group b	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+1	group b	coalesce sum one	-03 0-1 00- 0-- -0- --3
+1	group b	coalesce agg one	-03 0-1 00- 0-- -0- --3
+1	group b	sum agg one	-01 0-1 00- 0-- -0- --1
+1	group b	b coalesce sub	-11 0-3 00- 0-- -1- --3
+1	group b	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	group b	b c sub	-11 0-1 01- 0-- -1- --1
+1	group b	b c corr	-11 0-0 01- 0-- -1- --1
+1	group b	b one sub	-11 0-3 01- 0-- -1- --3
+1	group b	b one corr	-11 0-0 01- 0-- -1- --3
+1	group b	b succ sub	-11 0-1 00- 0-- -1- --1
+1	group b	b succ corr	-11 0-0 00- 0-- -1- --1
+1	group b	c sum sub	-01 1-1 10- 1-- -0- --1
+1	group b	c sum corr	-00 1-0 10- 1-- -0- --0
+1	group b c	b c succ	-11 0-0 01- 0-- -1- --1
+1	group b c	b c coalesce	-11 0-0 03- 0-- -3- --1
+1	group b c	b c sum	-11 0-0 01- 0-- -1- --1
+1	group b c	b c agg	-11 0-0 01- 0-- -1- --1
+1	group b c	b c one	-11 0-1 03- 0-- -3- --1
+1	group b c	b succ coalesce	-11 0-0 00- 0-- -3- --1
+1	group b c	b succ sum	-11 0-0 00- 0-- -1- --1
+1	group b c	b succ agg	-11 0-0 00- 0-- -1- --1
+1	group b c	b succ one	-11 0-1 00- 0-- -3- --1
+1	group b c	b coalesce sum	-11 0-0 00- 0-- -1- --3
+1	group b c	b coalesce agg	-11 0-0 00- 0-- -1- --3
+1	group b c	b coalesce one	-11 0-3 00- 0-- -3- --3
+1	group b c	b sum agg	-11 0-0 00- 0-- -1- --1
+1	group b c	b sum one	-11 0-1 00- 0-- -3- --1
+1	group b c	b agg one	-11 0-1 00- 0-- -3- --1
+1	group b c	c succ coalesce	-00 1-0 30- 3-- -0- --0
+1	group b c	c succ sum	-00 1-0 10- 1-- -0- --0
+1	group b c	c succ agg	-00 1-0 10- 1-- -0- --0
+1	group b c	c succ one	-01 1-1 30- 3-- -0- --1
+1	group b c	c coalesce sum	-00 3-0 10- 3-- -0- --0
+1	group b c	c coalesce agg	-00 3-0 10- 3-- -0- --0
+1	group b c	c coalesce one	-01 3-3 30- 3-- -0- --3
+1	group b c	c sum agg	-00 1-0 10- 1-- -0- --0
+1	group b c	c sum one	-01 1-1 30- 3-- -0- --1
+1	group b c	c agg one	-01 1-1 30- 3-- -0- --1
+1	group b c	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	group b c	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+1	group b c	succ coalesce one	-01 0-3 00- 0-- -0- --3
+1	group b c	succ sum agg	-00 0-0 00- 0-- -0- --0
+1	group b c	succ sum one	-01 0-1 00- 0-- -0- --1
+1	group b c	succ agg one	-01 0-1 00- 0-- -0- --1
+1	group b c	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+1	group b c	coalesce sum one	-03 0-1 00- 0-- -0- --3
+1	group b c	coalesce agg one	-03 0-1 00- 0-- -0- --3
+1	group b c	sum agg one	-01 0-1 00- 0-- -0- --1
+1	group b c	b coalesce sub	-11 0-3 00- 0-- -1- --3
+1	group b c	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	group b c	b c sub	-11 0-1 01- 0-- -1- --1
+1	group b c	b c corr	-11 0-0 01- 0-- -1- --1
+1	group b c	b one sub	-11 0-3 01- 0-- -1- --3
+1	group b c	b one corr	-11 0-0 01- 0-- -1- --3
+1	group b c	b succ sub	-11 0-1 00- 0-- -1- --1
+1	group b c	b succ corr	-11 0-0 00- 0-- -1- --1
+1	group b c	c sum sub	-01 1-1 10- 1-- -0- --1
+1	group b c	c sum corr	-00 1-0 10- 1-- -0- --0
+1	group a b	a b c	-33 0-1 00- 0-- -3- --3
+1	group a b	a b succ	-33 0-1 00- 0-- -3- --3
+1	group a b	a b coalesce	-33 0-1 00- 0-- -3- --3
+1	group a b	a b sum	-33 0-1 00- 0-- -3- --3
+1	group a b	a b agg	-33 0-0 00- 0-- -3- --3
+1	group a b	a b one	-33 0-1 00- 0-- -3- --3
+1	group a b	a c succ	-33 0-0 01- 0-- -3- --3
+1	group a b	a c coalesce	-33 0-0 03- 0-- -3- --3
+1	group a b	a c sum	-33 0-0 01- 0-- -3- --3
+1	group a b	a c agg	-33 0-0 01- 0-- -3- --3
+1	group a b	a c one	-33 0-1 03- 0-- -3- --3
+1	group a b	a succ coalesce	-33 0-0 00- 0-- -3- --3
+1	group a b	a succ sum	-33 0-0 00- 0-- -3- --3
+1	group a b	a succ agg	-33 0-0 00- 0-- -3- --3
+1	group a b	a succ one	-33 0-1 00- 0-- -3- --3
+1	group a b	a coalesce sum	-33 0-0 00- 0-- -3- --3
+1	group a b	a coalesce agg	-33 0-0 00- 0-- -3- --3
+1	group a b	a coalesce one	-33 0-3 00- 0-- -3- --3
+1	group a b	a sum agg	-33 0-0 00- 0-- -3- --3
+1	group a b	a sum one	-33 0-1 00- 0-- -3- --3
+1	group a b	a agg one	-33 0-1 00- 0-- -3- --3
+1	group a b	b c succ	-11 0-0 01- 0-- -1- --1
+1	group a b	b c coalesce	-11 0-0 03- 0-- -3- --1
+1	group a b	b c sum	-11 0-0 01- 0-- -1- --1
+1	group a b	b c agg	-10 0-0 01- 0-- -1- --0
+1	group a b	b c one	-11 0-1 03- 0-- -3- --1
+1	group a b	b succ coalesce	-11 0-0 00- 0-- -3- --1
+1	group a b	b succ sum	-11 0-0 00- 0-- -1- --1
+1	group a b	b succ agg	-10 0-0 00- 0-- -1- --0
+1	group a b	b succ one	-11 0-1 00- 0-- -3- --1
+1	group a b	b coalesce sum	-11 0-0 00- 0-- -1- --3
+1	group a b	b coalesce agg	-10 0-0 00- 0-- -1- --0
+1	group a b	b coalesce one	-11 0-3 00- 0-- -3- --3
+1	group a b	b sum agg	-10 0-0 00- 0-- -1- --0
+1	group a b	b sum one	-11 0-1 00- 0-- -3- --1
+1	group a b	b agg one	-01 0-1 00- 0-- -0- --1
+1	group a b	c succ coalesce	-00 1-0 30- 3-- -0- --0
+1	group a b	c succ sum	-00 1-0 10- 1-- -0- --0
+1	group a b	c succ agg	-00 1-0 10- 1-- -0- --0
+1	group a b	c succ one	-01 1-1 30- 3-- -0- --1
+1	group a b	c coalesce sum	-00 3-0 10- 3-- -0- --0
+1	group a b	c coalesce agg	-00 3-0 10- 3-- -0- --0
+1	group a b	c coalesce one	-01 3-3 30- 3-- -0- --3
+1	group a b	c sum agg	-00 1-0 10- 1-- -0- --0
+1	group a b	c sum one	-01 1-1 30- 3-- -0- --1
+1	group a b	c agg one	-01 1-1 30- 3-- -0- --1
+1	group a b	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	group a b	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+1	group a b	succ coalesce one	-01 0-3 00- 0-- -0- --3
+1	group a b	succ sum agg	-00 0-0 00- 0-- -0- --0
+1	group a b	succ sum one	-01 0-1 00- 0-- -0- --1
+1	group a b	succ agg one	-01 0-1 00- 0-- -0- --1
+1	group a b	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+1	group a b	coalesce sum one	-03 0-1 00- 0-- -0- --3
+1	group a b	coalesce agg one	-03 0-1 00- 0-- -0- --3
+1	group a b	sum agg one	-01 0-1 00- 0-- -0- --1
+1	group a b	a b sub	-33 0-1 00- 0-- -3- --3
+1	group a b	a b corr	-33 0-1 00- 0-- -3- --3
+1	group a b	a coalesce sub	-33 0-3 00- 0-- -3- --3
+1	group a b	a coalesce corr	-33 0-0 00- 0-- -3- --3
+1	group a b	b coalesce sub	-11 0-3 00- 0-- -1- --3
+1	group a b	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	group a b	b c sub	-11 0-1 01- 0-- -1- --1
+1	group a b	b c corr	-11 0-0 01- 0-- -1- --1
+1	group a b	b one sub	-11 0-3 01- 0-- -1- --3
+1	group a b	b one corr	-11 0-0 01- 0-- -1- --3
+1	group a b	b succ sub	-11 0-1 00- 0-- -1- --1
+1	group a b	b succ corr	-11 0-0 00- 0-- -1- --1
+1	group a b	c sum sub	-01 1-1 10- 1-- -0- --1
+1	group a b	c sum corr	-00 1-0 10- 1-- -0- --0
+1	group succ	c succ agg	-00 1-1 10- 1-- -0- --1
+1	group succ	c succ one	-01 1-1 30- 3-- -0- --1
+1	group succ	c agg one	-01 1-1 30- 3-- -0- --1
+1	group succ	succ agg one	-11 0-1 00- 0-- -3- --1
+1	group b succ	b c succ	-10 0-0 01- 0-- -1- --0
+1	group b succ	b c coalesce	-11 0-0 03- 0-- -3- --1
+1	group b succ	b c sum	-11 0-0 01- 0-- -1- --1
+1	group b succ	b c agg	-10 0-0 01- 0-- -1- --0
+1	group b succ	b c one	-11 0-1 03- 0-- -3- --1
+1	group b succ	b succ coalesce	-01 0-0 00- 0-- -0- --1
+1	group b succ	b succ sum	-01 0-0 00- 0-- -0- --1
+1	group b succ	b succ agg	-00 0-0 00- 0-- -0- --1
+1	group b succ	b succ one	-01 0-1 00- 0-- -0- --1
+1	group b succ	b coalesce sum	-11 0-0 00- 0-- -1- --3
+1	group b succ	b coalesce agg	-10 0-0 00- 0-- -1- --0
+1	group b succ	b coalesce one	-11 0-3 00- 0-- -3- --3
+1	group b succ	b sum agg	-10 0-0 00- 0-- -1- --0
+1	group b succ	b sum one	-11 0-1 00- 0-- -3- --1
+1	group b succ	b agg one	-01 0-1 00- 0-- -0- --1
+1	group b succ	c succ coalesce	-00 1-0 30- 3-- -0- --0
+1	group b succ	c succ sum	-00 1-0 10- 1-- -0- --0
+1	group b succ	c succ agg	-00 1-0 10- 1-- -0- --0
+1	group b succ	c succ one	-01 1-1 30- 3-- -0- --1
+1	group b succ	c coalesce sum	-00 3-0 10- 3-- -0- --0
+1	group b succ	c coalesce agg	-00 3-0 10- 3-- -0- --0
+1	group b succ	c coalesce one	-01 3-3 30- 3-- -0- --3
+1	group b succ	c sum agg	-00 1-0 10- 1-- -0- --0
+1	group b succ	c sum one	-01 1-1 30- 3-- -0- --1
+1	group b succ	c agg one	-01 1-1 30- 3-- -0- --1
+1	group b succ	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+1	group b succ	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+1	group b succ	succ coalesce one	-01 0-3 00- 0-- -0- --3
+1	group b succ	succ sum agg	-00 0-0 00- 0-- -0- --0
+1	group b succ	succ sum one	-01 0-1 00- 0-- -0- --1
+1	group b succ	succ agg one	-01 0-1 00- 0-- -0- --1
+1	group b succ	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+1	group b succ	coalesce sum one	-03 0-1 00- 0-- -0- --3
+1	group b succ	coalesce agg one	-03 0-1 00- 0-- -0- --3
+1	group b succ	sum agg one	-01 0-1 00- 0-- -0- --1
+1	group b succ	b coalesce sub	-11 0-3 00- 0-- -1- --3
+1	group b succ	b coalesce corr	-11 0-0 00- 0-- -1- --3
+1	group b succ	b c sub	-11 0-1 01- 0-- -1- --1
+1	group b succ	b c corr	-11 0-0 01- 0-- -1- --1
+1	group b succ	b one sub	-11 0-3 01- 0-- -1- --3
+1	group b succ	b one corr	-11 0-0 01- 0-- -1- --3
+1	group b succ	b succ sub	-01 0-1 00- 0-- -0- --1
+1	group b succ	b succ corr	-01 0-0 00- 0-- -0- --1
+1	group b succ	c sum sub	-01 1-1 10- 1-- -0- --1
+1	group b succ	c sum corr	-00 1-0 10- 1-- -0- --0
+2	plain	a b c	-33 0-3 03- 0-- -3- --3
+2	plain	a b succ	-33 0-3 00- 0-- -3- --3
+2	plain	a b coalesce	-33 0-1 00- 0-- -3- --3
+2	plain	a b sum	-33 0-3 00- 0-- -3- --3
+2	plain	a b window	-33 0-1 00- 0-- -3- --3
+2	plain	a b one	-33 0-2 00- 0-- -3- --3
+2	plain	a c succ	-33 0-3 00- 0-- -3- --3
+2	plain	a c coalesce	-33 0-1 00- 0-- -3- --3
+2	plain	a c sum	-33 0-3 00- 0-- -3- --3
+2	plain	a c window	-33 0-1 00- 0-- -3- --3
+2	plain	a c one	-33 0-2 00- 0-- -3- --3
+2	plain	a succ coalesce	-33 0-0 00- 0-- -3- --3
+2	plain	a succ sum	-33 0-0 00- 0-- -3- --3
+2	plain	a succ window	-33 0-0 00- 0-- -3- --3
+2	plain	a succ one	-33 0-2 00- 0-- -3- --3
+2	plain	a coalesce sum	-33 0-0 00- 0-- -3- --3
+2	plain	a coalesce window	-33 0-0 00- 0-- -3- --3
+2	plain	a coalesce one	-33 0-3 00- 0-- -3- --3
+2	plain	a sum window	-33 0-0 00- 0-- -3- --3
+2	plain	a sum one	-33 0-2 00- 0-- -3- --3
+2	plain	a window one	-33 0-1 00- 0-- -3- --3
+2	plain	b c succ	-33 3-3 00- 3-- -3- --3
+2	plain	b c coalesce	-31 3-1 00- 3-- -3- --1
+2	plain	b c sum	-33 3-3 00- 3-- -3- --3
+2	plain	b c window	-11 1-1 00- 1-- -1- --1
+2	plain	b c one	-32 3-2 00- 3-- -3- --2
+2	plain	b succ coalesce	-31 0-0 00- 0-- -3- --1
+2	plain	b succ sum	-33 0-0 00- 0-- -3- --3
+2	plain	b succ window	-11 0-0 00- 0-- -1- --1
+2	plain	b succ one	-32 0-2 00- 0-- -3- --2
+2	plain	b coalesce sum	-13 0-0 00- 0-- -1- --3
+2	plain	b coalesce window	-11 0-0 00- 0-- -1- --3
+2	plain	b coalesce one	-12 0-3 00- 0-- -1- --3
+2	plain	b sum window	-11 0-0 00- 0-- -1- --1
+2	plain	b sum one	-32 0-2 00- 0-- -3- --2
+2	plain	b window one	-11 0-1 00- 0-- -3- --1
+2	plain	c succ coalesce	-31 0-0 00- 0-- -3- --1
+2	plain	c succ sum	-33 0-0 00- 0-- -3- --3
+2	plain	c succ window	-11 0-0 00- 0-- -1- --1
+2	plain	c succ one	-32 0-2 00- 0-- -3- --2
+2	plain	c coalesce sum	-13 0-0 00- 0-- -1- --3
+2	plain	c coalesce window	-11 0-0 00- 0-- -1- --3
+2	plain	c coalesce one	-12 0-3 00- 0-- -1- --3
+2	plain	c sum window	-11 0-0 00- 0-- -1- --1
+2	plain	c sum one	-32 0-2 00- 0-- -3- --2
+2	plain	c window one	-11 0-1 00- 0-- -3- --1
+2	plain	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	plain	succ coalesce window	-00 0-0 00- 0-- -0- --0
+2	plain	succ coalesce one	-02 0-3 00- 0-- -0- --3
+2	plain	succ sum window	-00 0-0 00- 0-- -0- --0
+2	plain	succ sum one	-02 0-2 00- 0-- -0- --2
+2	plain	succ window one	-01 0-1 00- 0-- -0- --1
+2	plain	coalesce sum window	-00 0-0 00- 0-- -0- --0
+2	plain	coalesce sum one	-03 0-2 00- 0-- -0- --3
+2	plain	coalesce window one	-03 0-1 00- 0-- -0- --3
+2	plain	sum window one	-01 0-1 00- 0-- -0- --1
+2	plain	a b total	-33 0-1 00- 0-- -3- --3
+2	plain	a b rank	-33 0-1 00- 0-- -3- --3
+2	plain	a b sub	-33 0-2 00- 0-- -3- --3
+2	plain	a b corr	-33 0-1 00- 0-- -3- --3
+2	plain	a coalesce total	-33 0-3 00- 0-- -3- --3
+2	plain	a coalesce rank	-33 0-0 00- 0-- -3- --3
+2	plain	a coalesce sub	-33 0-3 00- 0-- -3- --3
+2	plain	a coalesce corr	-33 0-0 00- 0-- -3- --3
+2	plain	b coalesce total	-11 0-3 00- 0-- -3- --3
+2	plain	b coalesce rank	-11 0-0 00- 0-- -3- --3
+2	plain	b coalesce sub	-12 0-3 00- 0-- -1- --3
+2	plain	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	plain	b c total	-11 1-1 00- 3-- -3- --1
+2	plain	b c rank	-11 1-1 00- 3-- -3- --1
+2	plain	b c sub	-32 3-2 00- 3-- -3- --2
+2	plain	b c corr	-11 1-1 00- 1-- -1- --1
+2	plain	b one total	-11 0-3 03- 0-- -3- --3
+2	plain	b one rank	-11 0-0 03- 0-- -3- --3
+2	plain	b one sub	-22 0-3 02- 0-- -2- --3
+2	plain	b one corr	-11 0-0 01- 0-- -1- --3
+2	plain	b succ total	-11 0-1 00- 0-- -3- --1
+2	plain	b succ rank	-11 0-0 00- 0-- -3- --1
+2	plain	b succ sub	-32 0-2 00- 0-- -3- --2
+2	plain	b succ corr	-11 0-0 00- 0-- -1- --1
+2	plain	c sum total	-11 0-1 00- 0-- -3- --1
+2	plain	c sum rank	-11 0-0 00- 0-- -3- --1
+2	plain	c sum sub	-32 0-2 00- 0-- -3- --2
+2	plain	c sum corr	-11 0-0 00- 0-- -1- --1
+2	distinct	a b c	-33 0-1 01- 0-- -3- --3
+2	distinct	a b succ	-33 0-1 00- 0-- -3- --3
+2	distinct	a b coalesce	-33 0-1 00- 0-- -3- --3
+2	distinct	a b sum	-33 0-1 00- 0-- -3- --3
+2	distinct	a b window	-33 0-1 00- 0-- -3- --3
+2	distinct	a b one	-33 0-1 00- 0-- -3- --3
+2	distinct	a c succ	-33 0-1 00- 0-- -3- --3
+2	distinct	a c coalesce	-33 0-1 00- 0-- -3- --3
+2	distinct	a c sum	-33 0-1 00- 0-- -3- --3
+2	distinct	a c window	-33 0-1 00- 0-- -3- --3
+2	distinct	a c one	-33 0-1 00- 0-- -3- --3
+2	distinct	a succ coalesce	-33 0-0 00- 0-- -3- --3
+2	distinct	a succ sum	-33 0-0 00- 0-- -3- --3
+2	distinct	a succ window	-33 0-0 00- 0-- -3- --3
+2	distinct	a succ one	-33 0-1 00- 0-- -3- --3
+2	distinct	a coalesce sum	-33 0-0 00- 0-- -3- --3
+2	distinct	a coalesce window	-33 0-0 00- 0-- -3- --3
+2	distinct	a coalesce one	-33 0-3 00- 0-- -3- --3
+2	distinct	a sum window	-33 0-0 00- 0-- -3- --3
+2	distinct	a sum one	-33 0-1 00- 0-- -3- --3
+2	distinct	a window one	-33 0-1 00- 0-- -3- --3
+2	distinct	b c succ	-11 1-1 00- 1-- -1- --1
+2	distinct	b c coalesce	-11 1-1 00- 3-- -3- --1
+2	distinct	b c sum	-11 1-1 00- 1-- -1- --1
+2	distinct	b c window	-11 1-1 00- 1-- -1- --1
+2	distinct	b c one	-11 1-1 00- 3-- -3- --1
+2	distinct	b succ coalesce	-11 0-0 00- 0-- -3- --1
+2	distinct	b succ sum	-11 0-0 00- 0-- -1- --1
+2	distinct	b succ window	-11 0-0 00- 0-- -1- --1
+2	distinct	b succ one	-11 0-1 00- 0-- -3- --1
+2	distinct	b coalesce sum	-11 0-0 00- 0-- -1- --3
+2	distinct	b coalesce window	-11 0-0 00- 0-- -1- --3
+2	distinct	b coalesce one	-11 0-3 00- 0-- -3- --3
+2	distinct	b sum window	-11 0-0 00- 0-- -1- --1
+2	distinct	b sum one	-11 0-1 00- 0-- -3- --1
+2	distinct	b window one	-11 0-1 00- 0-- -3- --1
+2	distinct	c succ coalesce	-11 0-0 00- 0-- -3- --1
+2	distinct	c succ sum	-11 0-0 00- 0-- -1- --1
+2	distinct	c succ window	-11 0-0 00- 0-- -1- --1
+2	distinct	c succ one	-11 0-1 00- 0-- -3- --1
+2	distinct	c coalesce sum	-11 0-0 00- 0-- -1- --3
+2	distinct	c coalesce window	-11 0-0 00- 0-- -1- --3
+2	distinct	c coalesce one	-11 0-3 00- 0-- -3- --3
+2	distinct	c sum window	-11 0-0 00- 0-- -1- --1
+2	distinct	c sum one	-11 0-1 00- 0-- -3- --1
+2	distinct	c window one	-11 0-1 00- 0-- -3- --1
+2	distinct	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	distinct	succ coalesce window	-00 0-0 00- 0-- -0- --0
+2	distinct	succ coalesce one	-01 0-3 00- 0-- -0- --3
+2	distinct	succ sum window	-00 0-0 00- 0-- -0- --0
+2	distinct	succ sum one	-01 0-1 00- 0-- -0- --1
+2	distinct	succ window one	-01 0-1 00- 0-- -0- --1
+2	distinct	coalesce sum window	-00 0-0 00- 0-- -0- --0
+2	distinct	coalesce sum one	-03 0-1 00- 0-- -0- --3
+2	distinct	coalesce window one	-03 0-1 00- 0-- -0- --3
+2	distinct	sum window one	-01 0-1 00- 0-- -0- --1
+2	distinct	a b total	-33 0-1 00- 0-- -3- --3
+2	distinct	a b rank	-33 0-1 00- 0-- -3- --3
+2	distinct	a b sub	-33 0-1 00- 0-- -3- --3
+2	distinct	a b corr	-33 0-1 00- 0-- -3- --3
+2	distinct	a coalesce total	-33 0-3 00- 0-- -3- --3
+2	distinct	a coalesce rank	-33 0-0 00- 0-- -3- --3
+2	distinct	a coalesce sub	-33 0-3 00- 0-- -3- --3
+2	distinct	a coalesce corr	-33 0-0 00- 0-- -3- --3
+2	distinct	b coalesce total	-11 0-3 00- 0-- -3- --3
+2	distinct	b coalesce rank	-11 0-0 00- 0-- -3- --3
+2	distinct	b coalesce sub	-11 0-3 00- 0-- -1- --3
+2	distinct	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	distinct	b c total	-11 1-1 00- 3-- -3- --1
+2	distinct	b c rank	-11 1-1 00- 3-- -3- --1
+2	distinct	b c sub	-11 1-1 00- 1-- -1- --1
+2	distinct	b c corr	-11 1-1 00- 1-- -1- --1
+2	distinct	b one total	-11 0-3 03- 0-- -3- --3
+2	distinct	b one rank	-11 0-0 03- 0-- -3- --3
+2	distinct	b one sub	-11 0-3 01- 0-- -1- --3
+2	distinct	b one corr	-11 0-0 01- 0-- -1- --3
+2	distinct	b succ total	-11 0-1 00- 0-- -3- --1
+2	distinct	b succ rank	-11 0-0 00- 0-- -3- --1
+2	distinct	b succ sub	-11 0-1 00- 0-- -1- --1
+2	distinct	b succ corr	-11 0-0 00- 0-- -1- --1
+2	distinct	c sum total	-11 0-1 00- 0-- -3- --1
+2	distinct	c sum rank	-11 0-0 00- 0-- -3- --1
+2	distinct	c sum sub	-11 0-1 00- 0-- -1- --1
+2	distinct	c sum corr	-11 0-0 00- 0-- -1- --1
+2	group a	a b c	-33 0-1 01- 0-- -3- --3
+2	group a	a b succ	-33 0-1 00- 0-- -3- --3
+2	group a	a b coalesce	-33 0-1 00- 0-- -3- --3
+2	group a	a b sum	-33 0-1 00- 0-- -3- --3
+2	group a	a b agg	-33 0-0 00- 0-- -3- --3
+2	group a	a b one	-33 0-1 00- 0-- -3- --3
+2	group a	a c succ	-33 0-1 00- 0-- -3- --3
+2	group a	a c coalesce	-33 0-1 00- 0-- -3- --3
+2	group a	a c sum	-33 0-1 00- 0-- -3- --3
+2	group a	a c agg	-33 0-0 00- 0-- -3- --3
+2	group a	a c one	-33 0-1 00- 0-- -3- --3
+2	group a	a succ coalesce	-33 0-0 00- 0-- -3- --3
+2	group a	a succ sum	-33 0-0 00- 0-- -3- --3
+2	group a	a succ agg	-33 0-0 00- 0-- -3- --3
+2	group a	a succ one	-33 0-1 00- 0-- -3- --3
+2	group a	a coalesce sum	-33 0-0 00- 0-- -3- --3
+2	group a	a coalesce agg	-33 0-0 00- 0-- -3- --3
+2	group a	a coalesce one	-33 0-3 00- 0-- -3- --3
+2	group a	a sum agg	-33 0-0 00- 0-- -3- --3
+2	group a	a sum one	-33 0-1 00- 0-- -3- --3
+2	group a	a agg one	-33 0-1 00- 0-- -3- --3
+2	group a	b c succ	-11 1-1 00- 1-- -1- --1
+2	group a	b c coalesce	-11 1-1 00- 3-- -3- --1
+2	group a	b c sum	-11 1-1 00- 1-- -1- --1
+2	group a	b c agg	-10 1-0 00- 1-- -1- --0
+2	group a	b c one	-11 1-1 00- 3-- -3- --1
+2	group a	b succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group a	b succ sum	-11 0-0 00- 0-- -1- --1
+2	group a	b succ agg	-10 0-0 00- 0-- -1- --0
+2	group a	b succ one	-11 0-1 00- 0-- -3- --1
+2	group a	b coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group a	b coalesce agg	-10 0-0 00- 0-- -1- --0
+2	group a	b coalesce one	-11 0-3 00- 0-- -3- --3
+2	group a	b sum agg	-10 0-0 00- 0-- -1- --0
+2	group a	b sum one	-11 0-1 00- 0-- -3- --1
+2	group a	b agg one	-01 0-1 00- 0-- -0- --1
+2	group a	c succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group a	c succ sum	-11 0-0 00- 0-- -1- --1
+2	group a	c succ agg	-10 0-0 00- 0-- -1- --0
+2	group a	c succ one	-11 0-1 00- 0-- -3- --1
+2	group a	c coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group a	c coalesce agg	-10 0-0 00- 0-- -1- --0
+2	group a	c coalesce one	-11 0-3 00- 0-- -3- --3
+2	group a	c sum agg	-10 0-0 00- 0-- -1- --0
+2	group a	c sum one	-11 0-1 00- 0-- -3- --1
+2	group a	c agg one	-01 0-1 00- 0-- -0- --1
+2	group a	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	group a	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+2	group a	succ coalesce one	-01 0-3 00- 0-- -0- --3
+2	group a	succ sum agg	-00 0-0 00- 0-- -0- --0
+2	group a	succ sum one	-01 0-1 00- 0-- -0- --1
+2	group a	succ agg one	-01 0-1 00- 0-- -0- --1
+2	group a	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+2	group a	coalesce sum one	-03 0-1 00- 0-- -0- --3
+2	group a	coalesce agg one	-03 0-1 00- 0-- -0- --3
+2	group a	sum agg one	-01 0-1 00- 0-- -0- --1
+2	group a	a b sub	-33 0-1 00- 0-- -3- --3
+2	group a	a b corr	-33 0-1 00- 0-- -3- --3
+2	group a	a coalesce sub	-33 0-3 00- 0-- -3- --3
+2	group a	a coalesce corr	-33 0-0 00- 0-- -3- --3
+2	group a	b coalesce sub	-11 0-3 00- 0-- -1- --3
+2	group a	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	group a	b c sub	-11 1-1 00- 1-- -1- --1
+2	group a	b c corr	-11 1-1 00- 1-- -1- --1
+2	group a	b one sub	-11 0-3 01- 0-- -1- --3
+2	group a	b one corr	-11 0-0 01- 0-- -1- --3
+2	group a	b succ sub	-11 0-1 00- 0-- -1- --1
+2	group a	b succ corr	-11 0-0 00- 0-- -1- --1
+2	group a	c sum sub	-11 0-1 00- 0-- -1- --1
+2	group a	c sum corr	-11 0-0 00- 0-- -1- --1
+2	group b	b c succ	-11 1-1 00- 1-- -1- --1
+2	group b	b c coalesce	-11 1-1 00- 3-- -3- --1
+2	group b	b c sum	-11 1-1 00- 1-- -1- --1
+2	group b	b c agg	-11 1-1 00- 1-- -1- --1
+2	group b	b c one	-11 1-1 00- 3-- -3- --1
+2	group b	b succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group b	b succ sum	-11 0-0 00- 0-- -1- --1
+2	group b	b succ agg	-11 0-0 00- 0-- -1- --1
+2	group b	b succ one	-11 0-1 00- 0-- -3- --1
+2	group b	b coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group b	b coalesce agg	-11 0-0 00- 0-- -1- --3
+2	group b	b coalesce one	-11 0-3 00- 0-- -3- --3
+2	group b	b sum agg	-11 0-0 00- 0-- -1- --1
+2	group b	b sum one	-11 0-1 00- 0-- -3- --1
+2	group b	b agg one	-11 0-1 00- 0-- -3- --1
+2	group b	c succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group b	c succ sum	-11 0-0 00- 0-- -1- --1
+2	group b	c succ agg	-11 0-0 00- 0-- -1- --1
+2	group b	c succ one	-11 0-1 00- 0-- -3- --1
+2	group b	c coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group b	c coalesce agg	-11 0-0 00- 0-- -1- --3
+2	group b	c coalesce one	-11 0-3 00- 0-- -3- --3
+2	group b	c sum agg	-11 0-0 00- 0-- -1- --1
+2	group b	c sum one	-11 0-1 00- 0-- -3- --1
+2	group b	c agg one	-11 0-1 00- 0-- -3- --1
+2	group b	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	group b	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+2	group b	succ coalesce one	-01 0-3 00- 0-- -0- --3
+2	group b	succ sum agg	-00 0-0 00- 0-- -0- --0
+2	group b	succ sum one	-01 0-1 00- 0-- -0- --1
+2	group b	succ agg one	-01 0-1 00- 0-- -0- --1
+2	group b	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+2	group b	coalesce sum one	-03 0-1 00- 0-- -0- --3
+2	group b	coalesce agg one	-03 0-1 00- 0-- -0- --3
+2	group b	sum agg one	-01 0-1 00- 0-- -0- --1
+2	group b	b coalesce sub	-11 0-3 00- 0-- -1- --3
+2	group b	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	group b	b c sub	-11 1-1 00- 1-- -1- --1
+2	group b	b c corr	-11 1-1 00- 1-- -1- --1
+2	group b	b one sub	-11 0-3 01- 0-- -1- --3
+2	group b	b one corr	-11 0-0 01- 0-- -1- --3
+2	group b	b succ sub	-11 0-1 00- 0-- -1- --1
+2	group b	b succ corr	-11 0-0 00- 0-- -1- --1
+2	group b	c sum sub	-11 0-1 00- 0-- -1- --1
+2	group b	c sum corr	-11 0-0 00- 0-- -1- --1
+2	group b c	b c succ	-11 1-1 00- 1-- -1- --1
+2	group b c	b c coalesce	-11 1-1 00- 3-- -3- --1
+2	group b c	b c sum	-11 1-1 00- 1-- -1- --1
+2	group b c	b c agg	-11 1-1 00- 1-- -1- --1
+2	group b c	b c one	-11 1-1 00- 3-- -3- --1
+2	group b c	b succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group b c	b succ sum	-11 0-0 00- 0-- -1- --1
+2	group b c	b succ agg	-11 0-0 00- 0-- -1- --1
+2	group b c	b succ one	-11 0-1 00- 0-- -3- --1
+2	group b c	b coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group b c	b coalesce agg	-11 0-0 00- 0-- -1- --3
+2	group b c	b coalesce one	-11 0-3 00- 0-- -3- --3
+2	group b c	b sum agg	-11 0-0 00- 0-- -1- --1
+2	group b c	b sum one	-11 0-1 00- 0-- -3- --1
+2	group b c	b agg one	-11 0-1 00- 0-- -3- --1
+2	group b c	c succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group b c	c succ sum	-11 0-0 00- 0-- -1- --1
+2	group b c	c succ agg	-11 0-0 00- 0-- -1- --1
+2	group b c	c succ one	-11 0-1 00- 0-- -3- --1
+2	group b c	c coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group b c	c coalesce agg	-11 0-0 00- 0-- -1- --3
+2	group b c	c coalesce one	-11 0-3 00- 0-- -3- --3
+2	group b c	c sum agg	-11 0-0 00- 0-- -1- --1
+2	group b c	c sum one	-11 0-1 00- 0-- -3- --1
+2	group b c	c agg one	-11 0-1 00- 0-- -3- --1
+2	group b c	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	group b c	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+2	group b c	succ coalesce one	-01 0-3 00- 0-- -0- --3
+2	group b c	succ sum agg	-00 0-0 00- 0-- -0- --0
+2	group b c	succ sum one	-01 0-1 00- 0-- -0- --1
+2	group b c	succ agg one	-01 0-1 00- 0-- -0- --1
+2	group b c	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+2	group b c	coalesce sum one	-03 0-1 00- 0-- -0- --3
+2	group b c	coalesce agg one	-03 0-1 00- 0-- -0- --3
+2	group b c	sum agg one	-01 0-1 00- 0-- -0- --1
+2	group b c	b coalesce sub	-11 0-3 00- 0-- -1- --3
+2	group b c	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	group b c	b c sub	-11 1-1 00- 1-- -1- --1
+2	group b c	b c corr	-11 1-1 00- 1-- -1- --1
+2	group b c	b one sub	-11 0-3 01- 0-- -1- --3
+2	group b c	b one corr	-11 0-0 01- 0-- -1- --3
+2	group b c	b succ sub	-11 0-1 00- 0-- -1- --1
+2	group b c	b succ corr	-11 0-0 00- 0-- -1- --1
+2	group b c	c sum sub	-11 0-1 00- 0-- -1- --1
+2	group b c	c sum corr	-11 0-0 00- 0-- -1- --1
+2	group a b	a b c	-33 0-1 01- 0-- -3- --3
+2	group a b	a b succ	-33 0-1 00- 0-- -3- --3
+2	group a b	a b coalesce	-33 0-1 00- 0-- -3- --3
+2	group a b	a b sum	-33 0-1 00- 0-- -3- --3
+2	group a b	a b agg	-33 0-0 00- 0-- -3- --3
+2	group a b	a b one	-33 0-1 00- 0-- -3- --3
+2	group a b	a c succ	-33 0-1 00- 0-- -3- --3
+2	group a b	a c coalesce	-33 0-1 00- 0-- -3- --3
+2	group a b	a c sum	-33 0-1 00- 0-- -3- --3
+2	group a b	a c agg	-33 0-0 00- 0-- -3- --3
+2	group a b	a c one	-33 0-1 00- 0-- -3- --3
+2	group a b	a succ coalesce	-33 0-0 00- 0-- -3- --3
+2	group a b	a succ sum	-33 0-0 00- 0-- -3- --3
+2	group a b	a succ agg	-33 0-0 00- 0-- -3- --3
+2	group a b	a succ one	-33 0-1 00- 0-- -3- --3
+2	group a b	a coalesce sum	-33 0-0 00- 0-- -3- --3
+2	group a b	a coalesce agg	-33 0-0 00- 0-- -3- --3
+2	group a b	a coalesce one	-33 0-3 00- 0-- -3- --3
+2	group a b	a sum agg	-33 0-0 00- 0-- -3- --3
+2	group a b	a sum one	-33 0-1 00- 0-- -3- --3
+2	group a b	a agg one	-33 0-1 00- 0-- -3- --3
+2	group a b	b c succ	-11 1-1 00- 1-- -1- --1
+2	group a b	b c coalesce	-11 1-1 00- 3-- -3- --1
+2	group a b	b c sum	-11 1-1 00- 1-- -1- --1
+2	group a b	b c agg	-10 1-0 00- 1-- -1- --0
+2	group a b	b c one	-11 1-1 00- 3-- -3- --1
+2	group a b	b succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group a b	b succ sum	-11 0-0 00- 0-- -1- --1
+2	group a b	b succ agg	-10 0-0 00- 0-- -1- --0
+2	group a b	b succ one	-11 0-1 00- 0-- -3- --1
+2	group a b	b coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group a b	b coalesce agg	-10 0-0 00- 0-- -1- --0
+2	group a b	b coalesce one	-11 0-3 00- 0-- -3- --3
+2	group a b	b sum agg	-10 0-0 00- 0-- -1- --0
+2	group a b	b sum one	-11 0-1 00- 0-- -3- --1
+2	group a b	b agg one	-01 0-1 00- 0-- -0- --1
+2	group a b	c succ coalesce	-11 0-0 00- 0-- -3- --1
+2	group a b	c succ sum	-11 0-0 00- 0-- -1- --1
+2	group a b	c succ agg	-10 0-0 00- 0-- -1- --0
+2	group a b	c succ one	-11 0-1 00- 0-- -3- --1
+2	group a b	c coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group a b	c coalesce agg	-10 0-0 00- 0-- -1- --0
+2	group a b	c coalesce one	-11 0-3 00- 0-- -3- --3
+2	group a b	c sum agg	-10 0-0 00- 0-- -1- --0
+2	group a b	c sum one	-11 0-1 00- 0-- -3- --1
+2	group a b	c agg one	-01 0-1 00- 0-- -0- --1
+2	group a b	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	group a b	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+2	group a b	succ coalesce one	-01 0-3 00- 0-- -0- --3
+2	group a b	succ sum agg	-00 0-0 00- 0-- -0- --0
+2	group a b	succ sum one	-01 0-1 00- 0-- -0- --1
+2	group a b	succ agg one	-01 0-1 00- 0-- -0- --1
+2	group a b	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+2	group a b	coalesce sum one	-03 0-1 00- 0-- -0- --3
+2	group a b	coalesce agg one	-03 0-1 00- 0-- -0- --3
+2	group a b	sum agg one	-01 0-1 00- 0-- -0- --1
+2	group a b	a b sub	-33 0-1 00- 0-- -3- --3
+2	group a b	a b corr	-33 0-1 00- 0-- -3- --3
+2	group a b	a coalesce sub	-33 0-3 00- 0-- -3- --3
+2	group a b	a coalesce corr	-33 0-0 00- 0-- -3- --3
+2	group a b	b coalesce sub	-11 0-3 00- 0-- -1- --3
+2	group a b	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	group a b	b c sub	-11 1-1 00- 1-- -1- --1
+2	group a b	b c corr	-11 1-1 00- 1-- -1- --1
+2	group a b	b one sub	-11 0-3 01- 0-- -1- --3
+2	group a b	b one corr	-11 0-0 01- 0-- -1- --3
+2	group a b	b succ sub	-11 0-1 00- 0-- -1- --1
+2	group a b	b succ corr	-11 0-0 00- 0-- -1- --1
+2	group a b	c sum sub	-11 0-1 00- 0-- -1- --1
+2	group a b	c sum corr	-11 0-0 00- 0-- -1- --1
+2	group succ	succ agg one	-11 0-1 00- 0-- -3- --1
+2	group b succ	b c succ	-10 1-0 00- 1-- -1- --0
+2	group b succ	b c coalesce	-11 1-1 00- 3-- -3- --1
+2	group b succ	b c sum	-11 1-1 00- 1-- -1- --1
+2	group b succ	b c agg	-10 1-0 00- 1-- -1- --0
+2	group b succ	b c one	-11 1-1 00- 3-- -3- --1
+2	group b succ	b succ coalesce	-01 0-0 00- 0-- -0- --1
+2	group b succ	b succ sum	-01 0-0 00- 0-- -0- --1
+2	group b succ	b succ agg	-00 0-0 00- 0-- -0- --1
+2	group b succ	b succ one	-01 0-1 00- 0-- -0- --1
+2	group b succ	b coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group b succ	b coalesce agg	-10 0-0 00- 0-- -1- --0
+2	group b succ	b coalesce one	-11 0-3 00- 0-- -3- --3
+2	group b succ	b sum agg	-10 0-0 00- 0-- -1- --0
+2	group b succ	b sum one	-11 0-1 00- 0-- -3- --1
+2	group b succ	b agg one	-01 0-1 00- 0-- -0- --1
+2	group b succ	c succ coalesce	-01 0-0 00- 0-- -0- --1
+2	group b succ	c succ sum	-01 0-0 00- 0-- -0- --1
+2	group b succ	c succ agg	-00 0-0 00- 0-- -0- --1
+2	group b succ	c succ one	-01 0-1 00- 0-- -0- --1
+2	group b succ	c coalesce sum	-11 0-0 00- 0-- -1- --3
+2	group b succ	c coalesce agg	-10 0-0 00- 0-- -1- --0
+2	group b succ	c coalesce one	-11 0-3 00- 0-- -3- --3
+2	group b succ	c sum agg	-10 0-0 00- 0-- -1- --0
+2	group b succ	c sum one	-11 0-1 00- 0-- -3- --1
+2	group b succ	c agg one	-01 0-1 00- 0-- -0- --1
+2	group b succ	succ coalesce sum	-00 0-0 00- 0-- -0- --0
+2	group b succ	succ coalesce agg	-00 0-0 00- 0-- -0- --0
+2	group b succ	succ coalesce one	-01 0-3 00- 0-- -0- --3
+2	group b succ	succ sum agg	-00 0-0 00- 0-- -0- --0
+2	group b succ	succ sum one	-01 0-1 00- 0-- -0- --1
+2	group b succ	succ agg one	-01 0-1 00- 0-- -0- --1
+2	group b succ	coalesce sum agg	-00 0-0 00- 0-- -0- --0
+2	group b succ	coalesce sum one	-03 0-1 00- 0-- -0- --3
+2	group b succ	coalesce agg one	-03 0-1 00- 0-- -0- --3
+2	group b succ	sum agg one	-01 0-1 00- 0-- -0- --1
+2	group b succ	b coalesce sub	-11 0-3 00- 0-- -1- --3
+2	group b succ	b coalesce corr	-11 0-0 00- 0-- -1- --3
+2	group b succ	b c sub	-11 1-1 00- 1-- -1- --1
+2	group b succ	b c corr	-11 1-1 00- 1-- -1- --1
+2	group b succ	b one sub	-11 0-3 01- 0-- -1- --3
+2	group b succ	b one corr	-11 0-0 01- 0-- -1- --3
+2	group b succ	b succ sub	-01 0-1 00- 0-- -0- --1
+2	group b succ	b succ corr	-01 0-0 00- 0-- -0- --1
+2	group b succ	c sum sub	-11 0-1 00- 0-- -1- --1
+2	group b succ	c sum corr	-11 0-0 00- 0-- -1- --1
