@@ -247,3 +247,33 @@ class StructuralFrameTests(unittest.TestCase):
         src = "SELECT b.cost,b.buyer,COUNT(*) FROM bills b GROUP BY b.cost"
         self.assertTrue(self.check(src, src + ",b.buyer,b.id", "postgres"))
         self.assertTrue(self.check(src, src + ",b.buyer,b.buyer", "postgres"))
+
+    def test_group_key_does_not_authorize_unrelated_edits(self):
+        old = "SELECT b.cost,b.buyer,COUNT(*) FROM bills b GROUP BY b.cost"
+        fixed = old + ",b.buyer"
+        for dialect in ("postgres", "mysql"):
+            self.assertFalse(self.check(old, fixed, dialect))
+            for bad in (
+                fixed.replace("COUNT(*)", "MAX(1)"),
+                fixed.replace("COUNT(*)", "SUM(b.cost)"),
+                fixed.replace("SELECT ", "SELECT 42,"),
+                fixed.replace(" GROUP", " CROSS JOIN clients c GROUP"),
+                fixed.replace("SELECT b.cost", "SELECT b.cost+1"),
+            ):
+                with self.subTest(dialect=dialect, bad=bad):
+                    self.assertTrue(self.check(old, bad, dialect))
+
+    def test_group_aggregate_is_local_to_the_reported_column(self):
+        old = "SELECT b.cost,b.buyer AS who,COUNT(*) FROM bills b GROUP BY b.cost"
+        fixed = old.replace("b.buyer AS", "MAX(b.buyer) AS")
+        self.assertFalse(self.check(old, fixed, "postgres"))
+        for bad in (
+            fixed.replace("MAX(b.buyer)", "MAX(b.id)"),
+            fixed.replace("MAX(b.buyer)", "MAX(b.buyer+1)"),
+            fixed.replace("AS who", "AS other"),
+            fixed.replace("COUNT(*)", "SUM(b.id)"),
+            fixed + ",b.buyer",
+        ):
+            with self.subTest(bad=bad):
+                self.assertTrue(self.check(old, bad, "postgres"))
+        self.assertFalse(self.check(old, fixed, "postgres"))

@@ -157,8 +157,8 @@ def _order_uses(before, after, sites, norm):
                 yield expression_path(ref), norm(new.name)
 
 
-def _group_insertions(before, after, errors, norm):
-    """Project out only witnessed additions, retaining every original group key."""
+def _group_edits(before, after, errors, norm):
+    """Undo only diagnosed grouping edits before comparing the entire statement."""
     grants = {}
     for e in errors:
         if e.error_type != "GROUP_BY_INCONSISTENCY" or e.context.get("diagnostic_only"):
@@ -168,12 +168,32 @@ def _group_insertions(before, after, errors, norm):
             continue
         key = norm(e.context.get("table") or ""), norm(e.context["column"])
         grants.setdefault(expression_path(owner), set()).add(key)
-    aligned = after
+    aligned = after.copy()
     for path, keys in grants.items():
         source = at_path(before, path)
         dest = at_path(aligned, path)
         if not isinstance(dest, exp.Select):
             return None
+        wrapped = set()
+        for original, candidate in zip(source.expressions, dest.expressions):
+            col = original.unalias()
+            agg = candidate.unalias()
+            if not isinstance(col, exp.Column) or not isinstance(agg, exp.AggFunc):
+                continue
+            key = norm(col.table), norm(col.name)
+            if (
+                key not in keys
+                or col.db
+                or col.catalog
+                or col.is_star
+                or not isinstance(agg.this, exp.Column)
+                or any(v for k, v in agg.args.items() if k != "this")
+                or list(cells(agg.this)) != list(cells(col))
+            ):
+                return None
+            wrapped.add(key)
+            agg.replace(col.copy())
+        keys.difference_update(wrapped)
         old = source.args.get("group")
         group = dest.args.get("group")
         if not group:
@@ -196,9 +216,7 @@ def _group_insertions(before, after, errors, norm):
             keys.remove(key)
         if len(kept) != len(previous):
             return None
-        if aligned is after:
-            aligned = after.copy()
-        at_path(aligned, path).set("group", old.copy() if old else None)
+        dest.set("group", old.copy() if old else None)
     return aligned
 
 
@@ -335,9 +353,9 @@ def compare_edits(before, after, dialect, errors, schema, allow_restructure):
         return ["diagnostics alone do not authorize a SQL rewrite"]
     norm = sqlite_name if dialect == "sqlite" else str
     if "GROUP_BY_INCONSISTENCY" in kinds:
-        after = _group_insertions(before, after, errors, norm)
+        after = _group_edits(before, after, errors, norm)
         if after is None:
-            return ["expected only diagnosed GROUP BY additions in their original scope"]
+            return ["expected only diagnosed grouping edits in their original scope"]
     sites = list(_sites(before, errors, norm))
     grants = {}
     for path, scope, kind, col in sites:
@@ -377,9 +395,10 @@ def compare_edits(before, after, dialect, errors, schema, allow_restructure):
         key = scope, tuple(norm(p.name) for p in col.parts)
         return replacements[key] == dest
 
+    full_tree = binding or "GROUP_BY_INCONSISTENCY" in kinds
     blocked = first_denied(
-        cells(before, protected_only=not binding),
-        cells(after, protected_only=not binding, omitted=omitted),
+        cells(before, protected_only=not full_tree),
+        cells(after, protected_only=not full_tree, omitted=omitted),
         allowed,
     )
     if blocked is None:
