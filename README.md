@@ -130,19 +130,19 @@ Execution accuracy (EX) measures agreement with the reference across all 1,534 q
 
 ### Multi-dialect benchmarks
 
-On BIRD Mini-Dev, Post-SQLFix fixed **200 of 260** failed inputs across three dialects. The share of executable queries rose from **82.67% to 96.00%** (1,440 of 1,500).
+Across three BIRD Mini-Dev dialects, **1,473 of 1,500** final queries executed successfully (**98.20%**, up from 82.67%).
 
-| Dataset | Dialect | Fixed / queued | Repair rate ↑ | Errors left ↓ | EX before → after |
+| Dataset | Dialect | Resolved / queued | End-to-end resolution ↑ | Errors left ↓ | EX before → after |
 | --- | --- | ---: | ---: | ---: | ---: |
 | BIRD Mini-Dev | SQLite | 73 / 75 | **97.33%** | 2 | 43.60% → **51.00%** |
-| BIRD Mini-Dev | MySQL | 25 / 68 | **36.76%** | 43 | 42.60% → **44.80%** |
+| BIRD Mini-Dev | MySQL | 58 / 68 | **85.29%** | 10 | 42.60% → **45.80%** |
 | BIRD Mini-Dev | PostgreSQL | 102 / 117 | **87.18%** | 15 | 36.80% → **40.80%** |
 | BEAVER · 7B | MySQL | 3,220 / 6,481 | **49.68%** | 3,261 | 1.59% → **2.53%** |
 | BEAVER · 27B | MySQL | 2,101 / 2,818 | **74.56%** | 717 | 5.64% → **6.57%** |
 
-A fix counts when the query executes, even if it returns no rows. EX covers the full dataset.
+An input counts as resolved when the final query executes, even if it returns no rows. EX covers the full dataset.
 
-- **BIRD Mini-Dev** uses 500 predictions per dialect, with a second pass on unresolved inputs. Of the 73 SQLite fixes, 52 removed Markdown fences alone and 21 required SQL edits.
+- **BIRD Mini-Dev** covers 500 questions per dialect. The MySQL pipeline combines GPT-4 Turbo and Qwen2.5-Coder-7B SQL generation with Post-SQLFix.
 - **BEAVER** uses 7,978 questions per generator (Qwen2.5-Coder-7B-Instruct and Qwen3.8-27B-FP8). Qwen2.5-Coder-7B-Instruct ran one repair pass on both sets.
 
 ### Error detection
