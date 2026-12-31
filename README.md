@@ -116,13 +116,17 @@ We also use [bounded model checking](proofs/README.md#explicit-state-checks) to 
 
 ### BIRD dev · SQLite
 
-Post-SQLFix reduced the errors left after repair **from 72 to 16** on TA-SQL 7B and **from 84 to 44** on Gen-SQL 7B compared with compiler feedback alone. Execution accuracy (EX) measures how often results match the reference across 1,534 questions. [Paper, Table 7](https://arxiv.org/pdf/2610.41472#page=18)
+Across both pipelines, Post-SQLFix left **60% fewer errors** than the LLM with compiler feedback alone (102 vs. 255) and used **35% fewer model calls** (1,139 vs. 1,759).
 
-| Method | Gen-SQL 7B errors ↓ | EX ↑ | TA-SQL 7B errors ↓ | EX ↑ |
+| Method | Gen-SQL 7B errors left ↓ | EX ↑ | TA-SQL 7B errors left ↓ | EX ↑ |
 | --- | ---: | ---: | ---: | ---: |
-| Original SQL | 340 | 45.31% | 306 | 45.89% |
-| LLM + compiler errors | 84 | 49.88% | 72 | 51.30% |
-| **Post-SQLFix** | **44** | **53.32%** | **16** | **52.87%** |
+| Original SQL | 341 | 45.31% | 309 | 45.89% |
+| LLM + compiler errors | 158 | 51.63% | 97 | 52.09% |
+| **Post-SQLFix** | **66** | **53.52%** | **36** | **53.26%** |
+
+Both methods used the same predictions and Qwen2.5-Coder-7B-Instruct for repair. The baseline received the question, schema, SQL and SQLite error for up to five attempts per query. [Post-SQLFix](https://github.com/dududuguo/PostSQLFix/tree/95fd468) allowed five attempts per repair state.
+
+Execution accuracy (EX) measures agreement with the reference across all 1,534 questions per pipeline. One Gen-SQL timeout counts as an EX miss and is excluded from the error counts.
 
 ### Repair across dialects
 
