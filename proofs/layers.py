@@ -21,6 +21,7 @@ LAYERS = (
     "Dialects",
     "Engineering",
     "ModelChecking",
+    "Integration",
 )
 AGGREGATES = {
     "Solution": "Bridge.Solution.all",
@@ -28,6 +29,7 @@ AGGREGATES = {
     "EvidenceAnswer": "Evidence.Solution.all",
     "SearchAnswer": "FrontierLab.Solution.all",
     "FidelityAnswer": "Fidelity.Solution.all",
+    "PostSQLFixGuarantees": "PostSQLFix.guarantees",
 }
 
 
@@ -48,8 +50,8 @@ def inventory():
             if name in files:
                 raise ValueError(f"Duplicate module {name}")
             files[name] = (base, path)
-    if len(files) != 288:
-        raise ValueError(f"Expected 288 additional modules, found {len(files)}")
+    if len(files) != 300:
+        raise ValueError(f"Expected 300 additional modules, found {len(files)}")
     return files
 
 
@@ -141,7 +143,7 @@ def audit(out, env, jobs):
             if name in modules:
                 raise ValueError(f"Duplicate module {name}")
             modules[name] = (base, path)
-    if len(modules) != 416:
+    if len(modules) != 428:
         raise ValueError("Unexpected source count")
     groups = {}
     for name, (base, path) in modules.items():
@@ -159,6 +161,15 @@ def audit(out, env, jobs):
         for module, target in AGGREGATES.items():
             if module in names:
                 code.extend([f"#check {target}", f"#print axioms {target}"])
+        if "PostSQLFixGuarantees" in names:
+            code.append("example : PostSQLFixGuarantees := PostSQLFix.guarantees")
+            for dialect in ("sqlite", "mysql"):
+                target = f"PostSQLFix.guarantees.{dialect}"
+                code.append(
+                    f"example : Guarantees.System .{dialect} DialectAcceptance.{dialect} := {target}"
+                )
+                for field in ("general", "trees", "reports", "edits", "exact", "publish", "frame"):
+                    code.append(f"#check {target}.{field}")
         if "DialectAcceptance" in names:
             for dialect in ("sqlite", "mysql"):
                 target = f"DialectAcceptance.{dialect}_accept"
