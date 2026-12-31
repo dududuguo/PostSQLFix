@@ -11,6 +11,7 @@ import postsqlfix
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = {
+    "test_schema_defaults.Defaults.test_catalog_view_keeps_the_repair_snapshot",
     "test_sqlite_sources.SQLiteSources.test_live_conditional_and_extrema",
     "test_sqlite_sources.SQLiteSources.test_sibling_cte_bindings",
     "test_sqlite_sources.SQLiteSources.test_rowid_must_be_exported",
@@ -68,9 +69,9 @@ def run_suite():
     missing = REQUIRED.difference(ids)
     if missing:
         raise RuntimeError(f"Missing regression tests: {sorted(missing)}")
-    if len(ids) < 826 or len(ids) != len(set(ids)):
+    if len(ids) < 827 or len(ids) != len(set(ids)):
         raise RuntimeError(
-            f"Expected at least 826 distinct tests, got {len(set(ids))} of {len(ids)}"
+            f"Expected at least 827 distinct tests, got {len(set(ids))} of {len(ids)}"
         )
     result = unittest.TextTestRunner().run(suite)
     if not result.wasSuccessful() or result.testsRun != len(ids):

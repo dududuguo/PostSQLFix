@@ -32,11 +32,13 @@ class HierarchicalValidator:
             dialect_config = dialect_config or schema.dialect_config
             if dialect_config is not None and dialect_config is not schema.dialect_config:
                 schema = replace(schema, dialect_config=dialect_config)
+        # The repair ledger and edit grants refer to the caller's snapshot.
+        # Only diagnostic checks may use the extra MySQL grouping facts.
+        self.schema = schema
         if self.dialect == "mysql" and isinstance(schema, FormalSchema):
             from postsqlfix.analysis.mysql_catalog import validation_schema
 
             schema = validation_schema(schema)
-        self.schema = schema
         self.syntax_validator = SyntaxValidator(self.dialect, schema=schema)
         self.structure_validator = StructureValidator()
         from postsqlfix.diagnostics.type_checker import TypeMismatchChecker
@@ -172,7 +174,7 @@ class HierarchicalValidator:
             and sql_string
             and (self.dialect_config.structural_rules or self.dialect_config.function_rewrites)
         ):
-            options = {"schema": self.schema} if self.dialect == "mysql" else {}
+            options = {"schema": self.schema_validator.schema} if self.dialect == "mysql" else {}
             tree = structure_validator._ast()
             if self.dialect == "postgres":
                 from postsqlfix.validation.postgres import operand_errors

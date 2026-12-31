@@ -117,6 +117,16 @@ class Defaults(unittest.TestCase):
             con.cursor.return_value.execute.side_effect = ConnectionError("offline")
             FormalSchema.from_connection(con, dialect="mysql")
 
+    def test_catalog_view_keeps_the_repair_snapshot(self):
+        from postsqlfix.validation.validator import HierarchicalValidator
+
+        source = snapshot()
+        validator = HierarchicalValidator(source, "mysql", dialect_config=source.dialect_config)
+        self.assertIs(validator.schema, source)
+        self.assertTrue(validator.schema_validator.schema.group_determinants["t"])
+        self.assertFalse(validator.schema.supports_fk((("u", "keycol"), ("t", "k"))))
+        self.assertFalse(validator.validate_sql("SELECT v, COUNT(*) FROM t GROUP BY k").errors)
+
     def test_lookup_authority_survives_validation(self):
         s = snapshot()
         edge = (("u", "keycol"), ("t", "k"))
