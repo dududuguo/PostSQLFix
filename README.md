@@ -134,7 +134,7 @@ Execution accuracy (EX) measures agreement with the reference across all 1,534 q
 
 Across three BIRD Mini-Dev dialects, **1,473 of 1,500** final queries executed successfully (**98.20%**, up from 82.67%).
 
-| Dataset | Dialect | Resolved / queued | End-to-end resolution ↑ | Errors left ↓ | EX before → after |
+| Dataset | Dialect | Fixed / queued | Repair rate ↑ | Errors left ↓ | EX before → after |
 | --- | --- | ---: | ---: | ---: | ---: |
 | BIRD Mini-Dev | SQLite | 73 / 75 | **97.33%** | 2 | 43.60% → **51.00%** |
 | BIRD Mini-Dev | MySQL | 58 / 68 | **85.29%** | 10 | 42.60% → **45.80%** |
@@ -142,14 +142,14 @@ Across three BIRD Mini-Dev dialects, **1,473 of 1,500** final queries executed s
 | BEAVER · 7B | MySQL | 3,220 / 6,481 | **49.68%** | 3,261 | 1.59% → **2.53%** |
 | BEAVER · 27B | MySQL | 2,101 / 2,818 | **74.56%** | 717 | 5.64% → **6.57%** |
 
-An input counts as resolved when the final query executes, even if it returns no rows. EX covers the full dataset.
+A fix counts when the final query executes, even if it returns no rows. EX covers the full dataset.
 
-- **BIRD Mini-Dev** covers 500 questions per dialect. The MySQL pipeline combines GPT-4 Turbo and Qwen2.5-Coder-7B SQL generation with Post-SQLFix.
+- **BIRD Mini-Dev** covers 500 questions per dialect. The MySQL total includes 25 fixes to the original SQL and 33 after Qwen2.5-Coder-7B generated new SQL.
 - **BEAVER** uses 7,978 questions per generator (Qwen2.5-Coder-7B-Instruct and Qwen3.8-27B-FP8). Qwen2.5-Coder-7B-Instruct ran one repair pass on both sets.
 
 ### Error detection
 
-`validate()` checks the original SQL and schema without seeing the database error. **Recall** is the share of database failures it flags. **False positive rate** is the share of successful queries it flags. We count each query once and exclude warnings.
+We run `validate()` in standard mode on the **original SQL before repair**, using the schema and dialect without database feedback. **Recall** measures how many queries the validator flags among those the database rejects. **False positive rate** measures how often it flags queries the database accepts. Warnings do not count.
 
 | Dataset | Dialect | Database check | Recall ↑ | False positive rate ↓ |
 | --- | --- | --- | ---: | ---: |
