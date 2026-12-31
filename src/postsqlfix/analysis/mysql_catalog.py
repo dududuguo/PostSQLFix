@@ -1,6 +1,10 @@
 """UNIQUE keys and generated columns from information_schema of MySQL 8.0."""
 
 import re
+from copy import copy
+from dataclasses import dataclass, replace
+
+from postsqlfix.diagnostics.error_model import ErrorLevel
 
 GENERATED = (
     "SELECT table_name,column_name,generation_expression FROM information_schema.columns "
@@ -64,3 +68,80 @@ def generated_columns(rows, columns):
             {w.casefold() for w in words} & names
         ) | quoted
     return result
+
+
+@dataclass(frozen=True)
+class MySQLCatalog:
+    """MySQL 8 metadata for validation only. None denotes unavailable evidence."""
+
+    sql_mode: str
+    indexes: tuple | None = None
+    generated: tuple | None = None
+    functions: frozenset[str] | None = None
+
+    @classmethod
+    def from_connection(cls, connection, *, include_functions=False):
+        """Read one snapshot. Opt in only with visibility of *all* stored and loadable functions."""
+        with connection.cursor() as cur:
+            cur.execute("SELECT DATABASE(), @@SESSION.sql_mode")
+            database, mode = cur.fetchone()
+            if not database:
+                raise ValueError("Select the database before reading the MySQL catalog")
+            cur.execute(UNIQUE, (database,))
+            indexes = tuple(cur.fetchall())
+            cur.execute(GENERATED, (database,))
+            generated = tuple(cur.fetchall())
+            functions = None
+            if include_functions:
+                cur.execute(
+                    "SELECT ROUTINE_NAME FROM information_schema.routines "
+                    "WHERE routine_schema=%s AND routine_type='FUNCTION'", (database,)
+                )
+                names = {row[0] for row in cur.fetchall()}
+                cur.execute("SELECT UDF_NAME FROM performance_schema.user_defined_functions")
+                functions = frozenset(names.union(row[0] for row in cur.fetchall()))
+        return cls(mode, indexes, generated, functions)
+
+    def validation_view(self, schema, config):
+        # Do not mutate the profile cache or give the repair planner new keys.
+        view = copy(config)
+        modes = {item.strip().upper() for item in self.sql_mode.split(",")}
+        view.structural_rules = dict(
+            config.structural_rules, only_full_group_by="ONLY_FULL_GROUP_BY" in modes
+        )
+        if self.indexes is None or self.generated is None:
+            return schema, view
+        keys, nullable, unused = unique_keys(
+            (schema.table_key(table), *parts) for table, *parts in self.indexes
+            if schema.has_table(table)
+        )
+        generated = generated_columns(
+            ((schema.table_key(t), c, expr) for t, c, expr in self.generated), schema.columns
+        )
+        return replace(
+            schema, grouping_keys=keys, nullable_keys=nullable,
+            unused_indexes=unused, generated=generated,
+        ), view
+
+    def check_functions(self, report, config):
+        """Only promote known nonnative, bare calls with complete absence evidence."""
+        if self.functions is None:
+            return report
+        installed = {name.upper() for name in self.functions}
+        result = replace(report, errors=list(report.errors), warnings=[])
+        for warning in report.warnings:
+            name = warning.target
+            if (
+                warning.error_type == "MYSQL_FUNCTION_HINT"
+                and name in config.incompatible_functions
+                and name not in installed
+            ):
+                result.errors.append(replace(
+                    warning, level=ErrorLevel.ERROR, error_type="MYSQL_UNKNOWN_FUNCTION",
+                    message=f"{name} is not built in or installed in this MySQL catalog.",
+                    suggestion=config.incompatible_functions[name].get("alternative"),
+                    context={"function_site": warning.context["function_site"], "diagnostic_only": True},
+                ))
+            else:
+                result.warnings.append(warning)
+        return result

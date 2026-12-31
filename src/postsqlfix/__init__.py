@@ -1,5 +1,6 @@
 """Property-guided SQL validation and repair."""
 
+from postsqlfix.analysis.mysql_catalog import MySQLCatalog
 from postsqlfix.core.cqs import FormalSchema
 from postsqlfix.diagnostics.error_model import ValidationResult
 from postsqlfix.public import QueryExecutor, RepairResult, repair_sqlite, validate
@@ -8,6 +9,7 @@ from postsqlfix.repair.llm_client import RepairServiceError
 
 __all__ = [
     "FormalSchema",
+    "MySQLCatalog",
     "QueryExecutor",
     "RepairResult",
     "RepairServiceError",

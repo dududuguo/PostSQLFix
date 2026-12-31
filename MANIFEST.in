@@ -1,7 +1,7 @@
 include LICENSE README.md CONTRIBUTING.md SECURITY.md
 recursive-include docs *.md *.svg
-recursive-include examples *.py
-recursive-include proofs *.lean *.md *.toml lean-toolchain lake-manifest.json check.py layers.py
+recursive-include examples *.py *.lean
+recursive-include proofs *.lean *.md *.toml lean-toolchain lake-manifest.json check.py check_sqlite.py layers.py
 prune experiments
 global-exclude *.csv
 prune proofs/Kernel/.lake

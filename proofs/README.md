@@ -1,6 +1,6 @@
 # Repair models and proofs
 
-The development contains 412 Lean source files in 11 layers. Two Lake projects supply the kernel and the abstract monitor. Nine further layers reuse them to model candidate generation, search and concrete repair decisions. Some files define specifications, examples or replay programs. A source file count is not a theorem count.
+The development contains 416 Lean modules in 11 layers. Two Lake projects supply the kernel and the abstract monitor. Nine further layers reuse them to model candidate generation, search and concrete repair decisions.
 
 ## Check the proofs
 
@@ -13,9 +13,31 @@ cd ../..
 python proofs/check.py
 ```
 
-The cache step is optional. Use Lean 4.29.1 as pinned by the two Lake projects. The checker builds both projects, runs the kernel tests and compiles the other layers in import order. It asks Lean to report the types and axioms of 26 kernel declarations and eight aggregate theorems. It also examines dependencies of theorem constants across all 412 modules, including private and generated helpers. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The cache step is optional. Use Lean 4.29.1 as pinned by the two Lake projects. The checker builds both projects, runs the kernel tests and compiles the other layers in import order. It prints the types and axioms of 26 kernel declarations, eight aggregate theorems and two dialect acceptance theorems. It audits every theorem in all 416 modules, including private and generated helpers. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 For a smaller machine, use `python proofs/check.py --jobs 2`. To keep objects and logs, add `--output` followed by the path to a new directory outside the source tree. Otherwise the additional layers build in a temporary directory. The Python package does not need Lean.
+
+## Dialect acceptance
+
+[`sqlite_accept` and `mysql_accept`](Dialects/DialectAcceptance.lean) specialize [`AC.Accept`](Acceptance/AC.lean) for any ordered proposal stream under the rule and adapter contracts. Each job uses its own receipt log. A terminal step must match the charged attempt and exact SQL text. A rejected receipt consumes an attempt and leaves the previous query and history in place.
+
+| Theorem | Additional evidence for the final SQL |
+| --- | --- |
+| `sqlite_accept` | The [cursor trace](Dialects/SQLiteReceipt.lean) consists of zero or more `SQLITE_ROW` events followed by exactly one `SQLITE_DONE`. |
+| `mysql_accept` | The [MySQL 8 model](Dialects/MySQLReceipt.lean) parses one query in its supported fragment and the server finishes fetching it. For SQL containing `GROUP_CONCAT`, the number of warning codes matches the reported count and the list excludes 1260. |
+
+The Lean [MySQL parser](Dialects/MySQL/Parser.lean) checks the modeled grammar. The Python implementation uses SQLGlot and a database executor. The [diagnostic proofs](Dialects/MySQLDiagnostics.lean) cover nonempty projections and the evidence needed to report a missing function.
+
+### SQLite execution test
+
+The optional [native test](../examples/CheckSQLite.lean) uses Brenno Rodrigues's [sqlite-lean](https://github.com/BRonen/sqlite-lean/tree/5b9091e8a3b6043f0f5b5d15f63c3ba6ed5dd547) bindings to record actual [SQLite step results](https://www.sqlite.org/c3ref/step.html). It checks an empty result, two rows, division by zero, a preparation failure and an error after the first row. The proof checker works independently of the native library.
+
+```sh
+git clone https://github.com/BRonen/sqlite-lean.git ../sqlite-lean
+python proofs/check_sqlite.py ../sqlite-lean
+```
+
+The script builds the pinned revision in a temporary directory with Lean 4.29.1. Set `CC` to the C compiler if needed. On Windows use MinGW GCC.
 
 ## How the layers fit together
 
@@ -29,7 +51,7 @@ For a smaller machine, use `python proofs/check.py --jobs 2`. To keep objects an
 | [PlanSynthesis](PlanSynthesis/PlanRealization.lean) | 14 | When can a set of edits be realized as an ordered, legal plan? |
 | [Search](Search/SearchAnswer.lean) | 30 | Which prefixes can be pruned, and how are failed attempts charged? |
 | [Reachability](Reachability/Repairability.lean) | 8 | Is a verified terminal query reachable from a given state with the remaining budget? |
-| [Dialects](Dialects/GroupDependencies.lean) | 34 | How do MySQL grouping rules, [numeric operations](Dialects/MySQLValues.lean) and [SQLite warning policies](Dialects/SQLiteRisk.lean) affect diagnostics? |
+| [Dialects](Dialects/DialectAcceptance.lean) | 38 | How do [MySQL grouping](Dialects/GroupDependencies.lean), [SQLite warnings](Dialects/SQLiteRisk.lean) and dialect-specific receipts affect validation and acceptance? |
 | [Engineering](Engineering/EngineeringLoop.lean) | 95 | How do specific scheduling, binding, JOIN and publication decisions behave in the models? |
 | [ModelChecking](ModelChecking/ModelMain.lean) | 8 | Can finite examples expose disagreements between the checker and its reference model? |
 

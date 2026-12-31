@@ -111,6 +111,15 @@ def _renames(tree, sql, config):
 
 def mysql_issues(tree, sql, config, *, schema=None):
     rules = config.structural_rules
+    # SQLGlot also constructs Select nodes for incomplete projections.
+    if rules.get("require_select_items") and any(
+        not q.expressions for q in tree.find_all(exp.Select)
+    ):
+        yield ValidationError(
+            "alpha", "SYNTAX_ERROR", "SELECT", "MySQL requires a nonempty SELECT list.",
+            context={"diagnostic_only": True},
+        )
+        return
     yield from _renames(tree, sql, config)
     yield from block_issues(tree, rules, schema, sql)
     for node in tree.walk():

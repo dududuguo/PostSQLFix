@@ -203,7 +203,27 @@ class SchemaValidator:
             tables, inactive = set(), set()
             for scope, entries in sources_by_scope.items():
                 dest = inactive if scope in unused else tables
-                dest.update(s.name for s in entries.values() if isinstance(s, exp.Table))
+                query = scope.expression
+                if (
+                    isinstance(query, exp.Select)
+                    and scope not in unused
+                    and any(isinstance(item, exp.Star) for item in query.expressions)
+                    and not query.find_ancestor(exp.Exists)
+                    and all(
+                        isinstance(source, exp.Table) and self._mysql_dual(source)
+                        for source in entries.values()
+                    )
+                ):
+                    interfaces.append(
+                        ValidationError(
+                            "gamma", "MYSQL_NO_TABLES", "SELECT",
+                            "SELECT * requires a row source with columns.",
+                            context={"diagnostic_only": True},
+                        )
+                    )
+                for source in entries.values():
+                    if isinstance(source, exp.Table) and not self._mysql_dual(source):
+                        dest.add(source.name)
             table_errors = self._check_table_names(tables)
             inactive_errors = self._check_table_names(inactive - tables)
             for error in inactive_errors:
@@ -246,6 +266,19 @@ class SchemaValidator:
         errors = unique_errors
 
         return errors
+
+    @staticmethod
+    def _mysql_dual(table):
+        """Only a bare FROM DUAL is MySQL's optional dummy source."""
+        return (
+            isinstance(table.this, exp.Identifier)
+            and table.name.casefold() == "dual"
+            and not table.this.quoted
+            and not (table.db or table.catalog or table.alias)
+            and isinstance(table.parent, exp.From)
+            and isinstance(table.parent.parent, exp.Select)
+            and not table.parent.parent.args.get("joins")
+        )
 
     def _validate_tables(self, cqs: CQS, derived) -> List[ValidationError]:
         """验证表存在性 - CTE aware with enhanced context"""

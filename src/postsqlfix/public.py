@@ -10,6 +10,7 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 from postsqlfix.core.sql_parser import parse_mysql_query
 
+from postsqlfix.analysis.mysql_catalog import MySQLCatalog
 from postsqlfix.api.validator_api import get_schema, verified_output
 from postsqlfix.core.cqs import FormalSchema
 from postsqlfix.core.sql_parser import sqlglot_dialect
@@ -72,12 +73,19 @@ def validate(
     dialect: str = "sqlite",
     profile: str | None = None,
     mode: Literal["standard", "strict"] = "standard",
+    mysql_catalog: MySQLCatalog | None = None,
 ) -> ValidationResult:
     """Check SQL statically. Strict mode retains dialect-specific division-risk errors."""
     if mode not in ("strict", "standard"):
         raise ValueError("mode must be 'strict' or 'standard'")
     name, config = _configuration(dialect, profile)
+    if mysql_catalog is not None:
+        if name != "mysql":
+            raise ValueError("mysql_catalog requires the MySQL dialect")
+        schema, config = mysql_catalog.validation_view(schema, config)
     result = HierarchicalValidator(schema, dialect=name, dialect_config=config).validate_sql(sql)
+    if mysql_catalog is not None:
+        result = mysql_catalog.check_functions(result, config)
     policy = config.division_risk_policy
     if mode == "strict" or policy == "error":
         return result

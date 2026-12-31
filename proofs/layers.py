@@ -48,8 +48,8 @@ def inventory():
             if name in files:
                 raise ValueError(f"Duplicate module {name}")
             files[name] = (base, path)
-    if len(files) != 284:
-        raise ValueError(f"Expected 284 additional modules, found {len(files)}")
+    if len(files) != 288:
+        raise ValueError(f"Expected 288 additional modules, found {len(files)}")
     return files
 
 
@@ -141,7 +141,7 @@ def audit(out, env, jobs):
             if name in modules:
                 raise ValueError(f"Duplicate module {name}")
             modules[name] = (base, path)
-    if len(modules) != 412:
+    if len(modules) != 416:
         raise ValueError("Unexpected source count")
     groups = {}
     for name, (base, path) in modules.items():
@@ -158,6 +158,10 @@ def audit(out, env, jobs):
         code = ["import Lean"] + ["import " + name for name in names]
         for module, target in AGGREGATES.items():
             if module in names:
+                code.extend([f"#check {target}", f"#print axioms {target}"])
+        if "DialectAcceptance" in names:
+            for dialect in ("sqlite", "mysql"):
+                target = f"DialectAcceptance.{dialect}_accept"
                 code.extend([f"#check {target}", f"#print axioms {target}"])
         code.append(AUDIT.replace("MODULE_NAMES", json.dumps(names)))
         report = run(

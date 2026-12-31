@@ -6,6 +6,21 @@
 
 Use a schema from the same database version, catalog and session settings as the executor. When key metadata is unavailable, leave the optional metadata unknown. Declaring a key can change which edits are allowed.
 
+## MySQL catalog
+
+For MySQL 8, read the catalog once using a connection to the target database. Reuse it for queries against the same schema and session settings.
+
+```python
+from postsqlfix import MySQLCatalog, validate
+
+catalog = MySQLCatalog.from_connection(connection)
+result = validate(sql, schema, dialect="mysql", mysql_catalog=catalog)
+```
+
+The snapshot supplies `@@SESSION.sql_mode`, unique indexes and generated columns. This lets the validator check `ONLY_FULL_GROUP_BY` while accounting for functional dependencies. Only `validate()` uses the snapshot. Reading it grants no new repair permissions.
+
+The Mini-Dev catalog benchmark uses `MySQLCatalog.from_connection(connection, include_functions=True)`. This requires a complete view of stored functions in the current database and loadable functions on the server. It reads `information_schema.routines` and `performance_schema.user_defined_functions`. A known nonnative call such as `strftime('%Y', d)` is an error if the catalog rules it out. Leave this option off when the account has partial visibility. The validator then reports a warning.
+
 ## Provide an executor
 
 `repair_query` accepts a caller-owned object with an `execute(sql)` method. It can also implement `execute_candidate(sql)` for stricter checks on proposed SQL, such as checking MySQL truncation warnings. Both methods return a two-element tuple.

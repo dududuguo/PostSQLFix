@@ -14,6 +14,7 @@ native_call_spacing: [COUNT, SUM, MAX, MIN, STD, STDDEV, STDDEV_POP, STDDEV_SAMP
 native_call_arity: {IFNULL: 2}
 
 structural_rules:
+  require_select_items: true
   typed_receipts: false
   lift_grouped_metric: false
   joint_properties: false
@@ -65,6 +66,14 @@ structural_rules:
   reject_limit_membership: true
 
 incompatible_functions:
+  STRFTIME:
+    alternative: "For supported date formats use DATE_FORMAT(value, format)."
+    severity: "error"
+
+  DIVIDE:
+    alternative: "Use numerator / denominator and check the zero-denominator policy."
+    severity: "error"
+
   STRING_AGG:
     repair: group_concat
     alternative: "GROUP_CONCAT(column ORDER BY ... SEPARATOR ',')"
