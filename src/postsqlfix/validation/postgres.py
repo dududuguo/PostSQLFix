@@ -103,10 +103,42 @@ def family_errors(tree, schema, rules, installed):
 
 
 def operand_errors(tree, schema, rules):
+    from postsqlfix.validation.bindings import expression_path
+
     tables = _sources(tree, schema)
     if not tables:
         return
     denied = rules.get("unsupported_operands", {})
+    # Preserve the argument address. A type failure on one calendar input
+    # cannot grant edits to another call or to its enclosing predicate.
+    for node in tree.find_all(exp.Extract, exp.Anonymous):
+        if node.find_ancestor(exp.Select) is not tree or isinstance(node.parent, exp.Dot):
+            continue
+        if isinstance(node, exp.Extract):
+            if node.this.name.lower() not in rules.get("calendar_fields", ()):
+                continue
+            op, arguments = "EXTRACT", [node.expression]
+        elif (
+            not isinstance(node.this, exp.Identifier)
+            and node.name.upper() == "AGE"
+            and "age" not in schema.dialect_metadata.get("overloads", {})
+            and "age" not in (schema.functions or ())
+        ):
+            op, arguments = "AGE", node.expressions
+        else:
+            continue
+        for col in arguments:
+            if isinstance(col, exp.Column) and (role := _owner(col, tables, schema)):
+                typ = schema.get_column_type(tables[role], col.name)
+                if typ and typ.lower() in denied.get(op, ()):
+                    yield ValidationError(
+                        "gamma",
+                        "TYPE_MISMATCH",
+                        "EXPRESSION",
+                        f"{op} requires a temporal input for {col.sql(dialect='postgres')}",
+                        target=col.name,
+                        context={"operator_path": expression_path(col), "operands": "calendar"},
+                    )
     for div in tree.find_all(exp.Div):
         if _interval(div.this) and _interval(div.expression):
             yield ValidationError(
@@ -116,6 +148,7 @@ def operand_errors(tree, schema, rules):
                 "PostgreSQL cannot divide an interval by another interval",
                 suggestion="For a duration ratio, convert both operands with EXTRACT(EPOCH FROM ...).",
                 target=div.sql(dialect="postgres"),
+                context={"operator_path": expression_path(div), "operands": "interval_ratio"},
             )
     for node in tree.find_all(exp.Avg, exp.Sum, exp.Like, exp.ILike):
         col = node.this
@@ -135,6 +168,7 @@ def operand_errors(tree, schema, rules):
                 "EXPRESSION",
                 f"PostgreSQL does not support {op} on {typ} column {col.sql(dialect='postgres')}",
                 target=col.name,
+                context={"operator_path": expression_path(node), "operands": node.key},
             )
 
 
@@ -151,60 +185,124 @@ def _interval(expr):
     return False
 
 
-def grouping_errors(tree, schema):
-    """Check simple column groups. Return None for blocks requiring the fallback."""
-    tables = _sources(tree, schema)
-    if not tables or tree.find(exp.Subquery, exp.Filter):
-        return None
-    group = tree.args.get("group")
+def grouping_errors(sources, schema, rules):
+    """Resolve GROUP BY against each block's input relations."""
+    from postsqlfix.validation.bindings import block_path, exported_names
+
+    for scope, entries in sources.items():
+        block = scope.expression
+        if not isinstance(block, exp.Select) or not entries:
+            continue
+        columns = {a: exported_names(src, schema, sources) for a, src in entries.items()}
+        keys = {
+            a: schema.primary_keys.get(src.name, set())
+            for a, src in entries.items()
+            if rules.get("group_by_primary_key")
+            and isinstance(src, exp.Table)
+            and not src.db
+            and not src.alias_column_names
+        }
+        for error in _group_block(block, columns, keys, rules.get("alias_sites", ())):
+            path = block_path(scope)
+            if path:
+                error.context["scope_path"] = path
+            yield error
+
+
+def _group_block(block, columns, keys, alias_sites):
+    group = block.args.get("group")
     if group and any(group.args.get(k) for k in ("cube", "rollup", "grouping_sets")):
-        return None
+        return
 
-    def grouped_call(node):
-        return isinstance(node, exp.AggFunc) and not isinstance(node.parent, exp.Window)
+    def aggregate(node):
+        if not isinstance(node, exp.AggFunc):
+            return False
+        parent = node.parent
+        if isinstance(parent, exp.Filter):
+            parent = parent.parent
+        return not isinstance(parent, exp.Window)
 
-    if not group and not any(grouped_call(n) for p in tree.expressions for n in p.walk()):
-        if tree.find(exp.Window):
-            return []
-        return None
-    grouped = {alias: set() for alias in tables}
-    for key in group.expressions if group else ():
-        if not isinstance(key, exp.Column) or not (owner := _owner(key, tables, schema)):
-            return None
-        grouped[owner].add(key.name)
+    def nested(node):
+        return isinstance(node, exp.Query)
 
-    # ORDER BY can reference the entire output alias. Inside expressions,
-    # names still resolve against the input relations.
-    projections = [(p, "SELECT") for p in tree.expressions]
-    aliases = {p.alias for p in tree.expressions if p.alias}
-    if order := tree.args.get("order"):
+    projections = [(p.unalias(), "SELECT") for p in block.expressions]
+    aliases = {p.alias: p.unalias() for p in block.expressions if p.alias}
+    if order := block.args.get("order"):
         for term in order.expressions:
             key = term.this
-            if isinstance(key, exp.Column) and not key.table and key.name in aliases:
+            if (
+                "order" in alias_sites
+                and isinstance(key, exp.Column)
+                and not key.table
+                and key.name in aliases
+            ):
                 continue
             projections.append((key, "ORDER BY"))
-    errors = []
+    if having := block.args.get("having"):
+        projections.append((having, "HAVING"))
+    if (
+        not group
+        and not having
+        and not any(aggregate(n) for p, _ in projections for n in p.walk(prune=nested))
+    ):
+        return
+
+    def owner_of(col):
+        matches = [
+            a
+            for a, names in columns.items()
+            if (not col.table or col.table == a) and col.name in names
+        ]
+        return matches[0] if len(matches) == 1 else None
+
+    def qualify(node):
+        if isinstance(node, exp.Column) and not node.table and (alias := owner_of(node)):
+            node.set("table", exp.to_identifier(alias))
+        return node
+
+    grouped = {alias: set() for alias in columns}
+    expressions = set()
+    for key in group.expressions if group else ():
+        key = key.unnest()
+        if (
+            isinstance(key, exp.Literal)
+            and key.is_int
+            and 1 <= int(key.this) <= len(block.expressions)
+        ):
+            key = block.expressions[int(key.this) - 1].unalias()
+        if (
+            isinstance(key, exp.Column)
+            and not key.table
+            and not any(key.name in names for names in columns.values())
+            and "group" in alias_sites
+        ):
+            key = aliases.get(key.name, key)
+        key = key.unnest()
+        if isinstance(key, exp.Column):
+            if owner := owner_of(key):
+                grouped[owner].add(key.name)
+        else:
+            expressions.add(key.transform(qualify))
+
+    def skip(node):
+        if nested(node) or aggregate(node) or (expressions and node in expressions):
+            return True
+        return isinstance(node, exp.Filter) and aggregate(node.this)
+
     for projection, clause in projections:
-        if any(not star.find_ancestor(exp.AggFunc) for star in projection.find_all(exp.Star)):
-            return None
-        for col in projection.find_all(exp.Column):
-            if grouped_call(col.find_ancestor(exp.AggFunc)):
+        if expressions:
+            projection = projection.transform(qualify)
+        for col in projection.walk(prune=skip):
+            if not isinstance(col, exp.Column) or not (owner := owner_of(col)):
                 continue
-            owner = _owner(col, tables, schema)
-            if not owner:
-                return None
-            keys = schema.primary_keys.get(tables[owner])
-            if col.name in grouped[owner] or (keys and set(keys) <= grouped[owner]):
+            pk = keys.get(owner)
+            if col.name in grouped[owner] or (pk and set(pk) <= grouped[owner]):
                 continue
-            name = col.sql(dialect="postgres")
-            errors.append(
-                ValidationError(
-                    "beta",
-                    "GROUP_BY_INCONSISTENCY",
-                    clause,
-                    f"Column {name} must be grouped or aggregated",
-                    target="GROUP BY",
-                    context={"column": col.name, "table": owner},
-                )
+            yield ValidationError(
+                "beta",
+                "GROUP_BY_INCONSISTENCY",
+                clause,
+                f"Column {col.sql(dialect='postgres')} must be grouped or aggregated",
+                target="GROUP BY",
+                context={"column": col.name, "table": owner},
             )
-    return errors

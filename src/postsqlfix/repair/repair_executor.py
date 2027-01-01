@@ -3,6 +3,7 @@
 import sqlite3
 import time
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -161,6 +162,14 @@ class MySQLExecutor(DialectExecutor):
         }
 
 
+@dataclass(frozen=True, eq=False)
+class PostgreSQLFailure:
+    connection: object
+    statement: str
+    code: str
+    message: str
+
+
 class PostgreSQLExecutor(DialectExecutor):
     """PostgreSQL执行器"""
 
@@ -184,6 +193,7 @@ class PostgreSQLExecutor(DialectExecutor):
             raise ConnectionError(f"PostgreSQL connection failed: {e}")
 
     def execute(self, sql: str, timeout: int = 30) -> Tuple[Optional[List], Optional[str]]:
+        self.last_failure = None
         if self.conn is None or self.conn.closed:
             return None, "Not connected to database"
         try:
@@ -203,10 +213,14 @@ class PostgreSQLExecutor(DialectExecutor):
             detail = str(exc)
             if getattr(exc, "pgcode", None) in {"42P01", "42703"}:
                 detail = f"no such column or table: {detail}"
-            return None, f"Error executing SQL: {detail}"
+            message = f"Error executing SQL: {detail}"
+            if getattr(exc, "pgcode", None):
+                self.last_failure = PostgreSQLFailure(self.conn, sql, exc.pgcode, message)
+            return None, message
 
     def close(self):
         """关闭PostgreSQL连接"""
+        self.last_failure = None
         if self.conn:
             self.conn.close()
             self.conn = None

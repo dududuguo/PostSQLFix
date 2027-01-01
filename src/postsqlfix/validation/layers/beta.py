@@ -77,13 +77,8 @@ class StructureValidator:
                         )
                     )
         errors.extend(self._validate_select_table_references(cqs))
-        # MySQL needs the original scope, including CTE output keys and aliases.
-        if self.dialect == "postgres" and self.original_sql:
-            from postsqlfix.validation.postgres import grouping_errors
-
-            issues = grouping_errors(self._ast(), self.schema)
-            errors.extend(self._validate_group_by_consistency(cqs) if issues is None else issues)
-        elif self.dialect != "mysql" or not self.original_sql:
+        # Group dependencies need the same resolved sources as column binding.
+        if self.dialect not in ("mysql", "postgres") or not self.original_sql:
             errors.extend(self._validate_group_by_consistency(cqs))
         errors.extend(self._validate_having_clause(cqs))
         errors.extend(self._validate_order_by_references(cqs))
@@ -532,7 +527,7 @@ class StructureValidator:
             base_cte_sql = getattr(cte_cqs, "sql_string", None) or self.original_sql
             # Binding needs the original WITH tree, including recursive anchors,
             # sibling headers and shadowing. Do not reconstruct it from CQS text.
-            bind_on_tree = self.dialect in ("mysql", "sqlite")
+            bind_on_tree = self.dialect in ("mysql", "sqlite", "postgres")
             cte_sql = (
                 base_cte_sql
                 if bind_on_tree

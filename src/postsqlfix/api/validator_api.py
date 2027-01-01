@@ -13,6 +13,7 @@ from postsqlfix.repair.alignment import correct_sql_using_schema
 from postsqlfix.repair.feedback import infrastructure, observe
 from postsqlfix.repair.llm_client import LLMClient
 from postsqlfix.repair.llm_client import RepairServiceError as RepairServiceError
+from postsqlfix.repair.path_certificate import CERTIFIED_DIALECTS, certified_path
 from postsqlfix.repair.repair_context import RepairContext
 from postsqlfix.repair.repair_executor import SQLiteExecutor
 from postsqlfix.repair.repair_orchestrator import RepairOrchestrator
@@ -97,11 +98,9 @@ def verified_output(original, error, candidate, loop, executor):
             ):
                 return original, error
         state = getattr(loop, "_verified_state", None)
-        if current and loop.monitor._parser.dialect == "mysql":
+        if current and loop.monitor._parser.dialect in CERTIFIED_DIALECTS:
             if state is None or state != (loop._verification_state(), proof):
                 return original, error
-            from postsqlfix.repair.path_certificate import certified_path
-
             if not certified_path(loop):
                 return original, error
         elif state is not None and state != loop._verification_state():

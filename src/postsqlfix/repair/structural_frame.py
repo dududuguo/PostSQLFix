@@ -263,7 +263,7 @@ def _parents(join, visible, norm):
     return (role, parents) if parents else None
 
 
-def _extensions(before, after, sites, norm, schema):
+def _extensions(before, after, sites, norm, schema, links=None):
     """Compare the rest of the AST after isolating each evidenced addition."""
     omitted = set()
     owners = None
@@ -304,6 +304,8 @@ def _extensions(before, after, sites, norm, schema):
             join = new[i]
             edge = _parents(join, visible, norm)
             if not edge or not schema.has_table(join.this.name):
+                return None
+            if links is not None and not links.supports_append(other, i):
                 return None
             role, parents = edge
             if providers[id(other)].get(role) is not join.this:
@@ -363,8 +365,21 @@ def compare_edits(before, after, dialect, errors, schema, allow_restructure):
     order_uses = dict(_order_uses(before, after, sites, norm))
     binding = bool(kinds & BINDINGS) or "TABLE_NOT_FOUND" in kinds
     omitted = set()
+    links = None
+    if (
+        binding
+        and dialect == "postgres"
+        and schema is not None
+        and schema.single_column_fks is not None
+    ):
+        from postsqlfix.repair.key_constraints import compatible_keys
+        from postsqlfix.repair.role_paths import Links
+
+        links = Links(schema)
+        if not compatible_keys(before, after, sites, links):
+            return ["binding does not preserve a catalog key across the comparison"]
     if binding and allow_restructure:
-        omitted = _extensions(before, after, sites, norm, schema)
+        omitted = _extensions(before, after, sites, norm, schema, links)
         if omitted is None:
             return ["a new JOIN must connect to a diagnosed reference in its own scope"]
     replacements = {}
@@ -395,7 +410,9 @@ def compare_edits(before, after, dialect, errors, schema, allow_restructure):
         key = scope, tuple(norm(p.name) for p in col.parts)
         return replacements[key] == dest
 
-    full_tree = binding or "GROUP_BY_INCONSISTENCY" in kinds
+    # PostgreSQL operator templates have their own exact replay. A failed
+    # template must never fall back to an unrestricted SELECT list.
+    full_tree = dialect == "postgres" or binding or "GROUP_BY_INCONSISTENCY" in kinds
     blocked = first_denied(
         cells(before, protected_only=not full_tree),
         cells(after, protected_only=not full_tree, omitted=omitted),

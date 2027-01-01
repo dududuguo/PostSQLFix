@@ -10,6 +10,38 @@ native_rules:
   values_prefix: column
   require_catalog: [json_length, json_extract, json_unquote, json_objectagg, json_arrayagg]
   alias_sites: [group, order, distinct]
+  group_by_primary_key: true
+  foreign_identifier_quote: "`"
+  repair:
+    operators:
+      STRFTIME: calendar_text
+      YEAR: extract
+      MONTH: extract
+      DIVIDE: divide
+      SUBTRACT: subtract
+    calendar_formats: ["%Y", "%m", "%d", "%Y-%m", "%Y-%m-%d"]
+    calendar_types: [date, timestamp, timestamp without time zone, timestamp with time zone]
+    calendar_text_inputs: [text, character, character varying]
+    date_like_format: "%Y-%m-%d"
+    interval_ratio: epoch
+    numeric_inputs: [avg, sum]
+    single_key_paths: true
+    explicit_names: true
+    translate_reference_key: true
+    dimensioned_labels: true
+    virtual_fields:
+      label_suffixes: [name, key, field, attribute, label, metric]
+      value_suffixes: [value, result, reading, measurement]
+      rank_types: [bigint, integer, smallint, int8, int4, int2]
+    grouped_lift: [min, max, sum, avg, count]
+    numeric_casts: [numeric, decimal]
+    complete_literal: true
+    literal_types: [text, character, character varying]
+    execution_errors:
+      "22012": guard_denominator
+      "21000": positive_membership
+      "22P02": duration_input
+    duration_input: '^[0-9]+:([0-5][0-9]:)?[0-5][0-9][.][0-9]{1,6}$'
   distinct_order_prefix: true
   requires_over: [row_number, ntile, lag, lead, first_value, last_value, nth_value]
   ordered_rank: [rank, dense_rank, cume_dist, percent_rank]
@@ -56,7 +88,10 @@ native_rules:
     string_agg: [2, 2]
 
 structural_rules:
+  calendar_fields: [year, month, day]
   unsupported_operands:
+    AGE: [text, character, character varying]
+    EXTRACT: [text, character, character varying]
     AVG: [text, character, character varying]
     SUM: [text, character, character varying]
     LIKE: [date, timestamp without time zone, timestamp with time zone]
@@ -80,6 +115,10 @@ incompatible_functions:
 
   DIVIDE:
     alternative: "Use the / operator with appropriate numeric types"
+    severity: "error"
+
+  SUBTRACT:
+    alternative: "Use the - operator with the same operands"
     severity: "error"
 
   CURDATE:

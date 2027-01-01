@@ -196,7 +196,7 @@ class HierarchicalValidator:
 
         # Only reconstructed CTEs need shadow deduplication. Whole-tree binding
         # already visits each site once, even when two scopes use identical text.
-        if self.dialect not in ("mysql", "sqlite"):
+        if self.dialect not in ("mysql", "sqlite", "postgres"):
             result.errors = self._deduplicate_cte_shadow_errors(result.errors)
 
         return result

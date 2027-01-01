@@ -40,6 +40,17 @@ class PostgresDiagnostics(unittest.TestCase):
             "GROUP_BY_INCONSISTENCY", self.codes("SELECT name FROM t GROUP BY name ORDER BY day")
         )
 
+    def test_group_obligations_stay_in_their_own_block(self):
+        sql = (
+            "WITH a AS (SELECT day, count(*) FROM t), "
+            "b AS (SELECT day, count(*) FROM t) SELECT * FROM a CROSS JOIN b"
+        )
+        errors = validate(sql, self.schema, dialect="postgres").errors
+        paths = {
+            e.context["scope_path"] for e in errors if e.error_type == "GROUP_BY_INCONSISTENCY"
+        }
+        self.assertEqual(len(paths), 2)
+
     def test_function_and_type_rules(self):
         for expr in ("YEAR(day)", "STRFTIME('%Y', day)", "DIVIDE(1, 2)", "IFNULL(name, '')"):
             self.assertIn("FUNCTION_INCOMPATIBLE", self.codes(f"SELECT {expr} FROM t"))

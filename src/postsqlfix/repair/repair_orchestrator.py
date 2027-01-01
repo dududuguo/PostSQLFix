@@ -61,8 +61,10 @@ from postsqlfix.repair.mysql_hints import (
     scoped_fk_errors,
 )
 from postsqlfix.repair.name_order import origin_alias
-from postsqlfix.repair.path_certificate import PathContext, certified_path
+from postsqlfix.repair.path_certificate import CERTIFIED_DIALECTS, PathContext, certified_path
 from postsqlfix.repair.postgres_hints import fix_postgres_hint
+from postsqlfix.repair.postgres_plan import ScopedPlan
+from postsqlfix.repair.postgres_runtime import receipt as postgres_receipt
 from postsqlfix.repair.repair_context import RepairContext
 from postsqlfix.repair.repair_executor import DialectExecutor
 from postsqlfix.repair.retry_evidence import RetryEvidence, binding_feedback, monitor_delta
@@ -212,9 +214,9 @@ class RepairOrchestrator:
             ):
                 return context
             raise ValueError("Cannot resume a repair context without its original monitor state")
-        if context.dialect == "mysql":
+        if context.dialect in CERTIFIED_DIALECTS:
             if context.iteration != 0 or context.repair_attempts:
-                raise ValueError("A fresh MySQL repair requires a context without prior attempts")
+                raise ValueError("A fresh repair requires a context without prior attempts")
             context._repair_started = True
         self._finished_context = self._finished_state = None
         self._path_context = None
@@ -237,6 +239,8 @@ class RepairOrchestrator:
             per_state=self.max_candidates_per_state,
         )
         self._mysql_function_grant = None
+        self._pg_failure = None
+        pg_issue = None
         function_issue = None
         report_observed = False
         self._rejection_source = None
@@ -245,7 +249,7 @@ class RepairOrchestrator:
         validator = HierarchicalValidator(
             context.schema, dialect=context.dialect, dialect_config=self.dialect_config
         )
-        if context.dialect == "mysql":
+        if context.dialect in CERTIFIED_DIALECTS:
             self._path_context = PathContext.capture(validator, self, context)
         spacing = getattr(validator.dialect_config, "native_call_spacing", frozenset())
         self._accepted_states = {self._sql_state_key(context.current_sql, context.dialect, spacing)}
@@ -339,6 +343,28 @@ class RepairOrchestrator:
                     )
                     if issue is not None:
                         context.validation_errors = [issue]
+        if (
+            context.dialect == "postgres"
+            and context.iteration < context.max_iterations
+            and context.current_sql == context.original_sql
+            and not any(e.error_type not in NON_ACTIONABLE_TYPES for e in context.validation_errors)
+        ):
+            pg_issue = postgres_receipt(
+                self.sql_executor,
+                context.current_sql,
+                context.execution_error,
+                validator.dialect_config,
+            )
+            if pg_issue:
+                context.validation_errors.append(
+                    ValidationError(
+                        layer="gamma",
+                        error_type="POSTGRES_EXECUTION",
+                        component="SQL",
+                        message="PostgreSQL rejected this statement",
+                        target=pg_issue.code,
+                    )
+                )
         self.monitor = self.monitor_type(
             initial_sql=context.current_sql,
             initial_errors=context.validation_errors,
@@ -346,6 +372,15 @@ class RepairOrchestrator:
         )
         self.monitor.record_step(context.iteration, context.current_sql, context.validation_errors)
         self._evidence_origin = (self.monitor, context.query, context.db_id, context.original_sql)
+        if pg_issue:
+            self._pg_failure = (
+                self._verification_state(),
+                context.current_sql,
+                id(validator.schema),
+                pg_issue,
+            )
+            self._attempt_scoped(context, parser, validator, failure=pg_issue)
+            return self._finish(context)
         if any(e.error_type == "ANALYSIS_DEPTH_LIMIT" for e in context.validation_errors):
             self.audit["stop"] = "depth_limit"
             return self._finish(context)
@@ -617,6 +652,8 @@ class RepairOrchestrator:
                 )
                 if pg_auto_fixed > 0:
                     continue
+                if self._attempt_scoped(context, parser, validator):
+                    return self._finish(context)
 
             direct_dialect_fix = self._has_budget() and self._try_direct_dialect_fix(context)
             if direct_dialect_fix:
@@ -1274,6 +1311,19 @@ class RepairOrchestrator:
                     repair_applied = True
                 else:
                     previous_failure_reason = validation_details["reason"]
+                    if validation_details.get("pg_failure") and self._attempt_scoped(
+                        context, parser, validator, failure=validation_details["pg_failure"]
+                    ):
+                        return self._finish(context)
+                    if (
+                        context.dialect == "postgres"
+                        and fixed_sql not in extracted
+                        and self._has_budget()
+                        and not validation_details.get("execution_error")
+                    ):
+                        extracted.add(fixed_sql)
+                        if self._attempt_scoped(context, parser, validator, hint=fixed_sql):
+                            return self._finish(context)
                     if evidence and not use_choice:
                         drafts.append(fixed_sql)
                     if evidence and retry_count + 1 < max_retries and self._has_budget():
@@ -1731,6 +1781,45 @@ class RepairOrchestrator:
             self.audit["stop"] = "success"
         elif evidence is not None:
             evidence.reject(plan.sql, details)
+        return ok
+
+    def _attempt_scoped(self, context, parser, validator, *, hint=None, failure=None):
+        if not self.sql_executor or not self._has_budget() or not self.monitor.steps:
+            return False
+        step = self.monitor.steps[-1]
+        if (
+            step.sql != context.current_sql
+            or not self.monitor.current_diagnostics(context.validation_errors)
+            or self._evidence_origin
+            != (self.monitor, context.query, context.db_id, context.original_sql)
+        ):
+            return False
+        plan = ScopedPlan(context.query, hint, failure)
+        out = plan.rebuild(step.sql, step.error_objects, validator.schema, validator.dialect_config)
+        if not out or any(
+            e.error_type not in NON_ACTIONABLE_TYPES
+            for e in self._validate_sql(out, parser, validator)["errors"]
+        ):
+            return False
+        self._role_grant = (self._verification_state(), step.sql, out, id(validator.schema), plan)
+        try:
+            ok, details = self._attempt(
+                "scoped",
+                step.sql,
+                out,
+                step.error_objects,
+                parser,
+                validator,
+                skip_structure_check=True,
+                closing=plan,
+            )
+        finally:
+            self._role_grant = None
+        if not ok and failure is None and details.get("pg_failure"):
+            return self._attempt_scoped(context, parser, validator, failure=details["pg_failure"])
+        if ok:
+            self._install_commit(context, out, details)
+            self.audit["stop"] = "success"
         return ok
 
     def _attempt_canonical(self, context, parser, validator, evidence):
@@ -2308,7 +2397,7 @@ class RepairOrchestrator:
             self.monitor.liveness_termination_count += 1
         if not self.monitor.steps or self.monitor.steps[-1].sql != context.current_sql:
             raise RuntimeError("Repair context diverged from the last verified SQL state")
-        if context.dialect == "mysql":
+        if context.dialect in CERTIFIED_DIALECTS:
             self._finished_state = self._context_state(context)
             self._finished_context = context
             # 'stop' records why the loop ended, including analysis-only
@@ -2413,6 +2502,12 @@ class RepairOrchestrator:
             validator,
         )
         if not valid:
+            if (
+                context.dialect == "postgres"
+                and details.get("changes")
+                and self._attempt_scoped(context, parser, validator, hint=proposal.current_sql)
+            ):
+                return 1
             return 0
         self._install_commit(context, proposal.current_sql, details)
         return changed
@@ -2437,6 +2532,8 @@ class RepairOrchestrator:
         result = validator.validate_parsed(cqs, sql)
         for issue in result.errors:
             if issue.layer == "dialect":
+                if parser.dialect == "postgres":
+                    issue.context["dialect_rule"] = issue.error_type
                 issue.error_type = "DIALECT_ISSUE"
                 issue.fix_action = issue.suggestion
 
@@ -3415,7 +3512,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         closing=None,
         projection=None,
     ):
-        if parser.dialect == "mysql":
+        if parser.dialect in CERTIFIED_DIALECTS:
             if self._path_context is None:
                 self._path_context = PathContext.capture(validator, self)
             if not self._path_context.current(self, validator):
@@ -3485,7 +3582,25 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             return False, {"reason": "Missing current source choice and server confirmation"}
         from postsqlfix.repair.mysql_joint import JointPlan
 
-        if isinstance(closing, JointPlan):
+        if type(closing) is ScopedPlan:
+            if (
+                parser.dialect != "postgres"
+                or not self._has_budget()
+                or not self.sql_executor
+                or not self._evidence_origin
+                or self._evidence_origin[0] is not self.monitor
+                or closing.question != self._evidence_origin[1]
+                or getattr(self, "_role_grant", None)
+                != (
+                    self._verification_state(),
+                    original_sql,
+                    candidate_sql,
+                    id(validator.schema),
+                    closing,
+                )
+            ):
+                return False, {"reason": "Missing current scoped proposal"}
+        elif isinstance(closing, JointPlan):
             grant = getattr(self, "_joint_grant", None)
             if (
                 not self._has_budget()
@@ -3560,7 +3675,9 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             self._rejections.clear()
         # Scope exports and prescribed span edits can observe raw SQL text.
         reject_key = (
-            candidate_sql
+            (candidate_sql, closing)
+            if type(closing) is ScopedPlan
+            else candidate_sql
             if parser.dialect == "mysql"
             or any(e.context.get("mysql_edit") for e in original_errors)
             else candidate
@@ -3620,7 +3737,10 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             is_valid: True表示候选有效，可以应用
             details: 包含验证详情的字典
         """
-        before_check = self._verification_state() if parser.dialect == "mysql" else None
+        scoped = type(closing) is ScopedPlan
+        before_check = (
+            self._verification_state() if parser.dialect in ("mysql", "postgres") else None
+        )
         catalog_receipts = (
             validator.schema.source_extensions if closing == "source_extension" else None
         )
@@ -3748,7 +3868,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             }
         new_error_count = len(new_error_sigs)
         if closing is not None and (
-            parser.dialect != "mysql" or new_error_count or not self.sql_executor
+            (parser.dialect != "mysql" and not scoped) or new_error_count or not self.sql_executor
         ):
             return False, {"reason": "A closing plan needs a clean candidate and a live executor"}
 
@@ -3758,6 +3878,17 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
 
         def authorize():
             nonlocal authorized_snapshot
+            if scoped:
+                issue = closing.failure
+                return (
+                    issue is not None
+                    and self._pg_failure
+                    == (before_check, original_sql, id(validator.schema), issue)
+                    and issue
+                    is postgres_receipt(
+                        self.sql_executor, issue.statement, issue.message, validator.dialect_config
+                    )
+                )
             origin = self._evidence_origin
             snapshot = getattr(self.sql_executor, "join_snapshot", None)
             if snapshot is None or not origin or origin[0] is not self.monitor:
@@ -3790,7 +3921,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         # Deterministic operators can legitimately change a protected slot.
         # Reconstruct their reference from the committed source alone.
         reference_sql = None
-        if parser.dialect != "mysql":
+        if parser.dialect != "mysql" and not scoped:
             if execution_driven_case and self._execution_failure_sql == original_sql:
                 reference_sql = self._engine_plan
             elif original_real_errors and all(
@@ -3812,7 +3943,11 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             projection=projection,
             reference_sql=reference_sql,
             mysql_config=self.dialect_config if parser.dialect == "mysql" else None,
-            **({"closing": (closing, self.dialect_config)} if closing is not None else {}),
+            **(
+                {"closing": (closing, validator.dialect_config if scoped else self.dialect_config)}
+                if closing is not None
+                else {}
+            ),
         )
         if changes:
             details = {
@@ -3832,10 +3967,20 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         if self.sql_executor and new_error_count == 0:
             _, exec_error = observe(self.sql_executor, candidate_sql, candidate=True)
             if not self._is_execution_success(exec_error):
-                return False, {
+                details = {
                     "reason": f"Execution failed: {exec_error}",
                     "execution_error": exec_error,
                 }
+                if parser.dialect == "postgres" and before_check == self._verification_state():
+                    issue = postgres_receipt(
+                        self.sql_executor, candidate_sql, exec_error, validator.dialect_config
+                    )
+                    if issue and not (scoped and closing.failure):
+                        # Only the exact draft that just passed the frame and
+                        # failed execution is eligible, at this same tip.
+                        self._pg_failure = (before_check, original_sql, id(validator.schema), issue)
+                        details["pg_failure"] = issue
+                return False, details
 
         if (
             authorized_snapshot is not None
@@ -3867,13 +4012,13 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
                     return False, {
                         "reason": "Source extension FK authorization changed during verification"
                     }
-        if parser.dialect == "mysql" and not self._path_context.current(self, validator):
+        if parser.dialect in CERTIFIED_DIALECTS and not self._path_context.current(self, validator):
             return False, {"reason": "Repair environment changed during verification"}
         monitor.accept_transition(aliases, transition, candidate_sql, new_real_errors)
         if self.sql_executor and new_error_count == 0:
             self.last_verified_execution = (candidate_sql, exec_error)
             self._verified_origin = (monitor.initial_sql, self.sql_executor)
-            if parser.dialect == "mysql":
+            if parser.dialect in CERTIFIED_DIALECTS:
                 # Bind the terminal outcome too. An empty result enables alignment.
                 self._verified_state = (self._verification_state(), self.last_verified_execution)
         return True, {
@@ -4117,6 +4262,12 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
     def _auto_fix_postgres_execution_errors(self, context: RepairContext) -> int:
         if context.dialect not in ("postgres", "postgresql") or not context.execution_error:
             return 0
+        from postsqlfix.repair.postgres_plan import reconstruct
+
+        fixed = reconstruct(context.current_sql, context.validation_errors, context.schema)
+        if fixed:
+            context.current_sql = fixed
+            return 1
         sql, count = fix_postgres_hint(
             context.current_sql,
             str(context.execution_error),

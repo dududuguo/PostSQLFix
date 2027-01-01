@@ -47,6 +47,7 @@ class LiveDatabase(unittest.TestCase):
             self.cur.execute(statement)
         self.schema = self.snapshot()
         self.checked = 0
+        self.traces = 0
         self.observations = set()
 
     def snapshot(self):
@@ -186,6 +187,41 @@ class LiveDatabase(unittest.TestCase):
         self.assertEqual(rows[0][0], "alpha,beta")
 
     def postgres_cases(self):
+        for sql in (
+            "WITH a AS (SELECT k AS x FROM t UNION ALL SELECT k FROM u), "
+            "b AS (SELECT x AS y, count(*) FROM a GROUP BY x) SELECT y FROM b",
+            "SELECT label AS result, count(*) FROM t GROUP BY label",
+            "SELECT label AS result, count(*) FROM t GROUP BY result",
+            "SELECT label AS result, count(*) FROM t GROUP BY 1",
+            "SELECT label FROM t WHERE id IN (SELECT ref_id FROM u) GROUP BY id",
+            "SELECT k, sum(sum(total_amount)) OVER (ORDER BY k) FROM t GROUP BY k",
+            "SELECT k, sum(total_amount) FILTER (WHERE id>0) FROM t GROUP BY k",
+            "SELECT k+1 AS result, count(*) FROM t GROUP BY k+1",
+            "SELECT t.k+1 FROM t GROUP BY k+1",
+            "SELECT k FROM t GROUP BY (t.k)",
+            "SELECT k, (SELECT max(id) FROM u) FROM t GROUP BY k",
+        ):
+            self.check_sql(sql)
+        for sql in (
+            "WITH t AS (SELECT id,k FROM u) SELECT id,k FROM t GROUP BY id",
+            "WITH a AS (SELECT k, label FROM t GROUP BY k) SELECT * FROM a",
+            "SELECT a.label FROM t a JOIN t b ON a.id=b.id GROUP BY b.id",
+            "SELECT label AS k, count(*) FROM t GROUP BY k",
+            "SELECT label AS result, count(*) FROM t GROUP BY 2-1",
+            "SELECT k, sum(total_amount) OVER (ORDER BY k) FROM t GROUP BY k",
+            "SELECT k, count(*) FROM t GROUP BY k HAVING id>0",
+            "SELECT k, count(*) FROM t GROUP BY k+1",
+        ):
+            self.check_sql(sql, "42803", "GROUP_BY_INCONSISTENCY")
+        self.check_sql(
+            "WITH a AS (SELECT id FROM t UNION ALL SELECT id FROM u), "
+            "b AS (SELECT missing FROM a) SELECT * FROM b",
+            "42703",
+            "COLUMN_NOT_FOUND",
+        )
+        self.check_sql(
+            "WITH a AS (SELECT id FROM absent) SELECT * FROM a", "42P01", "TABLE_NOT_FOUND"
+        )
         self.check_sql("SELECT DISTINCT ON(k) id FROM t ORDER BY k,id")
         self.check_sql(
             "SELECT DISTINCT ON(k) id FROM t ORDER BY id,k", "42P10", "DISTINCT_ORDER_MISMATCH"
@@ -208,9 +244,34 @@ class LiveDatabase(unittest.TestCase):
         self.schema = self.snapshot()
         self.assertIn("lower", self.schema.dialect_metadata["overloads"])
         self.check_sql("SELECT lower(total_amount) FROM t")
+        self.cur.execute("CREATE TABLE stock(id INT PRIMARY KEY, code INT UNIQUE, made DATE)")
+        self.cur.execute(
+            "CREATE TABLE sample(id INT PRIMARY KEY, sku INT REFERENCES stock(code), span TEXT)"
+        )
+        self.cur.execute("INSERT INTO stock VALUES (9,40,'2024-05-07'),(40,9,'2023-11-12')")
+        self.cur.execute("INSERT INTO sample VALUES (1,40,'01:30.000'),(2,40,'42'),(3,NULL,NULL)")
+        self.typed = FormalSchema.from_connection(
+            self.db.conn, dialect="postgres", tables=["stock", "sample"]
+        )
         self.db.conn.autocommit = False
 
     def repair_cases(self):
+        if not self.mysql:
+            self.postgres_receipts()
+            self.postgres_plans()
+            for sql, expected in (
+                ("SELECT `label` FROM t WHERE id=1", [("alpha",)]),
+                ("SELECT u.bad FROM u JOIN t ON u.bad=t.id WHERE t.id=1", [(1,)]),
+                ("SELECT ROUND(CAST((SELECT total_amount FROM t WHERE id=1) AS FLOAT),2)", [(42,)]),
+            ):
+                with (
+                    self.subTest(sql=sql),
+                    patch.object(LLMClient, "fix_sql", return_value="give up") as proposer,
+                ):
+                    result = repair_query(sql, executor=self.db, schema=self.schema)
+                    self.assertEqual(result.status, "repaired", result)
+                    proposer.assert_not_called()
+                    self.assertEqual(self.db.execute(result.sql), (expected, None))
         good = "SELECT total_amount FROM t WHERE id=1"
         for sql, empty in [(good, False), (good + " AND 1=0", True)]:
             result = repair_query(sql, executor=self.db, schema=self.schema)
@@ -229,7 +290,105 @@ class LiveDatabase(unittest.TestCase):
         self.assertEqual(result.status, "repaired", result)
         self.assertEqual(self.db.execute(result.sql), ([(42,)], None))
 
+    def postgres_plans(self):
+        cases = (
+            (
+                self.schema,
+                "SELECT t.label,detail.qty FROM t JOIN detail ON t.id=detail.ref_id "
+                "ORDER BY detail.qty",
+                [("alpha", 2), ("alpha", 3)],
+            ),
+            (
+                self.schema,
+                "SELECT parent_key, COUNT(*) FROM detail WHERE parent_key IN "
+                "(SELECT parent_key FROM u WHERE k=7 UNION SELECT parent_key "
+                "FROM u WHERE k=6) GROUP BY parent_key",
+                [(3, 2)],
+            ),
+            (
+                self.schema,
+                "SELECT uid, MAX(SUM(qty)) AS m FROM detail WHERE uid IS NOT NULL "
+                "GROUP BY uid ORDER BY m LIMIT 1",
+                [(3, 5)],
+            ),
+            (
+                self.typed,
+                "SELECT s.id, p.id FROM sample s JOIN stock p ON s.stock_id=p.id ORDER BY s.id",
+                [(1, 9), (2, 9)],
+            ),
+            (
+                self.typed,
+                "SELECT YEAR(made), MONTH(made) FROM stock WHERE made LIKE '2024%'",
+                [(2024, 5)],
+            ),
+            (self.typed, "SELECT AVG(span) FROM sample", [(66,)]),
+        )
+        for schema, sql, rows in cases:
+            with (
+                self.subTest(sql=sql),
+                patch.object(LLMClient, "fix_sql", return_value="give up") as propose,
+            ):
+                self.assertTrue(self.db.execute(sql)[1])
+                result = repair_query(sql, executor=self.db, schema=schema)
+                self.assertEqual(result.status, "repaired", result)
+                propose.assert_not_called()
+                self.assertEqual(self.db.execute(result.sql), (rows, None), result.sql)
+        sql = "SELECT label FROM detail ORDER BY qty LIMIT 1"
+        good = (
+            "SELECT a.label FROM detail d INNER JOIN u b ON b.id=d.uid "
+            "INNER JOIN t a ON a.id=b.ref_id ORDER BY d.qty LIMIT 1"
+        )
+        self.trace(
+            sql,
+            [good.replace("a.id=b.ref_id", "a.id=b.id"), good.replace("d.qty", "d.id"), good],
+            [False, False, True],
+            rows=[("alpha",)],
+        )
+        reversed_path = (
+            "SELECT a.label FROM t a JOIN u b ON a.id=b.ref_id "
+            "JOIN detail d ON b.id=d.uid ORDER BY d.qty LIMIT 1"
+        )
+        self.trace(
+            sql,
+            [reversed_path.replace("JOIN u", "LEFT JOIN u"), reversed_path],
+            [False, True],
+            rows=[("alpha",)],
+        )
+
+    def postgres_receipts(self):
+        # SQLSTATEs license distinct local operators. Each action
+        # must still pass normal progress, budget and publication checks.
+        for sql, expected in (
+            ("SELECT 5 / count(*) FROM t WHERE id=99", [(None,)]),
+            ("SELECT id FROM t WHERE id=(SELECT id FROM t) ORDER BY id", [(1,), (2,)]),
+        ):
+            result = repair_query(sql, executor=self.db, schema=self.schema)
+            self.assertEqual(
+                (result.status, result.attempts, result.model_requests), ("repaired", 1, 0), result
+            )
+            self.assertEqual(self.db.execute(result.sql), (expected, None))
+        for sql in (
+            "SELECT NOT (id=(SELECT id FROM t)) FROM t",
+            "SELECT id FROM t WHERE NOT (id=(SELECT id FROM t))",
+            "SELECT 1/count(*),2/count(*) FROM t WHERE id=99",
+        ):
+            result = repair_query(sql, executor=self.db, schema=self.schema)
+            self.assertEqual((result.status, result.sql), ("unresolved", sql), result)
+        sql = "SELECT count(t.bad)/count(*) FROM t WHERE id=99"
+        with patch.object(
+            LLMClient, "fix_sql", return_value=sql.replace("t.bad", "t.id")
+        ) as propose:
+            limited = repair_query(sql, executor=self.db, schema=self.schema, max_attempts=1)
+            self.assertEqual((limited.status, limited.sql), ("unresolved", sql))
+            propose.assert_called_once()
+            propose.reset_mock()
+            full = repair_query(sql, executor=self.db, schema=self.schema, max_attempts=2)
+            propose.assert_called_once()
+            self.assertEqual((full.status, full.attempts), ("repaired", 2), full)
+            self.assertEqual(self.db.execute(full.sql), ([(None,)], None))
+
     def trace(self, sql, drafts, decisions, rows=None, stop="success"):
+        self.traces += 1
         _, err = self.db.execute(sql)
         self.assertTrue(err)
         model = Mock(spec=LLMClient)
@@ -285,6 +444,22 @@ class LiveDatabase(unittest.TestCase):
         return events
 
     def monitor_cases(self):
+        for source, unsafe, valid, bad_count, expected in (
+            ("SELECT COUNT(*) FROM t WHERE bad=id", "t.id", "k", 2, 0),
+            (
+                "SELECT COUNT(*) FROM t a WHERE EXISTS (SELECT 1 FROM u b WHERE b.ref_id=a.bad)",
+                "b.id",
+                "a.id",
+                0,
+                1,
+            ),
+        ):
+            site = "a.bad" if "a.bad" in source else "bad"
+            wrong, good = (source.replace(site, value) for value in (unsafe, valid))
+            self.assertEqual(self.db.execute(wrong), ([(bad_count,)], None))
+            with patch.object(self.db, "execute", wraps=self.db.execute) as run:
+                self.trace(source, [wrong, good], [False, True], rows=[(expected,)])
+                self.assertNotIn(wrong, [c.args[0] for c in run.call_args_list])
         sql = "SELECT t.xx,t.yy FROM t WHERE id=1"
         partial = sql.replace("xx", "label")
         final = partial.replace("yy", "total_amount")
@@ -341,11 +516,12 @@ class LiveDatabase(unittest.TestCase):
             self.mysql_cases()
         else:
             self.postgres_cases()
-        self.assertEqual(self.checked, 209 if self.mysql else 212)
+        self.assertEqual(self.checked, 209 if self.mysql else 233)
         self.repair_cases()
         self.monitor_cases()
+        self.assertEqual(self.traces, 12 if self.mysql else 14)
         print(
-            f"{self.checked} live SQL cases passed in both modes; 10 monitor traces, repair, unchanged and empty paths passed"
+            f"{self.checked} live SQL cases passed in both modes, {self.traces} monitor traces, repair, unchanged and empty paths passed"
         )
 
 

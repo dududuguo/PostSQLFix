@@ -1,7 +1,5 @@
-"""Independent publication checks for the MySQL repair path.
+"""Independent publication checks using the monitor's canonical keys.
 
-Inputs here
-are the monitor's canonical keys, never pretty-printed diagnostic messages.
 Local edit authorization remains a prerequisite of every committed step.
 """
 
@@ -10,6 +8,8 @@ from dataclasses import dataclass
 from typing import Optional
 
 from postsqlfix.temporal.repair_monitor import TemporalRepairMonitor
+
+CERTIFIED_DIALECTS = frozenset({"mysql", "postgres"})
 
 
 def inspect_trail(active, successors, ranks=None):
@@ -66,6 +66,7 @@ class PathContext:
     rules: object
     explicit_config: object
     executor: object
+    connection: object
     limits: Optional[tuple]
 
     @classmethod
@@ -74,7 +75,13 @@ class PathContext:
         limits = (
             None
             if context is None
-            else (context.db_id, context.max_iterations, loop.max_candidates_per_state, loop.k_max)
+            else (
+                context.db_id,
+                context.query,
+                context.max_iterations,
+                loop.max_candidates_per_state,
+                loop.k_max,
+            )
         )
         return cls(
             validator.schema,
@@ -83,12 +90,14 @@ class PathContext:
             deepcopy(_config(config)),
             loop.dialect_config,
             loop.sql_executor,
+            getattr(loop.sql_executor, "conn", None),
             limits,
         )
 
     def current(self, loop, validator=None):
         return (
             loop.sql_executor is self.executor
+            and getattr(loop.sql_executor, "conn", None) is self.connection
             and self.schema == self.catalog
             and _config(self.config) == self.rules
             and loop.dialect_config is self.explicit_config
@@ -108,7 +117,7 @@ class PathContext:
         if self.limits is None:
             return True
         context = loop._finished_context
-        db, depth, k, cap = self.limits
+        db, question, depth, k, cap = self.limits
         audit = getattr(loop, "audit", None)
         if not isinstance(audit, dict):
             return False
@@ -118,6 +127,7 @@ class PathContext:
         return (
             context is not None
             and context.db_id == db
+            and context.query == question
             and context.schema is self.schema
             and context.original_sql == steps[0].sql
             and context.current_sql == steps[-1].sql

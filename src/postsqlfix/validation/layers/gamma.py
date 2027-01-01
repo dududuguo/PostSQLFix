@@ -42,6 +42,7 @@ class SchemaValidator:
             else schema
         )
         self.structural_rules = {}
+        self.native_rules = {}
         self.alias_sites = None
         self.sql_mode = None
         self.dialect = dialect
@@ -53,7 +54,8 @@ class SchemaValidator:
                 dialect_config = config or load_dialect_config(dialect)
                 self.identifier_quote = dialect_config.identifier_quote
                 self.structural_rules = dialect_config.structural_rules
-                self.alias_sites = dialect_config.native_rules.get("alias_sites")
+                self.native_rules = dialect_config.native_rules
+                self.alias_sites = self.native_rules.get("alias_sites")
                 self.sql_mode = dialect_config.sql_mode
             except Exception:
                 pass  # Use default if loading fails
@@ -290,8 +292,10 @@ class SchemaValidator:
             )
         if self.dialect == "postgres":
             from postsqlfix.validation.outputs import resolve_outputs
+            from postsqlfix.validation.postgres import grouping_errors
 
             errors.extend(resolve_outputs(sources_by_scope, self.schema, self.dialect))
+            errors.extend(grouping_errors(sources_by_scope, self.schema, self.native_rules))
         scoped_tables = self.dialect in ("sqlite", "postgres") and (
             isinstance(ast, exp.SetOperation) or ast.find(exp.CTE) is not None
         )
@@ -329,6 +333,10 @@ class SchemaValidator:
             key = (e.error_type, getattr(e, "target", None), getattr(e, "component", None))
             if self.dialect == "sqlite":
                 key += (e.context.get("scope_path", ()),)
+            elif e.error_type == "GROUP_BY_INCONSISTENCY":
+                from postsqlfix.temporal.identity import violation_key
+
+                key = violation_key(e)
             if key not in seen:
                 seen[key] = e
                 unique_errors.append(e)

@@ -29,7 +29,13 @@ def _query(sql, dialect):
     tree = statements[0]
     if tree.find(exp.Into, exp.DML, exp.DDL):
         raise ValueError("Expected a read-only query")
-    return fold_postgres_names(tree) if dialect == "postgres" else tree
+    if dialect == "postgres":
+        from postsqlfix.repair.postgres_operators import preserves_call_names
+
+        if not preserves_call_names(sql, tree):
+            raise ValueError("The parsed query lost a quoted function name")
+        return fold_postgres_names(tree)
+    return tree
 
 
 def _group_pairs(before, after, grants, targets):
@@ -373,21 +379,6 @@ def _recursive_shape(tree):
                 )
 
 
-def _self_equalities(tree):
-    def same_column(left, right):
-        return (
-            isinstance(left, exp.Column)
-            and isinstance(right, exp.Column)
-            and [x.name.casefold() for x in left.parts] == [x.name.casefold() for x in right.parts]
-        )
-
-    return Counter(
-        tuple(x.name.casefold() for x in eq.left.parts)
-        for eq in tree.find_all(exp.EQ)
-        if same_column(eq.left, eq.right)
-    )
-
-
 def _window_change(before, after):
     """Erase only new windows around directly nested aggregates, then check every slot."""
     kinds = (exp.Sum, exp.Avg, exp.Max, exp.Min, exp.Count)
@@ -432,8 +423,6 @@ def _window_change(before, after):
 
 
 def _mysql_changes(before, after, errors, *, terminal=False, schema=None, authorize=None):
-    if _self_equalities(after) - _self_equalities(before):
-        return ["a predicate was replaced by a column compared with itself"]
     # Diagnostics must not widen the permissions of a simultaneous binding repair.
     types = {e.error_type for e in errors if not e.context.get("diagnostic_only")}
     if errors and not types:
@@ -674,6 +663,46 @@ def check_frame(
     reference_sql=None,
 ):
     """Return rejection reasons directly, without interpreting diagnostic text."""
+    from postsqlfix.repair.relation_frame import relation_changes
+
+    try:
+        source = _query(original, dialect)
+    except (SqlglotError, ValueError):
+        source = None
+    relation_source = source
+    if (
+        source is None
+        and dialect == "postgres"
+        and any(e.error_type == "PARSE_ERROR" for e in errors)
+    ):
+        from postsqlfix.repair.postgres_plan import reconstruct
+
+        # A composed quote + binding plan has a parseable intermediate.
+        # Recover it from the input, never from the proposed bindings.
+        recovered = reconstruct(original, errors, schema)
+        if recovered:
+            relation_source = _query(recovered, dialect)
+
+    def redirect(old, new):
+        if dialect != "mysql":
+            return False
+        grant = _binding_targets(source, errors).get(id(old))
+        return (
+            grant is not None
+            and grant[0] == "correlated"
+            and _permitted(old, new, tuple(p.name for p in new.parts), grant)
+        )
+
+    # Check every route, including reconstructed plans and terminal retries.
+    # Passing this check grants no edits. The independent checks below must
+    # still account for every changed node, including moved subtrees.
+    try:
+        new = _query(candidate, dialect)
+        changes = relation_changes(relation_source, new, schema, dialect, redirect)
+    except (SqlglotError, ValueError):
+        return ["candidate is not a single supported query"]
+    if changes:
+        return changes
     if projection is not None:
         from postsqlfix.repair.mysql_export import binding_view as unseal
 
@@ -689,7 +718,26 @@ def check_frame(
         if candidate is None:
             return ["expected only the selected binding and its original output name"]
         # Continue with the ordinary binding checks on the unwrapped draft.
+        try:
+            new = _query(candidate, dialect)
+        except (SqlglotError, ValueError):
+            return ["candidate is not a single supported query"]
     if closing is not None:
+        if dialect == "postgres":
+            from postsqlfix.repair.postgres_plan import ScopedPlan
+
+            plan, config = closing
+            if (
+                type(plan) is ScopedPlan
+                and terminal
+                and not certified_lift
+                and reference_sql is None
+                and candidate
+                and (plan.failure is None or (authorize and authorize()))
+                and candidate == plan.rebuild(original, errors, schema, config)
+            ):
+                return []
+            return ["not the reconstructed scoped repair"]
         from postsqlfix.repair.mysql_close import exact_plan
         from postsqlfix.repair.mysql_group_feedback import GroupRetry, confirmed_source, rebuild
 
@@ -729,22 +777,18 @@ def check_frame(
                 # The original has no AST. exact_plan reconstructs only the
                 # approved token spans, then parses the entire candidate.
                 return []
-            if _self_equalities(_query(candidate, dialect)) - _self_equalities(
-                _query(original, dialect)
-            ):
-                return ["a predicate was replaced by a column compared with itself"]
             return []
         return ["not the exact terminal MySQL plan for this source"]
-    try:
-        new = _query(candidate, dialect)
-    except (SqlglotError, ValueError):
-        return ["candidate is not a single supported query"]
     if certified_lift:
         # matched_bindings has already checked both the inner frame and the outer use.
         return []
-    try:
-        old = _query(original, dialect)
-    except (SqlglotError, ValueError):
+    if dialect == "postgres" and reference_sql is None:
+        from postsqlfix.repair.postgres_plan import reconstruct
+
+        if candidate == reconstruct(original, errors, schema):
+            return []
+    old = source
+    if old is None:
         if _syntax_edit(original, candidate, dialect) and any(
             e.error_type in {"PARSE_ERROR", "SYNTAX_ERROR", "PARENTHESES_MISMATCH"}
             and not e.context.get("diagnostic_only")
@@ -884,5 +928,14 @@ def check_frame(
             old = restored
         if errors and all(e.error_type == "DUPLICATE_ALIAS" for e in errors):
             return [] if _alias_only(old, new, errors[0]) else ["changed more than the alias"]
-        reasons.extend(compare_edits(old, new, dialect, errors, schema, allow_restructure))
+        denied = compare_edits(old, new, dialect, errors, schema, allow_restructure)
+        if denied and dialect == "postgres" and reference_sql is None:
+            from postsqlfix.repair.scoped_roles import aligned_view
+            from postsqlfix.repair.structural_frame import BINDINGS
+
+            if errors and all(e.error_type in BINDINGS for e in errors):
+                view = aligned_view(old, new, schema)
+                if view is not None:
+                    denied = compare_edits(old, view, dialect, errors, schema, allow_restructure)
+        reasons.extend(denied)
     return reasons

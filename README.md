@@ -103,13 +103,13 @@ Both methods use [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5
 | --- | --- | ---: | ---: | ---: | ---: |
 | BIRD Mini-Dev | SQLite | 73 / 75 | **97.33%** | 2 | 43.60% → **51.00%** |
 | BIRD Mini-Dev | MySQL | 58 / 68 | **85.29%** | 10 | 41.80% → **45.00%** |
-| BIRD Mini-Dev | PostgreSQL | 102 / 117 | **87.18%** | 15 | 36.40% → **40.40%** |
+| BIRD Mini-Dev | PostgreSQL | 115 / 117 | **98.29%** | 2 | 36.80% → **41.80%** |
 | BEAVER · 7B | MySQL | 3,220 / 6,481 | **49.68%** | 3,261 | 1.59% → **2.53%** |
 | BEAVER · 27B | MySQL | 2,101 / 2,818 | **74.56%** | 717 | 5.64% → **6.57%** |
 
 A fix counts when the SQL executes, including empty results. EX covers all questions.
 
-- **Mini-Dev** · 500 questions per dialect. SQLite includes 52 formatting fixes. MySQL includes 25 direct repairs and 33 fixes on regenerated predictions.
+- **Mini-Dev** · 500 questions per dialect. SQLite includes 52 formatting fixes. MySQL includes 25 direct repairs and 33 fixes on regenerated predictions. We evaluated PostgreSQL 18.7 on December 31, 2026 (UTC) with parallel aggregation disabled.
 - **BEAVER** · 7,978 questions per generator. Qwen2.5-Coder-7B repaired both the 7B and [27B](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) predictions in one pass.
 
 ### Error detection

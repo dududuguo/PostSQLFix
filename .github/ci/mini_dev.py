@@ -28,39 +28,6 @@ HASHES = {
     ),
 }
 
-# Public question IDs only. A new false positive fails even if another one disappears.
-KNOWN_POSTGRES = {
-    20,
-    70,
-    73,
-    75,
-    86,
-    90,
-    107,
-    174,
-    181,
-    184,
-    187,
-    205,
-    206,
-    216,
-    219,
-    225,
-    227,
-    230,
-    235,
-    239,
-    276,
-    304,
-    315,
-    321,
-    326,
-    330,
-    377,
-    438,
-    478,
-}
-
 
 def fetch(path, digest):
     for attempt in range(3):
@@ -151,10 +118,7 @@ def run(conn, engine):
         f"BIRD Mini-Dev {engine}: 500 checked, engine errors {len(rejected)}, false positives {len(flagged)}"
     )
     if flagged:
-        print(f"::warning::Mini-Dev {engine} false positives: {sorted(flagged)}")
-    new = flagged - (KNOWN_POSTGRES if engine == "postgres" else set())
-    if new:
-        raise AssertionError(f"New false positives: {sorted(new)}")
+        raise AssertionError(f"Mini-Dev false positives: {sorted(flagged)}")
 
 
 if __name__ == "__main__":
