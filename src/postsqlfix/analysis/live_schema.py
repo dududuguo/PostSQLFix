@@ -180,6 +180,9 @@ def read_schema(connection, dialect, tables=None):
     if name == "sqlite":
         meta = data["dialect_metadata"]
         meta["rowid_tables"] = sorted(selected.intersection(meta["rowid_tables"]))
+        for label in ("comparison_keys", "total_keys"):
+            if label in meta:
+                meta[label] = {t: keys for t, keys in meta[label].items() if t in selected}
     for key in ("columns", "types", "primary_keys"):
         data[key] = {t: values for t, values in data[key].items() if t in selected}
     for key in ("foreign_keys", "single_column_fks"):

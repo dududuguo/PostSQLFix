@@ -9,7 +9,7 @@ from typing import Optional
 
 from postsqlfix.temporal.repair_monitor import TemporalRepairMonitor
 
-CERTIFIED_DIALECTS = frozenset({"mysql", "postgres"})
+CERTIFIED_DIALECTS = frozenset({"mysql", "postgres", "sqlite"})
 
 
 def inspect_trail(active, successors, ranks=None):
@@ -62,6 +62,8 @@ class PathContext:
 
     schema: object
     catalog: object
+    input_schema: object
+    input_catalog: object
     config: object
     rules: object
     explicit_config: object
@@ -83,9 +85,15 @@ class PathContext:
                 loop.k_max,
             )
         )
+        # A validator may bind the dialect on a copy. Keep both origins
+        # instead of equating the caller's schema with the validator's view.
+        source = context.schema if context is not None else validator.schema
+        catalog = deepcopy(validator.schema)
         return cls(
             validator.schema,
-            deepcopy(validator.schema),
+            catalog,
+            source,
+            catalog if source is validator.schema else deepcopy(source),
             config,
             deepcopy(_config(config)),
             loop.dialect_config,
@@ -99,6 +107,7 @@ class PathContext:
             loop.sql_executor is self.executor
             and getattr(loop.sql_executor, "conn", None) is self.connection
             and self.schema == self.catalog
+            and self.input_schema == self.input_catalog
             and _config(self.config) == self.rules
             and loop.dialect_config is self.explicit_config
             and (self.explicit_config is None or _config(self.explicit_config) == self.rules)
@@ -128,7 +137,7 @@ class PathContext:
             context is not None
             and context.db_id == db
             and context.query == question
-            and context.schema is self.schema
+            and context.schema is self.input_schema
             and context.original_sql == steps[0].sql
             and context.current_sql == steps[-1].sql
             and context.repair_attempts == [s.sql for s in steps[1:]]

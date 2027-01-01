@@ -6,6 +6,42 @@ from pathlib import Path
 from typing import Any, Dict
 
 
+def _comparison_keys(cursor, table, columns):
+    """Complete BINARY equality keys. NULLs cannot match an ordinary '='.
+
+    Keep these separate from grouping determinants. Reject indexes that
+    cover only some rows, only expressions or a different collation.
+    """
+    try:
+        ddl = cursor.execute(
+            "SELECT sql FROM main.sqlite_master WHERE type='table' AND name=?", (table,)
+        ).fetchone()
+        if not ddl or not ddl[0] or "COLLATE" in ddl[0].upper():
+            return None
+        indexes = cursor.execute("SELECT * FROM pragma_index_list(?, 'main')", (table,)).fetchall()
+        keys = set()
+        for _, index, unique, _, partial in indexes:
+            if not unique or partial:
+                continue
+            parts = cursor.execute(
+                "SELECT cid, name, coll FROM pragma_index_xinfo(?, 'main') WHERE key=1", (index,)
+            ).fetchall()
+            if len(parts) == 1 and parts[0][0] >= 0 and parts[0][2] == "BINARY":
+                keys.add(parts[0][1])
+        required = {c[1] for c in columns if c[3]}
+        pk = [c for c in columns if c[5]]
+        if (
+            len(pk) == 1
+            and pk[0][2].upper() == "INTEGER"
+            and not any(origin == "pk" for _, _, _, origin, _ in indexes)
+        ):
+            keys.add(pk[0][1])
+            required.add(pk[0][1])
+        return tuple(sorted(keys)), tuple(sorted(keys & required))
+    except sqlite3.OperationalError:
+        return None
+
+
 def extract_sqlite_schema(db_path: str) -> Dict[str, Any]:
     """Read table names, columns, types and keys from an existing SQLite file."""
     conn = sqlite3.connect(Path(db_path).resolve(strict=True).as_uri() + "?mode=ro", uri=True)
@@ -50,6 +86,10 @@ def sqlite_snapshot(conn):
         tables = [row[0] for row in cursor.fetchall()]
         schema["tables"] = tables
         metadata = schema["dialect_metadata"] = {}
+        try:
+            metadata["databases"] = tuple(row[1] for row in cursor.execute("PRAGMA database_list"))
+        except sqlite3.Error:
+            pass
         # Capture connection-specific signatures, including application-defined
         # overloads. Restricted connections may hide either metadata source.
         try:
@@ -82,12 +122,18 @@ def sqlite_snapshot(conn):
             and kind in ("table", "virtual", "shadow")
             and not wr
         ]
+        metadata["comparison_keys"] = {}
+        metadata["total_keys"] = {}
+        pending = []
         for table in tables:
             # Include generated columns (2, 3), exclude virtual hidden columns (1).
             cursor.execute(
                 "SELECT * FROM pragma_table_xinfo(?, 'main') WHERE hidden <> 1", (table,)
             )
             columns_info = cursor.fetchall()
+            comparison = _comparison_keys(cursor, table, columns_info)
+            if comparison is not None:
+                metadata["comparison_keys"][table], metadata["total_keys"][table] = comparison
             columns = [col[1] for col in columns_info]
             schema["columns"][table] = columns
             types_dict = {col[1]: col[2] for col in columns_info}
@@ -105,8 +151,22 @@ def sqlite_snapshot(conn):
                     [fk[2], fk[4]],
                 ]
                 schema["foreign_keys"].append(foreign_key)
-                if widths[fk[0]] == 1 and fk[4] is not None:
-                    schema["single_column_fks"].append(foreign_key)
+                if widths[fk[0]] == 1:
+                    pending.append(foreign_key)
+
+        # REFERENCES parent without a column list names the full primary key.
+        # Wait for all tables and never take one component of a composite key.
+        from postsqlfix.core.cqs import sqlite_name
+
+        by_name = {sqlite_name(t): t for t in tables}
+        for edge in pending:
+            if edge[1][1] is None:
+                parent = by_name.get(sqlite_name(edge[1][0]))
+                keys = schema["primary_keys"].get(parent, ())
+                if len(keys) != 1:
+                    continue
+                edge[1] = [parent, keys[0]]
+            schema["single_column_fks"].append(edge)
 
     finally:
         cursor.close()

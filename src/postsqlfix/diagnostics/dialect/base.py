@@ -516,15 +516,10 @@ class DialectChecker(BaseDiagnostic):
         }
         if node_type in mapping:
             return mapping[node_type]
-        try:
-            if hasattr(func_node, "this"):
-                inner = func_node.this
-                if hasattr(inner, "this"):
-                    return str(inner.this).upper()
-                if hasattr(inner, "name"):
-                    return str(inner.name).upper()
-        except Exception:
-            pass
+        # Only an anonymous function stores its name in "this". For a
+        # typed node that slot can be an argument, e.g. CASE WHEN year=...
+        if isinstance(func_node, exp.Anonymous):
+            return func_node.name.upper()
         try:
             sql_text = func_node.sql(dialect=self._sqlglot_dialect)
             m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(", sql_text)

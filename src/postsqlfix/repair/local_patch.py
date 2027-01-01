@@ -19,6 +19,7 @@ class LocalPatch:
     block: int
     reference: str
     replacement: str
+    adds_sources: bool = False
 
 
 def unique_binding(destinations, writable, visible):

@@ -13,11 +13,13 @@ from postsqlfix.analysis.mysql_fields import FieldPlan, field_options
 from postsqlfix.analysis.mysql_fields import direct as direct_field
 from postsqlfix.analysis.mysql_fields import prompt as field_prompt
 from postsqlfix.analysis.mysql_lookup import (
+    MENU_WIDTH,
     LookupPlan,
     RebindPlan,
     lookup_plans,
     lookup_prompt,
     render_plan,
+    visible_index,
 )
 from postsqlfix.core.alias_normalizer import AliasNormalizer
 from postsqlfix.core.sql_parser import DEPTH_LIMIT, SQLParser
@@ -33,7 +35,7 @@ from postsqlfix.repair.fk_choices import retry_active as fk_retry_active
 from postsqlfix.repair.fk_choices import retry_examples as fk_retry_examples
 from postsqlfix.repair.fk_choices import review_choices as fk_review_choices
 from postsqlfix.repair.fk_choices import review_prompt as fk_review_prompt
-from postsqlfix.repair.frame import check_frame
+from postsqlfix.repair.frame import check_frame, lookup_guard
 from postsqlfix.repair.interface_order import render_padding, width_plan
 from postsqlfix.repair.join_witness import join_witness
 from postsqlfix.repair.lift_scope import (
@@ -42,6 +44,7 @@ from postsqlfix.repair.lift_scope import (
     matched_bindings,
 )
 from postsqlfix.repair.llm_client import LLMClient
+from postsqlfix.repair.dialects import adapter_for
 from postsqlfix.repair.local_patch import local_patch
 from postsqlfix.repair.mysql_canonical import RULES as CANONICAL_RULES
 from postsqlfix.repair.mysql_canonical import canonical
@@ -61,6 +64,7 @@ from postsqlfix.repair.mysql_hints import (
     scoped_fk_errors,
 )
 from postsqlfix.repair.name_order import origin_alias
+from postsqlfix.repair.offer_window import OfferWindow
 from postsqlfix.repair.path_certificate import CERTIFIED_DIALECTS, PathContext, certified_path
 from postsqlfix.repair.postgres_hints import fix_postgres_hint
 from postsqlfix.repair.postgres_plan import ScopedPlan
@@ -74,7 +78,6 @@ from postsqlfix.repair.scoped_group import choices as scoped_group_choices
 from postsqlfix.repair.source_extension import proposal as extension_plan
 from postsqlfix.repair.splice import previous_drafts
 from postsqlfix.repair.splice import propose as splice_proposal
-from postsqlfix.repair.sqlite_hints import join_instruction, reference_instruction
 from postsqlfix.repair.table_menu import TableChoice, table_choices, table_projection, table_prompt
 from postsqlfix.temporal.identity import ViolationIdentity, block_label, violation_key
 from postsqlfix.temporal.repair_monitor import TemporalRepairMonitor
@@ -96,7 +99,7 @@ class RepairOrchestrator:
         *,
         llm_client: Optional[LLMClient] = None,
         temperature: Optional[float] = None,
-        max_candidates_per_state: int = 3,
+        max_candidates_per_state: int = 5,
         dialect_config=None,
         k_max: Optional[int] = None,
     ):
@@ -157,6 +160,8 @@ class RepairOrchestrator:
             self._charges += ((state, attempt, valid),)
 
     def _attempt(self, kind, *args, **kwargs):
+        if not self._has_budget():
+            return False, {"reason": "Repair budget exhausted"}
         valid, details = self._verify_repair_candidate(*args, **kwargs)
         self._record_attempt(kind, valid, details["reason"])
         if getattr(self, "_recovery_inputs", None) is not None:
@@ -355,14 +360,29 @@ class RepairOrchestrator:
                 context.execution_error,
                 validator.dialect_config,
             )
-            if pg_issue:
+            # A hint is only a proposal until the original fails again on
+            # this executor. Give that failure a real first-step identity.
+            if not pg_issue and self.sql_executor and sql_failure(context.execution_error):
+                fixed, count = fix_postgres_hint(
+                    context.current_sql,
+                    context.execution_error,
+                    context.validation_errors,
+                    context.schema,
+                )
+                if count and fixed != context.current_sql:
+                    failure = context.execution_error
+                    context.execution_error = self._observe_initial(context)
+                    report_observed = True
+                    if context.execution_error == failure:
+                        self._engine_plan = fixed
+            if pg_issue or self._engine_plan:
                 context.validation_errors.append(
                     ValidationError(
                         layer="gamma",
                         error_type="POSTGRES_EXECUTION",
                         component="SQL",
                         message="PostgreSQL rejected this statement",
-                        target=pg_issue.code,
+                        target=pg_issue.code if pg_issue else "confirmed_hint",
                     )
                 )
         self.monitor = self.monitor_type(
@@ -372,6 +392,20 @@ class RepairOrchestrator:
         )
         self.monitor.record_step(context.iteration, context.current_sql, context.validation_errors)
         self._evidence_origin = (self.monitor, context.query, context.db_id, context.original_sql)
+        if self._engine_plan:
+            if self._has_budget():
+                plan = self._engine_plan
+                ok, details = self._attempt(
+                    "dialect",
+                    context.current_sql,
+                    plan,
+                    context.validation_errors,
+                    parser,
+                    validator,
+                )
+                if ok:
+                    self._install_commit(context, plan, details)
+            return self._finish(context)
         if pg_issue:
             self._pg_failure = (
                 self._verification_state(),
@@ -412,20 +446,8 @@ class RepairOrchestrator:
             if not sql_failure(initial_exec_error):
                 self.audit["stop"] = "unclassified_feedback"
                 return self._finish(context)
-            # A 0 -> 0 edit needs a separate witness. An engine error
-            # alone cannot grant permission to rewrite the projection.
-            if context.dialect == "postgres":
-                fixed, count = fix_postgres_hint(
-                    context.current_sql,
-                    initial_exec_error,
-                    context.validation_errors,
-                    context.schema,
-                )
-                if count:
-                    self._engine_plan = fixed
-            if self._engine_plan is None or not self.sql_executor:
-                self.audit["stop"] = "no_authorized_plan"
-                return self._finish(context)
+            self.audit["stop"] = "no_authorized_plan"
+            return self._finish(context)
         schema_mismatch_detected = self._detect_schema_mismatch(context, parser)
         if not context.is_missing_join:
             missing_join_paths = self._detect_missing_joins(
@@ -446,7 +468,6 @@ class RepairOrchestrator:
                 e.error_type in {"SET_ARITY_MISMATCH", "CTE_COLUMN_ALIAS_MISMATCH"}
                 for e in context.validation_errors
             )
-            attempted_role = None
             evidence = RetryEvidence(context.current_sql) if context.dialect == "mysql" else None
             if (
                 context.dialect == "mysql"
@@ -499,6 +520,9 @@ class RepairOrchestrator:
                     else None
                 )
                 if not local:
+                    language = adapter_for(context.dialect, self.dialect_config)
+                    local = language.propose(context, self.sql_executor)
+                if not local:
                     local = local_patch(
                         context.current_sql,
                         context.validation_errors,
@@ -529,15 +553,15 @@ class RepairOrchestrator:
                     and context.dialect == "mysql"
                     and getattr(type(self.llm_client), "direct_roles", False)
                 ):
-                    local = attempted_role = direct_role(
+                    local = direct_role(
                         context.current_sql, context.validation_errors, context.schema
                     )
                     if not local:
-                        local = attempted_role = scope_owner(
+                        local = scope_owner(
                             context.current_sql, context.validation_errors, context.schema
                         )
                     if not local:
-                        local = attempted_role = join_witness(context)
+                        local = join_witness(context)
                     if not local and self.sql_executor and len(context.validation_errors) == 1:
                         local = direct_field(
                             field_options(
@@ -729,7 +753,11 @@ class RepairOrchestrator:
             # These gates only admit a slot/header/padding edit. Offering
             # a lookup now consumes a retry on an impossible transition.
             remaining_plans = (
-                [] if fixed_interface or recursive_slots else lookup_plans(actionable_errors)
+                [] if fixed_interface or recursive_slots else lookup_plans(
+                    actionable_errors,
+                    limit=None,
+                    guard=lookup_guard(context.current_sql, actionable_errors, context.schema),
+                )
             )
             if (
                 context.dialect == "mysql"
@@ -752,17 +780,8 @@ class RepairOrchestrator:
                     extension = None
                     if not self._has_budget():
                         break
-            if attempted_role:
-                remaining_plans = [
-                    p
-                    for p in remaining_plans
-                    if p.block != attempted_role.block
-                    or p.reference != attempted_role.reference
-                    or getattr(p, "extra", ())
-                ]
-                if not remaining_plans and lookup_plans(actionable_errors):
-                    self.audit["stop"] = "plans_exhausted"
-                    break
+            # A failed local edit is already in RetryEvidence. Only remove
+            # that image, not every alternative for the same reference.
             uniform_options = []
             extracted = set()
             # Rejected drafts belong to one committed snapshot only.
@@ -785,7 +804,7 @@ class RepairOrchestrator:
                     context.current_sql,
                     actionable_errors,
                     context.schema,
-                    new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                    new_option_filter(evidence.rejected_sql, self._proposal_key),
                     spelling_only=True,
                 )
                 if (
@@ -799,12 +818,13 @@ class RepairOrchestrator:
                         actionable_errors,
                         parser,
                         validator,
-                        new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                        new_option_filter(evidence.rejected_sql, self._proposal_key),
                         fields=False,
                     )
                 local_retry = use_choice = bool(remaining_plans)
             opened_menu = local_retry
             after_abstention = False
+            declined_fk = False
             pair_available = (
                 context.dialect == "mysql"
                 and evidence is not None
@@ -831,11 +851,32 @@ class RepairOrchestrator:
                         context.current_sql,
                         remaining_plans,
                         evidence.rejected_sql,
-                        self._sql_state_key,
+                        self._proposal_key,
                     )
                     if not remaining_plans:
                         self.audit["stop"] = "plans_exhausted"
                         break
+                # A rejection changes the available budget even when an
+                # invalid letter leaves both the SQL and the queue intact.
+                if retry_count and local_retry and use_choice and evidence and remaining_plans:
+                    head = remaining_plans[0]
+                    if isinstance(head, FKChoice) and self._offer_window(context).last:
+                        remaining_plans = (
+                            self._recover_fk(context, remaining_plans, evidence.rejected_sql)
+                            or remaining_plans
+                        )
+                    elif isinstance(head, (TableChoice, FieldPlan)):
+                        remaining_plans = self._source_menu(
+                            context,
+                            actionable_errors,
+                            parser,
+                            validator,
+                            new_option_filter(evidence.rejected_sql, self._proposal_key),
+                            fields=isinstance(head, FieldPlan),
+                        )
+                        if not remaining_plans:
+                            self.audit["stop"] = "plans_exhausted"
+                            break
                 if (
                     retry_count == 1
                     and not opened_menu
@@ -846,7 +887,7 @@ class RepairOrchestrator:
                     and getattr(type(self.llm_client), "structured_choices", False)
                     and callable(getattr(type(self.llm_client), "choose_lookup", None))
                 ):
-                    keep = new_option_filter(evidence.rejected_sql, self._sql_state_key)
+                    keep = new_option_filter(evidence.rejected_sql, self._proposal_key)
                     remaining_plans = (
                         uniform_options
                         or fk_choices(context.current_sql, actionable_errors, context.schema, keep)
@@ -879,7 +920,7 @@ class RepairOrchestrator:
                         actionable_errors,
                         parser,
                         validator,
-                        new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                        new_option_filter(evidence.rejected_sql, self._proposal_key),
                         fields=False,
                     )
                     if sources:
@@ -894,7 +935,7 @@ class RepairOrchestrator:
                         context.current_sql,
                         actionable_errors,
                         context.schema,
-                        new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                        new_option_filter(evidence.rejected_sql, self._proposal_key),
                     )
                     local_retry = use_choice = bool(remaining_plans)
                 if (
@@ -911,7 +952,7 @@ class RepairOrchestrator:
                         actionable_errors,
                         parser,
                         validator,
-                        new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                        new_option_filter(evidence.rejected_sql, self._proposal_key),
                     )
                     local_retry = use_choice = bool(remaining_plans)
                 # FinalMenu.run: preserve the fourth draft and any queued fifth
@@ -965,41 +1006,44 @@ class RepairOrchestrator:
                     if evidence
                     else previous_failure_reason
                 )
+                # Reserve.choices: keep the tail for the next round. Check
+                # letters against exactly the options displayed this round.
+                visible_plans = remaining_plans[:MENU_WIDTH]
                 export_origin = None
                 if use_choice:
                     ballot = None
                     if (
                         extension
-                        and not isinstance(remaining_plans[0], TableChoice)
-                        and (local_retry or all(isinstance(p, LookupPlan) for p in remaining_plans))
+                        and not isinstance(visible_plans[0], TableChoice)
+                        and (local_retry or all(isinstance(p, LookupPlan) for p in visible_plans))
                     ):
                         ballot = self._last_ballot(
                             extension,
                             context,
                             parser,
                             validator,
-                            len(remaining_plans),
+                            len(visible_plans),
                             context.execution_error,
                         )
-                    count = len(remaining_plans) + int(ballot is not None)
+                    count = len(visible_plans) + int(ballot is not None)
                     prompt = ""
                     if feedback:
                         prompt += f"\n{feedback}\nUse the letters in the current list only."
                     if strategic_prompt:
                         prompt += "\n" + strategic_prompt
-                    if isinstance(remaining_plans[0], FieldPlan):
+                    if isinstance(visible_plans[0], FieldPlan):
                         prompt += "\n" + field_prompt(
-                            context.current_sql, context.query, remaining_plans
+                            context.current_sql, context.query, visible_plans
                         )
-                    elif isinstance(remaining_plans[0], TableChoice):
+                    elif isinstance(visible_plans[0], TableChoice):
                         prompt += "\n" + table_prompt(
-                            context.current_sql, context.query, remaining_plans
+                            context.current_sql, context.query, visible_plans
                         )
-                    elif isinstance(remaining_plans[0], FKChoice):
+                    elif isinstance(visible_plans[0], FKChoice):
                         prompt += "\n" + fk_choice_prompt(
-                            context.current_sql, context.query, remaining_plans
+                            context.current_sql, context.query, visible_plans
                         )
-                    elif local_retry and not isinstance(remaining_plans[0], LookupPlan):
+                    elif local_retry and not isinstance(visible_plans[0], LookupPlan):
                         if (
                             context.dialect == "mysql"
                             and self.sql_executor
@@ -1016,17 +1060,17 @@ class RepairOrchestrator:
                         prompt += "\n" + retry_prompt(
                             context.current_sql,
                             context.query,
-                            remaining_plans,
+                            visible_plans,
                             context.schema,
                             **({"alternative": True} if ballot else {}),
                         )
                     else:
                         prompt += "\n" + lookup_prompt(
-                            remaining_plans, context.current_sql, context.query
+                            visible_plans, context.current_sql, context.query
                         )
                     if ballot:
                         # Keep the local queue and edit authority unchanged.
-                        prompt += extension.last_option(len(remaining_plans))
+                        prompt += extension.last_option(len(visible_plans))
                     options = (
                         {"option_count": count}
                         if getattr(type(self.llm_client), "structured_choices", False)
@@ -1047,6 +1091,7 @@ class RepairOrchestrator:
                         continue
                     if local_retry and type(choice) is int and choice == 0:
                         self._record_attempt("lookup", False, "no local option selected")
+                        declined_fk = declined_fk or isinstance(visible_plans[0], FKChoice)
                         if after_abstention:
                             self.audit["stop"] = "abstained"
                             break
@@ -1057,13 +1102,14 @@ class RepairOrchestrator:
                             "No menu edit was selected. Return complete SQL or give up."
                         )
                         continue
-                    if type(choice) is not int or not 1 <= choice <= len(remaining_plans):
+                    index = visible_index(visible_plans, choice)
+                    if index is None:
                         self.audit["stop"] = (
                             "abstained" if type(choice) is int and choice == 0 else "invalid_choice"
                         )
                         self._record_attempt("lookup", False, self.audit["stop"])
                         break
-                    selected_plan = remaining_plans.pop(choice - 1)
+                    selected_plan = remaining_plans.pop(index)
                     try:
                         if (
                             isinstance(selected_plan, FKChoice)
@@ -1101,7 +1147,8 @@ class RepairOrchestrator:
                         retry_count=retry_count,
                         previous_failure_reason=feedback,
                         rejected_sql=evidence.rejected_sql if evidence else (),
-                        lookup_menu=remaining_plans if evidence and remaining_plans else None,
+                        lookup_menu=visible_plans if evidence and visible_plans else None,
+                        declined_fk=declined_fk,
                     )
 
                 kind = "lookup" if use_choice else "llm"
@@ -1149,7 +1196,7 @@ class RepairOrchestrator:
                         and getattr(type(self.llm_client), "structured_choices", False)
                         and callable(getattr(type(self.llm_client), "choose_lookup", None))
                     ):
-                        keep = new_option_filter(evidence.rejected_sql, self._sql_state_key)
+                        keep = new_option_filter(evidence.rejected_sql, self._proposal_key)
                         remaining_plans = (
                             retry_bindings(
                                 context.current_sql, actionable_errors, context.schema, keep
@@ -1187,7 +1234,7 @@ class RepairOrchestrator:
                             context.current_sql,
                             actionable_errors,
                             context.schema,
-                            new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                            new_option_filter(evidence.rejected_sql, self._proposal_key),
                         )
                         if remaining_plans:
                             retry_count += 1
@@ -1373,8 +1420,8 @@ class RepairOrchestrator:
                             if (
                                 patch
                                 and patch.sql not in extracted
-                                and self._sql_state_key(patch.sql, context.dialect)
-                                != self._sql_state_key(fixed_sql, context.dialect)
+                                and self._proposal_key(patch.sql, context.dialect)
+                                != self._proposal_key(fixed_sql, context.dialect)
                             ):
                                 extracted.add(patch.sql)
                                 if self._attempt_local(patch, context, parser, validator, evidence):
@@ -1393,7 +1440,7 @@ class RepairOrchestrator:
                             actionable_errors,
                             context.schema,
                             True,
-                            new_option_filter(evidence.rejected_sql, self._sql_state_key),
+                            new_option_filter(evidence.rejected_sql, self._proposal_key),
                         )
                         if uniform_options:
                             previous_failure_reason = (
@@ -1496,25 +1543,21 @@ class RepairOrchestrator:
         lines.extend(f"{t} ({', '.join(cols)})" for t, cols in view.items())
         return "\n".join(lines)
 
-    def _source_menu(self, context, errors, parser, validator, keep, *, fields=True):
-        profile = getattr(self.dialect_config, "structural_rules", {}).get(
-            "profile_table_candidates", False
+    def _offer_window(self, context):
+        return OfferWindow(
+            max(0, context.max_iterations - context.iteration),
+            None if self.k_max is None else max(0, self.k_max - self.audit["attempts"]),
+            max(0, self.max_candidates_per_state - self.audit["state_attempts"]),
         )
-        plans = table_choices(context.current_sql, errors, context.schema, keep, profiled=profile)
-        if not plans and fields:
-            plans = [
-                p for p in field_options(context.current_sql, errors, context.schema) if keep(p.sql)
-            ][:8]
-            if plans:
-                # An extra letter can consume the very last trial. Reserve it
-                # for existing paired or terminal options whenever available.
-                from postsqlfix.repair.mysql_close import final_plans
 
-                if paired_options(context.current_sql, errors, context.schema) or final_plans(
-                    context.current_sql, errors, context.schema, self.dialect_config
-                ):
-                    return []
-        if not plans:
+    def _source_menu(self, context, errors, parser, validator, keep, *, fields=True):
+        window = self._offer_window(context)
+        tip = self.monitor.steps[-1]
+        if (
+            not window.open
+            or context.current_sql != tip.sql
+            or not self.monitor.current_diagnostics(errors)
+        ):
             return []
         # Physical source substitutions never transport a lifted binding.
         # assess increments a scalar regression counter on rejection. Do not
@@ -1523,24 +1566,64 @@ class RepairOrchestrator:
         aliases = preview.candidate_lift_bindings([], ())
         if aliases is None:
             return []
-        before = [e for e in errors if e.error_type not in NON_ACTIONABLE_TYPES]
-        result = []
-        for plan in plans:
+        before = [e for e in tip.error_objects if e.error_type not in NON_ACTIONABLE_TYPES]
+
+        def eligible(sql, *, field=False):
+            if self._proposal_key(sql, "mysql") in self._accepted_states:
+                return False
             after = [
                 e
-                for e in self._validate_sql(plan.sql, parser, validator)["errors"]
+                for e in self._validate_sql(sql, parser, validator)["errors"]
                 if e.error_type not in NON_ACTIONABLE_TYPES
             ]
             if any(e.error_type in {"PARSE_ERROR", "ANALYSIS_DEPTH_LIMIT"} for e in after):
-                continue
-            _, _, reason = preview.assess(
+                return False
+            _, remaining, reason = preview.assess(
                 before,
                 after,
                 aliases,
                 execution_failure=self._execution_failure_sql == context.current_sql,
             )
-            if not reason:
+            if not window.fits(not reason, len(remaining)):
+                return False
+            # table_choices already screens its frame before this callback.
+            if field and check_frame(
+                tip.sql,
+                sql,
+                "mysql",
+                before,
+                allow_restructure=True,
+                certified_lift=False,
+                terminal=not remaining,
+                schema=context.schema,
+                mysql_config=self.dialect_config,
+            ):
+                return False
+            return keep(sql)
+
+        # Filter before the letter limit. A failed preview must not consume
+        # a slot or reserve the candidate for another rule.
+        profile = getattr(self.dialect_config, "structural_rules", {}).get(
+            "profile_table_candidates", False
+        )
+        plans = table_choices(tip.sql, before, context.schema, eligible, profiled=profile)
+        if plans or not fields:
+            return plans
+        options = field_options(tip.sql, before, context.schema)
+        if not options:
+            return []
+        from postsqlfix.repair.mysql_close import final_plans
+
+        if paired_options(tip.sql, before, context.schema) or final_plans(
+            tip.sql, before, context.schema, self.dialect_config
+        ):
+            return []
+        result = []
+        for plan in options:
+            if eligible(plan.sql, field=True):
                 result.append(plan)
+                if len(result) == 8:
+                    break
         return result
 
     def _probe_group_failure(self, context, validator, origin, draft, site):
@@ -1639,7 +1722,7 @@ class RepairOrchestrator:
         if (
             self.audit["state_attempts"] != 4
             or self.max_candidates_per_state != 5
-            or not 0 < count < 26
+            or not 0 < count < MENU_WIDTH
             or not self._has_budget()
             or plan.automatic
             or not getattr(type(self.llm_client), "structured_choices", False)
@@ -2472,7 +2555,11 @@ class RepairOrchestrator:
             context.validation_errors,
             parser,
             validator,
-            **({"skip_structure_check": True} if isinstance(patch, FieldPlan) else {}),
+            **(
+                {"skip_structure_check": True}
+                if isinstance(patch, FieldPlan) or getattr(patch, "adds_sources", False)
+                else {}
+            ),
         )
         self.audit["events"][-1].update(
             proposal=patch.action,
@@ -2754,7 +2841,7 @@ class RepairOrchestrator:
         errors = [e for e in step.error_objects if e.error_type not in NON_ACTIONABLE_TYPES]
         if not any(e.context.get("fk_paths") or e.context.get("fk_extra") for e in errors):
             return []
-        from postsqlfix.repair.fk_plans import fallback, recover
+        from postsqlfix.repair.fk_plans import closing_candidates, fallback, final_ballot, recover
 
         queued = bool(ordinary) and not isinstance(ordinary[0], FKChoice)
         if queued:
@@ -2777,13 +2864,12 @@ class RepairOrchestrator:
         if not fallback(queued, terminal):
             return []
         old = self.monitor._history_keys(errors).keys()
-        spacing = getattr(self.dialect_config, "native_call_spacing", frozenset())
         blocked = set(self._accepted_states)
         for text in (sql, *rejected):
-            blocked.add(self._sql_state_key(text, "mysql", spacing))
+            blocked.add(self._proposal_key(text, "mysql"))
 
         def keep(text):
-            key = self._sql_state_key(text, "mysql", spacing)
+            key = self._proposal_key(text, "mysql")
             if key in blocked:
                 return False
             blocked.add(key)
@@ -2794,6 +2880,36 @@ class RepairOrchestrator:
             new = self.monitor._history_keys(after).keys()
             return new < old, self.monitor.resolved.keys().isdisjoint(new), not new
 
+        # A local retry limit resets after a commit. Only a global or
+        # iteration limit can force both blocks into this single attempt.
+        window = self._offer_window(context) if hasattr(self, "audit") else None
+        if window and window.last:
+            from sqlglot.errors import SqlglotError
+
+            from postsqlfix.repair.fk_continuation import materialize
+            from postsqlfix.repair.mysql_set_order import seal
+
+            def eligible(plan):
+                try:
+                    text = materialize(sql, plan, errors, context.schema)
+                    if self.dialect_config.structural_rules.get("preserve_set_order"):
+                        text = seal(sql, text, errors)
+                    if not all(preview(text)):
+                        return False
+                    if check_frame(
+                        sql, text, "mysql", errors, allow_restructure=True,
+                        certified_lift=False, terminal=True, schema=context.schema,
+                        mysql_config=self.dialect_config,
+                    ):
+                        return False
+                    return keep(text)
+                except (SqlglotError, KeyError, IndexError, ValueError, RecursionError):
+                    return False
+
+            return final_ballot(
+                window, queued, terminal, ordinary,
+                closing_candidates(sql, errors, context.schema), eligible,
+            ) or []
         return recover(sql, errors, context.schema, ordinary, keep, preview)
 
     def _fk_retry_review(self, context, route, retry_count, rejected):
@@ -2820,10 +2936,9 @@ class RepairOrchestrator:
         validator = HierarchicalValidator(
             context.schema, "mysql", dialect_config=self.dialect_config
         )
-        spacing = getattr(self.dialect_config, "native_call_spacing", frozenset())
 
         def fingerprint(text):
-            return self._sql_state_key(text, "mysql", spacing)
+            return self._proposal_key(text, "mysql")
 
         @lru_cache(maxsize=32)
         def clean(text):
@@ -2849,6 +2964,7 @@ class RepairOrchestrator:
         previous_failure_reason: Optional[str] = None,
         rejected_sql=(),
         lookup_menu=None,
+        declined_fk=False,
     ) -> Optional[str]:
         """带时序指导的LLM调用 - 支持CTE专用修复提示和重试温度调节
 
@@ -2942,15 +3058,13 @@ class RepairOrchestrator:
         plans = (
             []
             if shape or slot
-            else (lookup_plans(actionable_errors) if lookup_menu is None else lookup_menu)
+            else (lookup_plans(
+                actionable_errors,
+                guard=lookup_guard(context.current_sql, actionable_errors, context.schema),
+            ) if lookup_menu is None else lookup_menu)
         )
         # Keep all diagnostics for verification. Only writable sites can be instructions.
         mysql = context.dialect == "mysql"
-        sqlite_join = (
-            join_instruction(context.current_sql, actionable_errors, context.schema)
-            if context.dialect == "sqlite" and not plans
-            else ""
-        )
         writable = [e for e in actionable_errors if mysql and not e.context.get("diagnostic_only")]
         syntax = next((e for e in writable if e.error_type == "PARSE_ERROR"), None)
         bindings = [
@@ -2972,30 +3086,15 @@ class RepairOrchestrator:
             and not (plans or shape or has_table_not_found or route)
             else ""
         )
-        sqlite_reference = (
-            context.dialect == "sqlite"
-            and actionable_errors
-            and actionable_errors[0].error_type == "COLUMN_NOT_FOUND_NEEDS_JOIN"
-            and not cte_prompt
-            and not has_table_not_found
-            and not plans
+        guidance = adapter_for(context.dialect, self.dialect_config).guidance(
+            context, actionable_errors, schema_str, strategic_prompt, retry_count,
+            specialized=bool(plans), nested=bool(cte_prompt or has_table_not_found),
         )
-        if sqlite_reference:
-            # FROM diagnostics use the source table as target. The diagnostic
-            # message and FK candidates identify the actual missing column.
-            focus = actionable_errors[0]
-            errors_str = (
-                focus.message
-                + "\nCandidate paths (use visible aliases):\n"
-                + "\n".join(dict.fromkeys(focus.candidates or []))
-            )
-        if sqlite_join and retry_count < 2:
-            prompt_kind = "sqlite_join"
-            full_prompt = (
-                f"Question: {context.query}\n{strategic_prompt}\n"
-                f"Current SQLite query:\n{context.current_sql}\n{sqlite_join}\n"
-                "Return the complete corrected SQL only or give up if no option fits."
-            )
+        if guidance.diagnostics:
+            errors_str = guidance.diagnostics
+        if guidance.prompt:
+            prompt_kind = "adapter"
+            full_prompt = guidance.prompt
         elif syntax:
             prompt_kind = "syntax"
             full_prompt = (
@@ -3055,7 +3154,11 @@ class RepairOrchestrator:
             prompt_kind = "foreign_key"
             ordered = [route] + [e for e in bindings if e is not route]
             batches = []
-            if len({e.context["scope_index"] for e in ordered if e.context.get("fk_before")}) > 1:
+            last = hasattr(self, "audit") and self._offer_window(context).last
+            if not declined_fk and len({
+                e.context["scope_index"] for e in ordered
+                if e.context.get("fk_before") or (last and e.context.get("fk_paths"))
+            }) > 1:
                 batches = [
                     p for p in self._recover_fk(context, [], rejected_sql) if p.mode == "joint"
                 ]
@@ -3099,7 +3202,7 @@ class RepairOrchestrator:
                     schema_str = "\n".join(
                         f"{t} ({', '.join(sorted(context.schema.columns[t]))})" for t in local
                     )
-            keep = new_option_filter(rejected_sql, self._sql_state_key) if rejected_sql else None
+            keep = new_option_filter(rejected_sql, self._proposal_key) if rejected_sql else None
             hints = binding_hints(
                 context.current_sql,
                 bindings,
@@ -3135,13 +3238,6 @@ class RepairOrchestrator:
                     "on the permitted source. For ON, a matching name on the opposite side alone "
                     "does not establish a key. Do not guess. Return a new complete SQL or give up."
                 )
-        elif sqlite_reference and retry_count >= 2:
-            prompt_kind = "sqlite_reference"
-            full_prompt = (
-                f"Catalog:\n{schema_str}\nQuestion: {context.query}\n{strategic_prompt}\n"
-                f"Current SQLite query:\n{context.current_sql}\n"
-                + reference_instruction(actionable_errors[0])
-            )
         elif is_division_by_zero and not mysql:
             prompt_kind = "division_by_zero"
             full_prompt = f"""
@@ -3332,13 +3428,8 @@ even if they cause errors!
 
             query_section = context.query
 
-            if sqlite_reference:
-                repair_rules = """
-Fix the reported column in its SELECT block. Use the schema and question to choose
-the source. Add only the needed JOINs, using existing aliases. If a JOIN key is
-invalid, replace that link with a path connecting both tables. Keep valid JOIN
-conditions, filters, projections, grouping and sorting. Do not invent columns.
-"""
+            if guidance.instructions:
+                repair_rules = guidance.instructions
             elif has_manual_fix:
                 repair_rules = """
 
@@ -3392,7 +3483,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             full_prompt = f"{context.query}\n\n{full_prompt}"
         if previous_failure_reason and previous_failure_reason not in full_prompt:
             full_prompt += f"\nThe previous repair was rejected: {previous_failure_reason}"
-        if prompt_kind == "foreign_key" and mysql and retry_count > 0:
+        if prompt_kind == "foreign_key" and mysql and retry_count > 0 and not declined_fk:
             full_prompt += self._fk_retry_review(context, route, retry_count, rejected_sql)
         if (
             prompt_kind == "foreign_key"
@@ -3420,7 +3511,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             if getattr(type(self.llm_client), "supports_retry_count", False)
             else {}
         )
-        return self.llm_client.fix_sql(
+        answer = self.llm_client.fix_sql(
             sql=context.current_sql,
             schema=schema_str,  # Pass schema string for LLM
             errors=full_prompt,  # Pass the formatted prompt string
@@ -3428,6 +3519,12 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             temperature=temperature,
             **retry_options,
         )
+        return guidance.interpret(answer, lambda sql: self._proposal_key(sql, context.dialect))
+
+    def _proposal_key(self, sql, dialect):
+        """Use the validator's token policy when suppressing repeated offers."""
+        config = getattr(self._path_context, "config", self.dialect_config)
+        return self._sql_state_key(sql, dialect, getattr(config, "native_call_spacing", frozenset()))
 
     @staticmethod
     @lru_cache(maxsize=256)
@@ -3535,7 +3632,9 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         ):
             return False, {"reason": "Missing current binding choice"}
         if self.monitor is None or not self.monitor.steps:
-            if self.monitor is not None and self.monitor.initial_sql != original_sql:
+            if self.monitor is not None and (
+                self.monitor.initial_sql != original_sql or not self.monitor._tip_intact()
+            ):
                 return False, {"reason": "Proposal is based on a stale SQL state"}
             # A caller-provided but unseeded monitor carries no verified
             # write permissions. Establish the initial analysis atomically.
@@ -3624,12 +3723,14 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         active = self.monitor._history_keys(accepted)
         if not self.monitor.current_diagnostics(original_errors):
             return False, {"reason": "Proposal uses stale diagnostics"}
-        if not active and (
-            len(self.monitor.steps) != 1 or self._execution_failure_sql != original_sql
-        ):
+        if not active:
             return False, {"reason": "Clean state is terminal"}
-        if not active and (
-            parser.dialect == "mysql" or not self._engine_plan or candidate_sql != self._engine_plan
+        if self._engine_plan and (
+            parser.dialect != "postgres"
+            or not self.sql_executor
+            or len(self.monitor.steps) != 1
+            or candidate_sql != self._engine_plan
+            or not any(e.error_type == "POSTGRES_EXECUTION" for e in accepted)
         ):
             return False, {"reason": "No authorized plan for this execution error"}
         # Identical violation keys do not imply identical write permissions.
@@ -3665,23 +3766,23 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
                 source += (closing,)
         else:
             source = (
-                original,
+                self._verification_state(),
+                original_sql,
                 frozenset(self._build_error_signature(e) for e in original_errors),
                 skip_structure_check,
                 id(validator),
+                validator,
+                id(validator.schema),
             )
         if source != self._rejection_source:
             self._rejection_source = source
             self._rejections.clear()
-        # Scope exports and prescribed span edits can observe raw SQL text.
-        reject_key = (
-            (candidate_sql, closing)
-            if type(closing) is ScopedPlan
-            else candidate_sql
-            if parser.dialect == "mysql"
-            or any(e.context.get("mysql_edit") for e in original_errors)
-            else candidate
-        )
+        # A normalized state detects loops. It cannot identify a rejected
+        # edit: exact reconstructions and span checks also observe whitespace.
+        reject_key = (candidate_sql, closing) if type(closing) is ScopedPlan else candidate_sql
+        structural_key = ("protected-clause", candidate)
+        if closing is None and structural_key in self._rejections:
+            return False, dict(self._rejections[structural_key])
         if reject_key in self._rejections:
             return False, dict(self._rejections[reject_key])
         try:
@@ -3708,6 +3809,13 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         ):
             # Only a rejection by the static monitor is reusable here. In
             # particular a frame rejection may depend on live JOIN evidence.
+            # Losing an entire protected clause is invariant under keyword
+            # case and whitespace. Never share a span-sensitive refusal.
+            if closing is None and details.get("changes") in (
+                ["removed WHERE clause"],
+                ["removed GROUP BY clause"],
+            ):
+                reject_key = structural_key
             self._rejections[reject_key] = dict(details)
         return valid, details
 
@@ -3738,9 +3846,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             details: 包含验证详情的字典
         """
         scoped = type(closing) is ScopedPlan
-        before_check = (
-            self._verification_state() if parser.dialect in ("mysql", "postgres") else None
-        )
+        before_check = self._verification_state()
         catalog_receipts = (
             validator.schema.source_extensions if closing == "source_extension" else None
         )
@@ -3867,6 +3973,8 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
                 "fixed_count": 0,
             }
         new_error_count = len(new_error_sigs)
+        if self._engine_plan and new_error_count:
+            return False, {"reason": "An engine hint requires a clean candidate"}
         if closing is not None and (
             (parser.dialect != "mysql" and not scoped) or new_error_count or not self.sql_executor
         ):
@@ -3921,8 +4029,14 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         # Deterministic operators can legitimately change a protected slot.
         # Reconstruct their reference from the committed source alone.
         reference_sql = None
+        config = (
+            self.dialect_config
+            if self.sql_executor and not execution_driven_case and not scoped
+            and (new_error_count == 0 or new_error_sigs < original_error_sigs)
+            else None
+        )
         if parser.dialect != "mysql" and not scoped:
-            if execution_driven_case and self._execution_failure_sql == original_sql:
+            if self._engine_plan and new_error_count == 0:
                 reference_sql = self._engine_plan
             elif original_real_errors and all(
                 e.error_type == "DIALECT_ISSUE" for e in original_real_errors
@@ -3942,6 +4056,14 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             authorize=authorize,
             projection=projection,
             reference_sql=reference_sql,
+            adapter_config=config,
+            original_question=(
+                self._evidence_origin[1]
+                if self._evidence_origin
+                and self._evidence_origin[0] is self.monitor
+                and self._evidence_origin[3] == original_sql
+                else ""
+            ),
             mysql_config=self.dialect_config if parser.dialect == "mysql" else None,
             **(
                 {"closing": (closing, validator.dialect_config if scoped else self.dialect_config)}
@@ -3987,7 +4109,7 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
             and getattr(self.sql_executor, "join_snapshot", None) != authorized_snapshot
         ):
             return False, {"reason": "JOIN evidence snapshot changed during verification"}
-        if before_check is not None and before_check != self._verification_state():
+        if before_check != self._verification_state():
             return False, {
                 "reason": "Monitor state or execution snapshot changed during verification"
             }
@@ -4018,9 +4140,8 @@ Apply the fix to the error. Think step by step and Finally Output the complete S
         if self.sql_executor and new_error_count == 0:
             self.last_verified_execution = (candidate_sql, exec_error)
             self._verified_origin = (monitor.initial_sql, self.sql_executor)
-            if parser.dialect in CERTIFIED_DIALECTS:
-                # Bind the terminal outcome too. An empty result enables alignment.
-                self._verified_state = (self._verification_state(), self.last_verified_execution)
+            # Bind the terminal outcome too. An empty result enables alignment.
+            self._verified_state = (self._verification_state(), self.last_verified_execution)
         return True, {
             "reason": (
                 "执行错误已消除"

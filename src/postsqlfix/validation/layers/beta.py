@@ -43,7 +43,7 @@ class StructureValidator:
             errors.extend(native_issues(self._ast(), self.schema, self.dialect))
         if self.dialect == "sqlite" and self.original_sql:
             from postsqlfix.validation.sqlite_functions import check_functions
-            from postsqlfix.validation.sqlite_sources import unused_headers
+            from postsqlfix.validation.sqlite_sources import database_errors, unused_headers
 
             self._unused = (
                 unused_headers(self._ast(), self.schema)
@@ -51,6 +51,7 @@ class StructureValidator:
                 else set()
             )
             errors.extend(check_functions(self._ast(), self.schema, self._unused))
+            errors.extend(database_errors(self._ast(), self.schema))
             for values in self._ast().find_all(exp.Values):
                 if len({len(row.expressions) for row in values.expressions}) > 1:
                     errors.append(

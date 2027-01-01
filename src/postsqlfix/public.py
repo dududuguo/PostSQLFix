@@ -17,6 +17,7 @@ from postsqlfix.core.sql_parser import sqlglot_dialect
 from postsqlfix.core.utils import extract_sqlite_schema
 from postsqlfix.diagnostics.dialect.loader import load_dialect_config
 from postsqlfix.diagnostics.error_model import ErrorLevel, ValidationResult
+from postsqlfix.repair.dialects import adapter_for
 from postsqlfix.repair.feedback import EMPTY, infrastructure, observe
 from postsqlfix.repair.llm_client import LLMClient
 from postsqlfix.repair.beaver_client import BeaverClient
@@ -157,21 +158,6 @@ def _single_select(sql, dialect):
     return isinstance(query, exp.Select) and query.args.get("with") is not None
 
 
-def _sqlite_input(raw: str) -> str:
-    """Accept one SQL block, including a generation stopped before the closing fence."""
-    if not raw.lstrip().startswith("```"):
-        return raw
-    header, _, body = raw.strip().partition("\n")
-    if header.strip().lower() not in {"```sql", "```sqlite"}:
-        raise ValueError("Expected a SQL or SQLite code block")
-    prefix, _, last = body.rpartition("\n")
-    if last.strip() == "```":
-        body = prefix
-    if "```" in body:
-        raise ValueError("Expected one fenced SQLite SELECT query")
-    return body.strip()
-
-
 def _run(
     sql: str,
     executor: QueryExecutor,
@@ -193,8 +179,8 @@ def _run(
     name, config = _configuration(dialect, profile)
     # This check defines the supported input. The executor enforces database access.
     raw = sql
-    if name == "sqlite":
-        sql = _sqlite_input(raw)
+    language = adapter_for(name, config)
+    sql = language.unwrap(raw)
     if not _single_select(sql, name):
         raise ValueError("Expected one SELECT query, optionally beginning with WITH")
 
@@ -203,6 +189,15 @@ def _run(
         return RepairResult(sql, "repaired" if raw != sql else "unchanged", original_error == EMPTY)
     if infrastructure(original_error):
         return RepairResult(raw, "unavailable", None)
+
+    body = language.recover(raw) if sql == raw else None
+    if body and _single_select(body, name):
+        sql = body
+        _, original_error = observe(executor, sql)
+        if original_error in (None, EMPTY):
+            return RepairResult(sql, "repaired", original_error == EMPTY)
+        if infrastructure(original_error):
+            return RepairResult(raw, "unavailable", None)
 
     schema = read_schema()
     # Import only the session mode. Schema metadata cannot install a repair profile.

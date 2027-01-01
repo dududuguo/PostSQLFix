@@ -7,7 +7,7 @@ import sqlglot.errors
 import sqlglot.expressions as exp
 
 from postsqlfix.analysis.fk_path_finder import ForeignKeyPathFinder
-from postsqlfix.analysis.mysql_lookup import LookupPlan, plans_for
+from postsqlfix.analysis.mysql_lookup import SITE_WIDTH, LookupPlan, independent_spellings, plans_for
 from postsqlfix.analysis.similarity import SimilarityMatcher
 from postsqlfix.core.cqs import CQS, FormalSchema, sqlite_name
 from postsqlfix.core.mysql_reference import column_key
@@ -1250,7 +1250,7 @@ class SchemaValidator:
                     if error.context.get("qualifier_owners"):
                         error.context["fold_aliases"] = bool(self.schema.lower_case_table_names)
                     if not known_only and self.schema.lookup_edges and not self.schema.foreign_keys:
-                        plans = plans_for(scope, i, sources, self.schema, error)
+                        plans = plans_for(scope, i, sources, self.schema, error, limit=None)
                         if plans:
                             error.context["lookup_plans"] = plans
                             adding = isinstance(plans[0], LookupPlan)
@@ -1260,11 +1260,20 @@ class SchemaValidator:
                             error.target = error.context["reference"]
                             error.fix_action = "ADD_JOIN" if adding else "REPLACE"
                             error.replacement = None
-                            error.candidates = [p.describe() for p in plans]
+                            error.candidates = [p.describe() for p in plans[:SITE_WIDTH]]
                             error.message = f"{error.target} needs a source in query block {i + 1}."
                             error.suggestion = "\n".join(p.describe() for p in plans)
                     if cte:
                         error.message = f"In CTE '{cte.alias}': {error.message}"
+        if (
+            self.dialect == "mysql"
+            and not known_only
+            and self.schema.lookup_edges
+            and not self.schema.foreign_keys
+            and self.structural_rules.get("independent_lookup_spelling")
+        ):
+            for error, plan in independent_spellings(errors, sources_by_scope, self.schema):
+                error.context["independent_spelling"] = plan
         return errors
 
     def _validate_column_list(

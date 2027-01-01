@@ -7,9 +7,10 @@ from sqlglot import Dialect, exp, parse
 from sqlglot.errors import SqlglotError
 from sqlglot.optimizer.scope import traverse_scope
 
-from postsqlfix.analysis.mysql_lookup import lookup_plans
+from postsqlfix.analysis.mysql_lookup import lookup_contracts
 from postsqlfix.core.mysql_reference import column_key
 from postsqlfix.core.sql_parser import SQLParser, fold_postgres_names, parse_mysql_query
+from postsqlfix.repair.dialects import adapter_for
 from postsqlfix.repair.structural_frame import at_path as _at_path
 from postsqlfix.repair.structural_frame import cells, compare_edits, first_denied
 from postsqlfix.validation.mysql_rules import apply_mysql_edits
@@ -427,11 +428,35 @@ def _mysql_changes(before, after, errors, *, terminal=False, schema=None, author
     types = {e.error_type for e in errors if not e.context.get("diagnostic_only")}
     if errors and not types:
         return ["diagnostics alone do not authorize a SQL rewrite"]
-    plans = lookup_plans(errors)
+    plans = lookup_contracts(errors)
     if not plans and any(e.context.get("lookup_plans") for e in errors):
         return ["lookup cannot change the requested column name"]
     if plans:
-        if any(_binding_match(plan.materialize(before), after, {}) for plan in plans):
+        for plan in plans:
+            try:
+                image = plan.materialize(before)
+            except (KeyError, IndexError, ValueError, StopIteration, RecursionError, SqlglotError):
+                # A stale claim cannot authorize an edit or veto its siblings.
+                continue
+            if not _binding_match(image, after, {}):
+                continue
+            separate = [e for e in errors if e.context.get("independent_spelling") == plan]
+            if separate:
+                # Replay the independent grant against the committed roles,
+                # then enforce the same frame as an ordinary local binding.
+                from postsqlfix.analysis.mysql_lookup import independent_spellings
+                from postsqlfix.repair.binding_contract import binding_violation
+                from postsqlfix.validation.bindings import scope_sources
+
+                if schema is None:
+                    return ["missing catalog for independent binding"]
+                blocks, bad = scope_sources(before, schema.lower_case_table_names)
+                if bad or not any(p == plan for _, p in independent_spellings(errors, blocks, schema)):
+                    return ["independent binding no longer matches the catalog"]
+                if not _binding_match(before, after, _binding_targets(before, separate)):
+                    return ["changed SQL outside the independent binding"]
+                reason = binding_violation(before, after, separate, schema)
+                return [reason] if reason else []
             return []
         return ["expected one proposed binding and exactly its listed JOIN edits"]
     if any(e.context.get("heuristic_join") for e in errors):
@@ -646,6 +671,42 @@ def _syntax_edit(original, candidate, dialect):
     return right[i][1] in ("(", ")", ",") and left[i:] == right[i + 1 :]
 
 
+def _relations(source, new, schema, dialect, errors):
+    from postsqlfix.repair.relation_frame import relation_changes
+
+    def redirect(old, replacement):
+        if dialect != "mysql":
+            return False
+        grant = _binding_targets(source, errors).get(id(old))
+        return (
+            grant is not None
+            and grant[0] == "correlated"
+            and _permitted(old, replacement, tuple(p.name for p in replacement.parts), grant)
+        )
+
+    return relation_changes(source, new, schema, dialect, redirect)
+
+
+def lookup_guard(sql, errors, schema):
+    """Screen a complete plan before it consumes a letter. Never commit here."""
+    from postsqlfix.analysis.mysql_lookup import render_plan
+
+    def eligible(plan):
+        try:
+            source = _query(sql, "mysql")
+            draft = render_plan(sql, plan)
+            if draft == sql:
+                return False
+            target = _query(draft, "mysql")
+            return _binding_match(plan.materialize(source), target, {}) and not _relations(
+                source, target, schema, "mysql", errors
+            )
+        except (KeyError, IndexError, ValueError, StopIteration, RecursionError, SqlglotError):
+            return False
+
+    return eligible
+
+
 def check_frame(
     original,
     candidate,
@@ -661,10 +722,10 @@ def check_frame(
     mysql_config=None,
     projection=None,
     reference_sql=None,
+    adapter_config=None,
+    original_question="",
 ):
     """Return rejection reasons directly, without interpreting diagnostic text."""
-    from postsqlfix.repair.relation_frame import relation_changes
-
     try:
         source = _query(original, dialect)
     except (SqlglotError, ValueError):
@@ -683,22 +744,12 @@ def check_frame(
         if recovered:
             relation_source = _query(recovered, dialect)
 
-    def redirect(old, new):
-        if dialect != "mysql":
-            return False
-        grant = _binding_targets(source, errors).get(id(old))
-        return (
-            grant is not None
-            and grant[0] == "correlated"
-            and _permitted(old, new, tuple(p.name for p in new.parts), grant)
-        )
-
     # Check every route, including reconstructed plans and terminal retries.
     # Passing this check grants no edits. The independent checks below must
     # still account for every changed node, including moved subtrees.
     try:
         new = _query(candidate, dialect)
-        changes = relation_changes(relation_source, new, schema, dialect, redirect)
+        changes = _relations(relation_source, new, schema, dialect, errors)
     except (SqlglotError, ValueError):
         return ["candidate is not a single supported query"]
     if changes:
@@ -787,8 +838,35 @@ def check_frame(
 
         if candidate == reconstruct(original, errors, schema):
             return []
+    # Reconstruct from the committed source. Suggestions, model text,
+    # and value probes are never accepted as authority.
+    parser = SQLParser(dialect)
+    previous = {t.casefold() for t in parser._extract_tables(source)} if source is not None else set()
+    current = {t.casefold() for t in parser._extract_tables(new)}
+    grant = None
+    if adapter_config is not None:
+        language = adapter_for(dialect, adapter_config)
+        grant = language.reference(
+            original, errors, schema, candidate, question=original_question, terminal=terminal,
+            adding=source is not None and not current.issubset(previous),
+        )
+        if grant and grant.source == original and grant.sql == candidate and (terminal or grant.intermediate):
+            reference_sql = grant.sql
+            allow_restructure = grant.sources
+        elif language.requires_reference(errors):
+            return ["candidate differs from the reconstructed dialect repair"]
+        else:
+            grant = None
     old = source
+    if terminal and old is not None and adapter_config is not None and reference_sql is None:
+        # A registered lexical normalization has no access to the draft.
+        # All remaining edits must still pass the ordinary frame.
+        normalized = language.frame_source(original, schema)
+        if normalized != original:
+            old = _query(normalized, dialect)
     if old is None:
+        if grant and grant.syntax:
+            return []
         if _syntax_edit(original, candidate, dialect) and any(
             e.error_type in {"PARSE_ERROR", "SYNTAX_ERROR", "PARENTHESES_MISMATCH"}
             and not e.context.get("diagnostic_only")
@@ -798,9 +876,8 @@ def check_frame(
         return [
             "cannot verify edits to the unparsed input beyond one missing or extra comma or parenthesis"
         ]
-    parser = SQLParser(dialect)
-    previous = {t.casefold() for t in parser._extract_tables(old)}
-    current = {t.casefold() for t in parser._extract_tables(new)}
+    if old is not source:
+        previous = {t.casefold() for t in parser._extract_tables(old)}
     missing = {
         e.target.casefold() for e in errors if e.error_type == "TABLE_NOT_FOUND" and e.target
     }
@@ -905,7 +982,11 @@ def check_frame(
             if first_denied(cells(expected), cells(new), lambda *_: False) is not None:
                 return ["changed SQL beyond the independently reconstructed repair"]
             old = expected
-        if any(e.error_type == "TABLE_NOT_FOUND" for e in errors) and schema is not None:
+        if (
+            any(e.error_type == "TABLE_NOT_FOUND" for e in errors)
+            and schema is not None
+            and not (grant and grant.missing_source)
+        ):
             from dataclasses import replace
 
             from postsqlfix.repair.table_frame import rebind_tables

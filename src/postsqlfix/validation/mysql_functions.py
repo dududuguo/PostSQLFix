@@ -48,6 +48,7 @@ class Call:
     end: int
     args: tuple
     unique: bool
+    occurrences: int = 1
 
 
 @lru_cache(maxsize=32)
@@ -112,7 +113,16 @@ def calls(sql, config, tree):
             code = 1582
         else:
             continue
-        yield Call(name, code, t.start, opening, close.end + 1, args, occurrences[name] == 1)
+        yield Call(
+            name,
+            code,
+            t.start,
+            opening,
+            close.end + 1,
+            args,
+            occurrences[name] == 1,
+            occurrences[name],
+        )
 
 
 def hints(sql, config, tree):
@@ -172,10 +182,37 @@ def _edit(sql, call, config):
     spec = config.incompatible_functions.get(name, {})
     if spec.get("severity") != "error":
         return None
-    replacement = _render(name, spec.get("repair"), call.args)
+    if name == "STRFTIME" and spec.get("repair") == "reversed_date_format":
+        if len(call.args) != 2:
+            return None
+        mask, value = call.args
+        if mask not in {f"'{m}'" for m in spec.get("formats", ())}:
+            return None
+        if not (_COLUMN.fullmatch(value) or _DATE.fullmatch(value)):
+            return None
+        replacement = f"DATE_FORMAT({value}, {mask})"
+    else:
+        replacement = _render(name, spec.get("repair"), call.args)
     if replacement:
         return (call.start, call.end, replacement)
     return None
+
+
+def _batch(sql, calls, config):
+    """One confirmed absent function, with no hidden or unsupported occurrence."""
+    first = calls[0]
+    spec = config.incompatible_functions.get(first.name, {})
+    if not spec.get("batch") or first.code != 1305 or first.occurrences != len(calls):
+        return None
+    start = cursor = first.start
+    parts = []
+    for call in calls:
+        edit = _edit(sql, call, config)
+        if not edit or edit[0] < cursor:
+            return None
+        parts.extend((sql[cursor : edit[0]], edit[2]))
+        cursor = edit[1]
+    return start, cursor, "".join(parts)
 
 
 def _detail(error):
@@ -227,6 +264,10 @@ def confirmed_issue(sql, config, failure, observed):
     context = {"mysql_errno": call.code, "function_site": call.start}
     if decision == "propose":
         context["mysql_edit"] = edit
+    elif len(found) == len(matches) > 1:
+        batch = _batch(sql, matches, config)
+        if batch:
+            context["mysql_edit"] = batch
     return ValidationError(
         layer="beta",
         component="EXPRESSION",

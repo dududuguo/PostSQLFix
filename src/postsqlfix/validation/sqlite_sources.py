@@ -111,6 +111,32 @@ def _bind_siblings(scopes, schema):
     return changed
 
 
+def database_errors(tree, schema):
+    """A three-part column begins with an attached SQLite database name."""
+    from postsqlfix.core.cqs import sqlite_name as fold
+    from postsqlfix.diagnostics.error_model import ValidationError
+
+    known = getattr(schema, "dialect_metadata", {}).get("databases")
+    if not known:
+        return
+    names = {"main", "temp", *map(fold, known)}
+    for col in tree.find_all(exp.Column):
+        if (
+            len(col.parts) == 3
+            and col.db
+            and fold(col.db) not in names
+            and col.find_ancestor(exp.CTE) is None
+            and not col.is_star
+        ):
+            yield ValidationError(
+                "dialect",
+                "SQLITE_UNKNOWN_DATABASE",
+                "QUALIFIER",
+                f"Database {col.db!r} is not attached for {col.sql('sqlite')}.",
+                context={"sqlite_token": "qualifier"},
+            )
+
+
 def unused_headers(tree, schema):
     from .bindings import scope_sources, unused_cte_scopes
 

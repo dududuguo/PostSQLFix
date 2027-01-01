@@ -86,13 +86,7 @@ def _single(sql, groups, scopes, blocks, schema):
         streams = more
 
 
-def recover(sql, errors, schema, ordinary, keep, preview):
-    """Return a screened fallback menu, or [] to preserve the normal path.
-
-    preview returns (strict key subset, no recurrence, clean). It does not
-    execute a candidate or install any history. Per-block permissions and
-    protected fields are checked on the composed SQL with the real terminal bit.
-    """
+def _streams(sql, errors, schema, ordinary, *, closing=False):
     if not schema.foreign_keys or any(
         e.error_type in {"TABLE_NOT_FOUND", "SET_ARITY_MISMATCH", "CTE_COLUMN_ALIAS_MISMATCH"}
         or "recursive_slot" in e.context
@@ -119,12 +113,44 @@ def recover(sql, errors, schema, ordinary, keep, preview):
     if not groups:
         return []
     if (
-        len(groups) <= 32
+        not closing
+        and len(groups) <= 32
         and len(ordinary) < MAX_OPTIONS
         and len(required) == 1
         and not split
         and not any(g.get("fk_extra") for g in grants)
     ):
+        return []
+    ordered = sorted(groups.items(), key=lambda pair: (len(pair[0][2]), pair[0][0], pair[0][2]))
+    return (
+        _joint(sql, ordered, scopes, blocks, schema, required),
+        _single(sql, ordered, scopes, blocks, schema),
+    )
+
+
+def final_ballot(window, queued, reserved, ordinary, extra, eligible):
+    """LastFK.route. Keep ordinary closers first; None preserves the caller's queue."""
+    if not window.open or not window.last or not fallback(queued, reserved):
+        return None
+    for pool in (ordinary, extra):
+        ready = list(islice(filter(eligible, pool), MAX_OPTIONS))
+        if ready:
+            return ready
+    return None
+
+
+def closing_candidates(sql, errors, schema):
+    """Build complete alternatives before judging any of their individual blocks."""
+    for stream in _streams(sql, errors, schema, (), closing=True):
+        for draft in islice(stream, MAX_DRAFTS):
+            if draft:
+                yield draft if draft.mode == "joint" else replace(draft, mode="complete")
+
+
+def recover(sql, errors, schema, ordinary, keep, preview):
+    """Screen within the search bounds. Never execute drafts or install history."""
+    streams = _streams(sql, errors, schema, ordinary)
+    if not streams:
         return []
     # Do not displace a working old ballot.
     try:
@@ -132,12 +158,8 @@ def recover(sql, errors, schema, ordinary, keep, preview):
             return []
     except (KeyError, IndexError, SqlglotError, ValueError, RecursionError):
         return []
-    ordered = sorted(groups.items(), key=lambda pair: (len(pair[0][2]), pair[0][0], pair[0][2]))
     full, partial, seen = [], [], set()
-    for stream in (
-        _joint(sql, ordered, scopes, blocks, schema, required),
-        _single(sql, ordered, scopes, blocks, schema),
-    ):
+    for stream in streams:
         for draft in islice(stream, MAX_DRAFTS):
             if not draft or draft.sql in seen or not keep(draft.sql):
                 continue

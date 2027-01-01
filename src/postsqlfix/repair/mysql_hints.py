@@ -2,6 +2,7 @@
 
 import re
 from copy import copy
+from itertools import islice
 from types import SimpleNamespace
 
 from sqlglot import exp
@@ -269,6 +270,21 @@ def _words(name):
     return tuple(short.get(p, p) for p in parts if p)
 
 
+def binding_ballot(groups, slots=10, width=20):
+    """Buckets.menu: refill empty groups without moving existing letters."""
+    def wave(rows):
+        return [row[i] for i in range(3) for row in rows if i < len(row)]
+
+    rows = iter(groups)
+    first = list(islice(rows, slots))
+    head = wave(first)
+    if len(head) >= width:
+        return head[:width]
+    room = slots - sum(bool(row) for row in first)
+    tail = list(islice((row for row in rows if row), room))
+    return (head + wave(tail))[:width]
+
+
 def guided_bindings(sql, errors, schema, keep=None, *, spelling_only=False):
     """Extra choices for the model only, never the automatic DFS fallback."""
     from postsqlfix.repair.frame import _binding_targets
@@ -296,6 +312,7 @@ def guided_bindings(sql, errors, schema, keep=None, *, spelling_only=False):
         scopes = list(traverse_scope(tree))
         targets = _binding_targets(tree, issues)
         menus = {}
+        occupied = 0
         for e in issues:
             i, ref = e.context.get("scope_index"), e.context.get("reference")
             if not ref or i is None or not 0 <= i < len(scopes) or (i, ref) in menus:
@@ -370,10 +387,10 @@ def guided_bindings(sql, errors, schema, keep=None, *, spelling_only=False):
             plans = [RebindPlan(i, ref, a, t, c) for _, _, a, c, t in sorted(ranked)]
             if plans:
                 menus[i, ref] = _screened(sql, errors, schema, plans, 3, keep)
-            if len(menus) >= 10:
+                occupied += bool(menus[i, ref])
+            if occupied == 10:
                 break
-        # Give each reference a turn before listing a second spelling.
-        return [opts[n] for n in range(3) for opts in menus.values() if n < len(opts)][:20]
+        return binding_ballot(menus.values())
     except (SqlglotError, ValueError, KeyError, IndexError, StopIteration, RecursionError):
         return []
 
@@ -615,7 +632,7 @@ def fk_prompt(issues, batches=()):
     before = first.context.get("fk_before")
     if batches:
         return (
-            "Repair these independent ON bindings together in ONE complete SQL draft. "
+            "Repair these independent references together in ONE complete SQL draft. "
             "Each option applies to all listed blocks. Do not mix options. "
             "Keep opposite endpoints, filters, set operations and other expressions unchanged. "
             "Choose a draft only if its relationships fit the question. "

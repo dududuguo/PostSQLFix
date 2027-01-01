@@ -38,6 +38,7 @@ native_rules:
     json_length: [1, 2]
 
 structural_rules:
+  independent_lookup_spelling: true
   require_select_items: true
   typed_receipts: false
   lift_grouped_metric: false
@@ -94,6 +95,9 @@ incompatible_functions:
     alternative: "Use JSON_LENGTH for JSON arrays."
     severity: error
   STRFTIME:
+    repair: reversed_date_format
+    formats: ["%Y", "%m", "%d", "%Y-%m", "%Y-%m-%d"]
+    batch: true
     alternative: "For supported date formats use DATE_FORMAT(value, format)."
     severity: "error"
 

@@ -233,12 +233,11 @@ class TemporalRepairMonitor:
     def _tip_intact(self):
         if not self.steps:
             return self._committed_tip is None and not self._committed_path
-        if self._parser.dialect == "mysql":
-            if len(self.steps) != len(self._committed_path):
+        if len(self.steps) != len(self._committed_path):
+            return False
+        for saved, live in zip(self._committed_path, self.steps):
+            if saved != (live.iteration, live.sql, live.error_objects):
                 return False
-            for saved, live in zip(self._committed_path, self.steps):
-                if saved != (live.iteration, live.sql, live.error_objects):
-                    return False
         step = self.steps[-1]
         return (
             self._committed_tip == (len(self.steps), step.sql, step.error_objects)
@@ -292,9 +291,7 @@ class TemporalRepairMonitor:
             )
         ):
             reason = "Lift would change the identity of an active violation"
-        elif self._parser.dialect == "mysql" and not self._supported_locks(
-            aliases, accepted, proposed, old, new
-        ):
+        elif not self._supported_locks(aliases, accepted, proposed, old, new):
             reason = "Lift contains a lock outside the current transition"
         elif self.resolved.keys() & new:
             self.regression_intercept_count += 1
@@ -326,19 +323,20 @@ class TemporalRepairMonitor:
         )
 
     def accept_transition(self, aliases, transition, sql, errors):
-        if self._parser.dialect == "mysql":
-            # Guard the write itself. A staged map can become stale before execution returns.
-            current = self.steps[-1].error_objects
-            _, _, reason = self._ledger_gate(current, errors, aliases)
-            if reason:
-                raise ValueError(reason)
+        # Guard the write itself. A staged map can become stale before execution returns.
+        if not self.steps:
+            raise ValueError("A transition requires a committed source")
+        current = self.steps[-1].error_objects
+        _, _, reason = self._ledger_gate(current, errors, aliases)
+        if reason:
+            raise ValueError(reason)
         self.record_step(len(self.steps), sql, errors, aliases=aliases, lift=transition)
 
     def record_step(
         self, iteration: int, sql: str, errors, *, aliases=None, lift=None
     ) -> RepairStep:
 
-        if self.steps and not self._tip_intact():
+        if not self._tip_intact():
             raise ValueError("Cannot advance a modified committed state")
         if aliases is not None and not self._locked_floor <= aliases.items():
             raise ValueError("Cannot discard a committed identity lock")
@@ -392,10 +390,9 @@ class TemporalRepairMonitor:
             self.resolved.setdefault(key, initial.get(key, old[key]))
         self.steps.append(step)
         self._committed_tip = committed_tip
-        if self._parser.dialect == "mysql":
-            # Keep the original snapshot when the tip moves. A later commit
-            # cannot certify edits to the SQL or diagnoses of its ancestors.
-            self._committed_path.append((iteration, sql, committed_tip[2]))
+        # Keep the snapshot when the tip moves. A later commit cannot
+        # certify edits to the SQL or diagnoses of its ancestors.
+        self._committed_path.append((iteration, sql, committed_tip[2]))
         self._retired_floor = frozenset(self.resolved)
         self._locked_floor = frozenset(self._lift_bindings.items())
         return step

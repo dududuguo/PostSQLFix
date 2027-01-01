@@ -292,7 +292,10 @@ def role_ok(qualifier, alias, roles):
     return alias in roles and (not qualifier or alias == qualifier or len(roles) == 1)
 
 
-def plans_for(scope, index, sources, schema, error, *, closing=False):
+SITE_WIDTH = 5
+
+
+def plans_for(scope, index, sources, schema, error, *, closing=False, limit=SITE_WIDTH):
     """Do not insert a table into a sibling block or change a SELECT * export."""
     from postsqlfix.validation.bindings import join_chain, protected_output
 
@@ -364,7 +367,7 @@ def plans_for(scope, index, sources, schema, error, *, closing=False):
         if c.casefold() == name
     ]
     if exact:
-        return () if missing_role else tuple(exact[:5])
+        return () if missing_role else tuple(exact[:limit])
     reserved = {a.casefold() for a in (*sources, *scope.cte_sources)}
     if closing:
         # A nested SELECT may independently introduce the target table.
@@ -452,13 +455,124 @@ def plans_for(scope, index, sources, schema, error, *, closing=False):
         sorted(
             candidates,
             key=lambda p: (-p.edge.matched / p.edge.rows, p.edge.target, p.edge.key, p.alias),
-        )[:5]
+        )[:limit]
     )
 
 
-def lookup_plans(errors):
+MENU_WIDTH = 26
+
+
+def visible_index(choices, letter):
+    """Reserve.pick uses the current ballot, even when more plans are registered."""
+    if type(letter) is int and 1 <= letter <= len(choices):
+        return letter - 1
+    return None
+
+
+def spelling_choice(target, fields, reserved, writable):
+    """Independent.choose. Uniqueness is on the full catalog, before ranking."""
+    if not writable or target in reserved or len(fields) != 1:
+        return None
+    return fields[0] if fields[0].casefold() != target[-1] else None
+
+
+def independent_spellings(errors, blocks, schema):
+    """Keep a local spelling repair available beside unrelated lookup plans.
+
+    A repeated field is one obligation. Every occurrence must be local to
+    its original role. Never change an ON endpoint or a derived output.
+    """
+    from postsqlfix.validation.bindings import binding_key, block_path
+
+    def writable(error):
+        return error.error_type == "COLUMN_NOT_FOUND" and "recursive_slot" not in error.context and not any(
+            error.context.get(k) for k in (
+                "lookup_plans", "qualifier_owners", "diagnostic_only", "keep_role",
+                "heuristic_join", "fk_paths", "fk_extra",
+            )
+        )
+
+    if not any(e.context.get("lookup_plans") and not e.context.get("diagnostic_only") for e in errors):
+        return
+    reserved = {e.context.get("binding_key") for e in errors if not writable(e)}
+    scopes = list(blocks)
+    norm = str.lower if schema.lower_case_table_names else str
+    for e in errors:
+        ctx = e.context
+        target = ctx.get("binding_key")
+        index = ctx.get("scope_index")
+        if not target or target in reserved or type(index) is not int or not 0 <= index < len(scopes):
+            continue
+        scope = scopes[index]
+        ref = ctx.get("reference")
+        if not ref or not isinstance(scope.expression, exp.Select):
+            continue
+        parts = reference_parts(ref)
+        if len(parts) != 2 or target[:2] != (block_path(scope),) * 2:
+            continue
+        alias, old = parts
+        source = blocks[scope].get(norm(alias))
+        if not isinstance(source, exp.Table) or source.db or source.catalog or source.alias_column_names:
+            continue
+        table = schema.table_key(source.name)
+        # Separator changes only. Do not turn a fuzzy or ranked suggestion
+        # into a new spelling grant.
+        key = old.lower().replace("_", "")
+        if not old.isascii() or not key.isalnum():
+            continue
+        fields = [
+            c for c in schema.columns.get(table, ())
+            if c.isascii() and c.lower().replace("_", "") == key
+        ]
+        col = spelling_choice(target, fields, reserved, writable(e))
+        if not col or (*target[:-1], col.casefold()) in reserved:
+            continue
+        refs = [
+            c for c in scope.find_all(exp.Column)
+            if c.find_ancestor(exp.Select) is scope.expression
+            and norm(c.table) == norm(alias) and c.name.casefold() == old.casefold()
+        ]
+        if not refs or any(
+            len(c.parts) != 2 or c.is_star or column_key(c) != ref
+            or binding_key(scope, c, blocks, schema) != target
+            or c.find_ancestor(exp.Join, exp.Select) is not scope.expression
+            for c in refs
+        ):
+            continue
+        if scope.parent and any(
+            not item.alias and any(c is r for c in item.find_all(exp.Column) for r in refs)
+            for item in scope.expression.expressions
+        ):
+            continue
+        yield e, RebindPlan(index, ref, alias, table, col)
+
+
+def at_reported_site(ctx, plan):
+    """Decode a scope address before Python can alias -1 or False to a block."""
+    i = ctx.get("scope_index")
+    return (
+        not ctx.get("diagnostic_only")
+        and type(i) is int
+        and i >= 0
+        and type(plan) in (JoinKeyPlan, LookupPlan, RebindPlan)
+        and type(plan.block) is int
+        and plan.block == i
+        # Only lookup_contracts may compose already checked sites.
+        and not getattr(plan, "extra", ())
+        and isinstance(plan.reference, str)
+        and bool(plan.reference)
+        and plan.reference == ctx.get("reference")
+    )
+
+
+def lookup_contracts(errors):
+    """All complete plans from the committed diagnostics, before UI limits."""
     options = list(
-        dict.fromkeys(plan for e in errors for plan in e.context.get("lookup_plans", ()))
+        dict.fromkeys(
+            plan for e in errors
+            for plan in e.context.get("lookup_plans", ())
+            if at_reported_site(e.context, plan)
+        )
     )
     options = [p for p in options if not isinstance(p, LookupPlan) or p.preserves_names()]
     # Group only unambiguous qualified references to the same source. An ON
@@ -479,7 +593,29 @@ def lookup_plans(errors):
         for first, *rest in groups.values()
         if rest
     ]
-    return (batches + sorted(options, key=lambda plan: isinstance(plan, LookupPlan)))[:26]
+    if not options:
+        return []
+    # Retain the old per-site priority, including the relative order of
+    # unrelated sites. A display limit must not truncate the registry.
+    tail = {p for group in choices.values() for p in group[SITE_WIDTH:]
+            if not isinstance(p, JoinKeyPlan)}
+    ranked = sorted(options, key=lambda plan: isinstance(plan, LookupPlan))
+    plans = batches + [p for p in ranked if p not in tail]
+    # A spelling and a lookup have separate frames. Do not batch them.
+    plans.extend(dict.fromkeys(
+        e.context["independent_spelling"] for e in errors
+        if at_reported_site(e.context, e.context.get("independent_spelling"))
+    ))
+    plans.extend(p for p in ranked if p in tail)
+    return plans
+
+
+def lookup_plans(errors, *, limit=MENU_WIDTH, guard=None):
+    """Return the first ballot, or the entire queue for a retrying caller."""
+    queue = lookup_contracts(errors)
+    if guard is not None:
+        queue = [plan for plan in queue if guard(plan)]
+    return queue if limit is None else queue[:limit]
 
 
 def _key_contrast(plans):

@@ -181,6 +181,17 @@ class SQLiteBatchTests(unittest.TestCase):
                 self.run_batch({"0": empty + api.BIRD_SEPARATOR + "sample"}, questions)
                 self.assertEqual(align.call_count, 1)
 
+    def test_batch_spelling_uses_the_full_catalog_and_only_writes_suggestions(self):
+        suffix = api.BIRD_SEPARATOR + "sample"
+        query = "SELECT id FROM measurements WHERE name='FIRST'"
+        repaired = query.replace("FIRST", "first")
+        predictions = {"0": query + suffix, "1": repaired + suffix}
+        questions = [{"question_id": k, "db_id": "sample", "question": "Q"} for k in (0, 1)]
+        self.assertEqual(self.run_batch(predictions, questions), predictions)
+        sidecar = Path(self.env["POSTSQLFIX_OUTPUT_FILE"] + ".alignment.json")
+        self.assertEqual(json.loads(sidecar.read_text()), {"0": repaired + suffix})
+        self.assertIn("Total model requests: 0", self.batch_log)
+
     def test_alignment_never_overwrites_executable_core_or_empty_input(self):
         original = "SELECT unknown FROM measurements WHERE id < 0"
         empty = "SELECT name FROM measurements WHERE id < 0"

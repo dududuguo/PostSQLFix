@@ -59,6 +59,30 @@ class RepairBudgetTests(unittest.TestCase):
         self.assertEqual(loop.audit["stop"], "state_limit")
         self.assertEqual(loop.audit["attempts"], 2)
 
+    def test_default_fifth_attempt_can_commit_but_there_is_no_sixth(self):
+        for rejected in (4, 5):
+            with self.subTest(rejected=rejected):
+                model = Mock()
+                model.fix_sql.side_effect = [None] * rejected + [self.fixed]
+                db = Mock()
+                db.execute.return_value = ([(1, 2)], None)
+                ctx = RepairContext(
+                    "Both values", self.original, "test", self.schema, "sqlite", execution_error="error"
+                )
+                loop = RepairOrchestrator(db, "sqlite", llm_client=model)
+                loop.repair(ctx)
+                self.assertEqual(model.fix_sql.call_count, 5)
+                self.assertEqual(loop.audit["attempts"], 5)
+                self.assertEqual(loop.audit["per_state"], 5)
+                if rejected == 4:
+                    self.assertEqual(ctx.current_sql, self.fixed)
+                    self.assertEqual(loop.audit["stop"], "success")
+                    db.execute.assert_called_once_with(self.fixed)
+                else:
+                    self.assertEqual(ctx.current_sql, self.original)
+                    self.assertEqual(loop.audit["stop"], "state_limit")
+                    db.execute.assert_not_called()
+
     def test_timeout_and_empty_response_retry_then_succeed_at_limit(self):
         self.db.execute.side_effect = [TimeoutError("slow"), (None, "No result returned")]
         ctx, loop = self.repair([self.fixed, None, self.fixed], 3)

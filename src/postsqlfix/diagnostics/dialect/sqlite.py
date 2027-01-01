@@ -1,9 +1,44 @@
 """SQLite方言检测器"""
 
+import re
 from copy import copy
 from typing import Dict, Set
 
+from sqlglot import exp
+
+from postsqlfix.diagnostics.error_model import ValidationError
+
 from .base import DialectChecker
+
+
+def postfix_casts(tree, sql, types):
+    """Only exact identifier spans belonging to a parsed cast, never a string."""
+    if "::" not in sql or not types:
+        return
+    for cast in tree.find_all(exp.Cast):
+        col = cast.this
+        if not isinstance(col, exp.Column) or col.is_star or len(col.parts) not in (1, 2):
+            continue
+        start, last = col.parts[0].meta.get("start"), col.this.meta.get("end")
+        if start is None or last is None or not 0 <= start <= last < len(sql):
+            continue
+        if not re.fullmatch(r"\w+(?:\s*\.\s*\w+)?", sql[start : last + 1]):
+            continue
+        marker = re.match(r"\s*::\s*([a-zA-Z]+)\b(?!\s*\()", sql[last + 1 :])
+        if marker and marker[1].upper() in types:
+            yield start, last + 1, last + 1 + marker.end(), marker[1].upper()
+
+
+def elapsed_intervals(tree, fields):
+    for dot in tree.find_all(exp.Dot):
+        if (
+            isinstance(dot.expression, exp.Identifier)
+            and not dot.expression.quoted
+            and dot.expression.name.lower() in fields
+            and isinstance(dot.this, exp.Paren)
+            and isinstance(dot.this.this, exp.Sub)
+        ):
+            yield dot
 
 
 class SQLiteChecker(DialectChecker):
@@ -26,6 +61,47 @@ class SQLiteChecker(DialectChecker):
     @property
     def dialect_name(self) -> str:
         return "SQLite"
+
+    def structural_issues(self, tree, sql):
+        if tree is None:
+            return ()
+        rules = self.config.native_rules
+        reserved = rules.get("reserved_table_names", ())
+        issues = []
+        if any(
+            isinstance(t.this, exp.Identifier) and not t.this.quoted and t.name.lower() in reserved
+            for t in tree.find_all(exp.Table)
+        ):
+            issues.append(
+                ValidationError(
+                    "dialect",
+                    "SQLITE_RESERVED_SOURCE",
+                    "FROM",
+                    "Quote the reserved table name.",
+                    context={"sqlite_token": "source"},
+                )
+            )
+        if next(postfix_casts(tree, sql, rules.get("cast_types")), None):
+            issues.append(
+                ValidationError(
+                    "dialect",
+                    "SQLITE_CAST_SYNTAX",
+                    "CAST",
+                    "Use CAST(expression AS type).",
+                    context={"sqlite_token": "cast"},
+                )
+            )
+        if next(elapsed_intervals(tree, rules.get("timedelta_fields", ())), None):
+            issues.append(
+                ValidationError(
+                    "dialect",
+                    "SQLITE_INTERVAL_FIELD",
+                    "DIALECT",
+                    "Use a date calculation for elapsed days.",
+                    context={"sqlite_token": "interval"},
+                )
+            )
+        return issues
 
     def _get_sqlglot_dialect(self) -> str:
         return "sqlite"

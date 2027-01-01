@@ -3,7 +3,81 @@
 dialect_name: "SQLite"
 sqlglot_dialect: "sqlite"
 division_risk_policy: warn
+structural_rules:
+  catalog_join_repair: true
+  joint_paths: true
+  path_menu: true
+  projection_menu: true
+  max_join_hops: 3
+  scope_export: true
+  grouped_key_export: true
+  lookup_bundle: true
+  output_lookup: true
+  lookup_evidence: true
+  linked_sort: true
+  count_witness: true
+  independent_witnesses: true
+  alternate_key: true
+  shared_key_repair: true
+  propose_grouped_aggregate: true
+  catalog_field_aliases: true
+  linked_output_spelling: true
+  scoped_join_bridge: true
+  domain_endpoint: true
+  project_key_image: true
+  filter_lookups: true
+  association_slots: 32
+  bridge_payload: true
+  coordinated_reads: true
+  reuse_path_menu: true
+  addressed_order_source: true
+  projected_dictionary: true
+  tuple_membership: true
+  single_witness_plan: true
+  explicit_casts: true
+  quote_reserved_sources: true
+  scalar_in_list: true
+  neutral_source: true
+  foreign_qualifier: true
+  physical_cte_lookup: true
+  sibling_bindings: true
+  alignment_text_limit: 128
+  aggregate_exports: true
+  paired_extrema: true
+  entity_group_key: true
+  linked_predicate_label: true
+  cte_membership: true
+  paired_slots: 8
+  grouped_fk_label: true
+  literal_evidence: true
+  linked_field_spelling: true
+  entity_labels: [name]
+  linked_output: true
+  linked_spelling: true
+  unique_filter_binding: true
+  joined_value: true
+  visible_binding: true
+  mentioned_binding: true
+  hyphenated_fields: true
+  inverse_key_image: true
+  missing_key_source: true
+  propose_unique_provider: true
+  repair_literal_escape: true
+  recover_literal_evidence: true
+  repeated_role_spelling: true
+  factor_independent_counts: true
+  reuse_membership_guard: true
+  repair_year_calls: true
+  restore_cte_header: true
+  recover_sql_envelope: true
 native_rules:
+  cast_types: [REAL, INTEGER, INT, TEXT, BLOB, NUMERIC]
+  singleton_source: dual
+  comparative_labels: {lowest: low, highest: high}
+  identifier_labels: [id]
+  timedelta_fields: [days]
+  reserved_table_names: [order, group, index, table, select, from, where, limit, join]
+  date_formats: ["%Y", "%Y-%m", "%Y-%m-%d"]
   values_prefix: column
   frame_units: [ROWS, RANGE, GROUPS]
   single_key_offset_frames: [RANGE]
@@ -207,6 +281,15 @@ special_rules:
     severity: "warning"
 
 function_validation_rules:
+  - rule_id: "extract_function"
+    function_name: "EXTRACT"
+    condition: {type: function_name_match, value: "EXTRACT"}
+    enabled: true
+    severity: "error"
+    issue_type: "FUNCTION_INCOMPATIBLE"
+    message_template: "EXTRACT is not supported in SQLite: '{expr}'"
+    suggestion_template: "Use strftime with the requested date part."
+
   # YEAR function - not supported in SQLite
   - rule_id: "year_function"
     function_name: "YEAR"

@@ -98,10 +98,10 @@ def verified_output(original, error, candidate, loop, executor):
             ):
                 return original, error
         state = getattr(loop, "_verified_state", None)
-        if current and loop.monitor._parser.dialect in CERTIFIED_DIALECTS:
+        if current:
             if state is None or state != (loop._verification_state(), proof):
                 return original, error
-            if not certified_path(loop):
+            if loop.monitor._parser.dialect in CERTIFIED_DIALECTS and not certified_path(loop):
                 return original, error
         elif state is not None and state != loop._verification_state():
             return original, error
@@ -116,8 +116,8 @@ def verified_output(original, error, candidate, loop, executor):
     return candidate, status
 
 
-def align_if_empty(sql, execution_error, executor, validator, columns=None):
-    """Post-validation stage only. On failure retain the SQL that entered this stage."""
+def align_if_empty(sql, execution_error, executor, validator, columns=None, *, match_spelling=True):
+    """Try column alignment, then a unique stored spelling for an empty result."""
     if execution_error != "No result returned":
         return sql, "skipped"
     try:
@@ -133,6 +133,18 @@ def align_if_empty(sql, execution_error, executor, validator, columns=None):
         result = correct_sql_using_schema(sql, {"Cols": columns}, executor, validator, **options)
         if result and result != sql:
             return result, "applied"
+        config = getattr(validator, "dialect_config", None)
+        if match_spelling is True and result == sql and config is not None:
+            from postsqlfix.repair.dialects import adapter_for
+
+            # Batch schemas use ordered lists. Never widen a restricted schema.
+            catalog = validator.schema.columns
+            if columns is not catalog and {t: set(cols) for t, cols in columns.items()} != catalog:
+                return sql, "unchanged"
+            adapter = adapter_for(validator.dialect, config)
+            alternative = adapter.align_spelling(sql, executor, validator)
+            if alternative and alternative != sql:
+                return alternative, "applied"
         return sql, "unchanged"
     except TimeoutError:
         return sql, "timeout"
